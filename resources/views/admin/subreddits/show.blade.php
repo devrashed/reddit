@@ -55,17 +55,6 @@
             </x-slot:actions>
         </x-page-header>
 
-        @if ($subreddit->initial_collection_status === \App\Enums\InitialCollectionStatus::Pending)
-            <div class="alert alert-info admin-alert d-flex gap-2" role="alert">
-                <i class="bi bi-hourglass-split" aria-hidden="true"></i>
-                <div>
-                    <strong>Initial historical collection is pending.</strong>
-                    This subreddit is ready for Phase 3 collection processing. No collection job has been
-                    dispatched and no AI analysis is run automatically.
-                </div>
-            </div>
-        @endif
-
         <div class="row g-3">
             <div class="col-lg-7">
                 <div class="card mb-3">
@@ -84,26 +73,9 @@
                             <dt class="col-sm-4">Display name</dt>
                             <dd class="col-sm-8">{{ $subreddit->display_name }}</dd>
 
-                            <dt class="col-sm-4">URL</dt>
-                            <dd class="col-sm-8">
-                                <a href="{{ $subreddit->url }}" target="_blank" rel="noopener noreferrer" class="text-break">
-                                    {{ $subreddit->url }}
-                                </a>
-                            </dd>
-
                             <dt class="col-sm-4">Status</dt>
                             <dd class="col-sm-8">
                                 <x-subreddit-status-badge :status="$subreddit->status" />
-                            </dd>
-
-                            <dt class="col-sm-4">Initial collection</dt>
-                            <dd class="col-sm-8">
-                                <x-initial-collection-badge :status="$subreddit->initial_collection_status" />
-                            </dd>
-
-                            <dt class="col-sm-4">Last collected</dt>
-                            <dd class="col-sm-8">
-                                {{ $subreddit->last_collected_at?->format('d M Y, H:i') ?? 'Never collected' }}
                             </dd>
 
                             <dt class="col-sm-4">Created</dt>
@@ -124,9 +96,8 @@
                     <div class="card-heading">
                         <div>
                             <h2>Recent collection runs</h2>
-                            <small>The five most recent runs for this community</small>
+                            <small>The five most recent archived runs for this community</small>
                         </div>
-                        <span class="badge text-bg-light border">Phase 3</span>
                     </div>
 
                     @if ($recentLogs->isEmpty())
@@ -184,18 +155,6 @@
                             </div>
                         </div>
                     </div>
-
-                    <div class="col-12">
-                        <div class="card">
-                            <div class="card-body d-flex align-items-center justify-content-between gap-3">
-                                <div>
-                                    <div class="stat-label mb-1">Initial collection</div>
-                                    <div class="small text-muted">Prepared for historical collection</div>
-                                </div>
-                                <x-initial-collection-badge :status="$subreddit->initial_collection_status" />
-                            </div>
-                        </div>
-                    </div>
                 </div>
 
                 <div class="card mt-3">
@@ -204,19 +163,12 @@
                     </div>
                     <div class="card-body">
                         <dl class="system-list mb-0">
-                            <dt>Initial collection started</dt>
-                            <dd>{{ $subreddit->initial_collection_started_at?->format('d M Y, H:i') ?? 'Not started' }}</dd>
-
-                            <dt>Initial collection completed</dt>
-                            <dd>{{ $subreddit->initial_collection_completed_at?->format('d M Y, H:i') ?? 'Not completed' }}</dd>
-
                             <dt>Last collected</dt>
                             <dd>{{ $subreddit->last_collected_at?->format('d M Y, H:i') ?? 'Never collected' }}</dd>
                         </dl>
 
                         <p class="small text-muted mb-0 mt-3">
-                            Historical collection will be implemented in Phase 3. This page currently records
-                            readiness only.
+                            Collection logs are retained as historical records.
                         </p>
                     </div>
                 </div>

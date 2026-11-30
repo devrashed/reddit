@@ -3,7 +3,7 @@
 
     <x-page-header
         title="Subreddits"
-        subtitle="Manage the Reddit communities used for discovery and initial collection."
+        subtitle="Manage the Reddit communities used for discovery."
     >
         <x-slot:actions>
             <a href="{{ route('admin.subreddits.create') }}" class="btn btn-primary">
@@ -76,10 +76,7 @@
                     <thead class="table-light">
                         <tr>
                             <th scope="col">Subreddit</th>
-                            <th scope="col">URL</th>
                             <th scope="col">Status</th>
-                            <th scope="col">Initial Collection</th>
-                            <th scope="col">Last Collected</th>
                             <th scope="col">Created Date</th>
                             <th scope="col" class="text-end">Actions</th>
                         </tr>
@@ -106,22 +103,7 @@
                                     </div>
                                 </td>
                                 <td>
-                                    <a href="{{ $subreddit->url }}"
-                                       target="_blank"
-                                       rel="noopener noreferrer"
-                                       class="subreddit-url small"
-                                       title="{{ $subreddit->url }}">
-                                        {{ $subreddit->url }}
-                                    </a>
-                                </td>
-                                <td>
                                     <x-subreddit-status-badge :status="$subreddit->status" />
-                                </td>
-                                <td>
-                                    <x-initial-collection-badge :status="$subreddit->initial_collection_status" />
-                                </td>
-                                <td class="small text-muted">
-                                    {{ $subreddit->last_collected_at?->format('d M Y, H:i') ?? '—' }}
                                 </td>
                                 <td class="small text-muted">
                                     {{ $subreddit->created_at?->format('d M Y') }}

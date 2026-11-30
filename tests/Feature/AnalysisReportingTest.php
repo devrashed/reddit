@@ -258,8 +258,10 @@ class AnalysisReportingTest extends TestCase
         $this->actingAs($this->adminUser())
             ->get(route('admin.dashboard'))
             ->assertOk()
-            ->assertSee('Total Subreddits')
+            ->assertSee('Recent AI analyses')
             ->assertSee('DeepSeek Tokens')
+            ->assertDontSee('Recent Reddit posts')
+            ->assertDontSee('Recent comments')
             ->assertViewHas('metrics', function (array $metrics): bool {
                 $values = collect($metrics)->pluck('value', 'label');
 

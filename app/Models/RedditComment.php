@@ -23,6 +23,8 @@ class RedditComment extends Model
         'body',
         'score',
         'link_id',
+        'permalink',
+        'depth',
         'reddit_created_at',
         'raw_data',
         'fetched_at',
@@ -37,6 +39,7 @@ class RedditComment extends Model
     {
         return [
             'score' => 'integer',
+            'depth' => 'integer',
             'raw_data' => 'array',
             'reddit_created_at' => 'datetime',
             'fetched_at' => 'datetime',

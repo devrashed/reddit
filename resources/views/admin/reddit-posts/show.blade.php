@@ -16,7 +16,9 @@
     <x-page-header :title="$post->title" :subtitle="$postSubtitle">
         <x-slot:actions>
             <x-qualification-badge :status="$post->qualification_status" />
-            <x-comment-collection-badge :status="$post->comments_collection_status" />
+            <span data-collection-status-badge="{{ $post->getKey() }}">
+                <x-comment-collection-badge :status="$post->comments_collection_status" />
+            </span>
             <x-ai-analysis-badge :status="$latestAiAnalysisStatus" />
 
             @if ($redditUrl)
@@ -24,6 +26,11 @@
                     <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i> Reddit
                 </a>
             @endif
+
+            <x-manual-collect-comments-button
+                :post="$post"
+                :provider-configured="$commentProviderConfigured"
+            />
 
             <x-analyze-button
                 :post="$post"
@@ -66,7 +73,7 @@
                 </div>
             </div>
 
-            <div class="card mt-3">
+            <div class="card mt-3" id="comments">
                 <div class="card-heading">
                     <div>
                         <h2>Saved comments</h2>
@@ -77,7 +84,9 @@
                             @endif
                         </small>
                     </div>
-                    <x-comment-collection-badge :status="$post->comments_collection_status" />
+                    <span data-collection-status-badge="{{ $post->getKey() }}">
+                <x-comment-collection-badge :status="$post->comments_collection_status" />
+            </span>
                 </div>
 
                 @if (empty($commentThreads))
@@ -147,7 +156,9 @@
 
                         <dt class="col-6">Comments</dt>
                         <dd class="col-6 text-end">
-                            <x-comment-collection-badge :status="$post->comments_collection_status" />
+                            <span data-collection-status-badge="{{ $post->getKey() }}">
+                <x-comment-collection-badge :status="$post->comments_collection_status" />
+            </span>
                         </dd>
 
                         <dt class="col-6">AI analysis</dt>
@@ -160,6 +171,17 @@
 
                         <dt class="col-6">Comments collected</dt>
                         <dd class="col-6 text-end">{{ $post->comments_collected_at?->format('d M Y, H:i') ?? '—' }}</dd>
+
+                        <dt class="col-6">Collection attempts</dt>
+                        <dd class="col-6 text-end">{{ number_format($post->comment_collection_attempts) }}</dd>
+
+                        <dt class="col-6">Collection started</dt>
+                        <dd class="col-6 text-end">{{ $post->comments_collection_started_at?->format('d M Y, H:i') ?? '—' }}</dd>
+
+                        @if ($post->comments_collection_error)
+                            <dt class="col-6">Collection error</dt>
+                            <dd class="col-6 text-end small text-danger text-break">{{ $post->comments_collection_error }}</dd>
+                        @endif
                     </dl>
                 </div>
             </div>

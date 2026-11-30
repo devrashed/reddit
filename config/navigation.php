@@ -35,6 +35,12 @@ return [
                     'active' => 'admin.reddit-posts.*',
                 ],
                 [
+                    'label' => 'Comments Collection',
+                    'route' => 'admin.comments-collection.index',
+                    'icon' => 'bi-chat-square-text',
+                    'active' => 'admin.comments-collection.*',
+                ],
+                [
                     'label' => 'Pain Points',
                     'route' => 'admin.pain-points.index',
                     'icon' => 'bi-bandaid',
@@ -51,6 +57,12 @@ return [
                     'route' => 'admin.subreddits.index',
                     'icon' => 'bi-collection',
                     'active' => 'admin.subreddits.*',
+                ],
+                [
+                    'label' => 'JSON Import',
+                    'route' => 'admin.reddit-import.index',
+                    'icon' => 'bi-filetype-json',
+                    'active' => 'admin.reddit-import.*',
                 ],
             ],
         ],

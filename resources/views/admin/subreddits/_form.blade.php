@@ -40,8 +40,7 @@
                             @enderror
                         </div>
                         <div class="form-text">
-                            Use letters, numbers, and underscores. A pasted r/name or Reddit URL is normalized
-                            automatically.
+                            Use letters, numbers, and underscores. The r/ prefix is optional.
                         </div>
                     </div>
 
@@ -81,24 +80,6 @@
         </div>
 
         <div class="col-lg-4">
-            <div class="card mb-3">
-                <div class="card-heading">
-                    <div>
-                        <h2>Generated URL</h2>
-                        <small>Read only</small>
-                    </div>
-                </div>
-                <div class="card-body">
-                    <p class="small text-muted">
-                        The Reddit JSON endpoint is generated from the subreddit name. Arbitrary URLs are never
-                        accepted.
-                    </p>
-                    <code id="subredditUrlPreview"
-                          class="d-block text-break p-2 bg-light rounded"
-                          data-subreddit-url-preview>{{ $subreddit?->url ?? 'https://www.reddit.com/r/subreddit.json' }}</code>
-                </div>
-            </div>
-
             @if ($isEdit)
                 <div class="card mb-3">
                     <div class="card-heading">
@@ -111,11 +92,6 @@
                                 <x-subreddit-status-badge :status="$subreddit->status" />
                             </dd>
 
-                            <dt class="col-6">Initial collection</dt>
-                            <dd class="col-6 text-end">
-                                <x-initial-collection-badge :status="$subreddit->initial_collection_status" />
-                            </dd>
-
                             <dt class="col-6">Created</dt>
                             <dd class="col-6 text-end">{{ $subreddit->created_at?->format('d M Y') }}</dd>
                         </dl>
@@ -125,13 +101,9 @@
 
             <div class="card">
                 <div class="card-body">
-                    <p class="small text-muted mb-2">
+                    <p class="small text-muted mb-0">
                         <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
                         New subreddits start as <strong>Active</strong>.
-                    </p>
-                    <p class="small text-muted mb-0">
-                        Their initial historical collection is marked <strong>Pending</strong>. Collection
-                        processing will be implemented in Phase 3.
                     </p>
                 </div>
             </div>

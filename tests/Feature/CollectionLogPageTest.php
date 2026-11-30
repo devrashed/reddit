@@ -45,6 +45,7 @@ class CollectionLogPageTest extends TestCase
             ->assertSee('End:')
             ->assertSee('Duration:')
             ->assertSee('Failed ops: 1')
+            ->assertSee('Manual import')
             ->assertSee('30');
     }
 
@@ -62,9 +63,28 @@ class CollectionLogPageTest extends TestCase
             'error_message' => 'HTTP 500',
         ]);
 
+        CollectionLog::query()->create([
+            'subreddit_id' => $subreddit->getKey(),
+            'collection_type' => CollectionLog::TYPE_IMPORT,
+            'status' => CollectionLog::STATUS_COMPLETED,
+            'posts_fetched' => 7,
+            'posts_created' => 5,
+            'posts_updated' => 2,
+            'started_at' => now()->subMinute(),
+            'finished_at' => now(),
+            'notes' => 'Manual JSON import received 7 item(s).',
+        ]);
+
         $this->actingAs($admin)
             ->get(route('admin.collection-logs.index', ['type' => 'initial']))
             ->assertOk()
             ->assertSee('No collection runs match the current filters.');
+
+        $this->actingAs($admin)
+            ->get(route('admin.collection-logs.index', ['type' => 'import']))
+            ->assertOk()
+            ->assertSee('r/SaaS')
+            ->assertSee('Import')
+            ->assertSee('Manual JSON import received 7 item(s).');
     }
 }

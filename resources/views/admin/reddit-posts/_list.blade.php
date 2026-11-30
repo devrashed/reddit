@@ -21,8 +21,8 @@
             <h2 class="h5">No posts match the current filters.</h2>
             <p class="mb-0">Adjust the filters to see more collected posts.</p>
         @else
-            <h2 class="h5">No Reddit posts have been collected yet.</h2>
-            <p class="mb-0">Initial collection will populate this page after a subreddit is processed.</p>
+            <h2 class="h5">No Reddit posts are stored yet.</h2>
+            <p class="mb-0">Stored posts will appear here once data is available.</p>
         @endif
 
         @if ($hasFilters)
@@ -77,7 +77,9 @@
                         <td>
                             <div class="status-stack">
                                 <x-qualification-badge :status="$post->qualification_status" />
-                                <x-comment-collection-badge :status="$post->comments_collection_status" />
+                                <span data-collection-status-badge="{{ $post->getKey() }}">
+                                    <x-comment-collection-badge :status="$post->comments_collection_status" />
+                                </span>
                                 <x-ai-analysis-badge :status="$post->latest_ai_analysis_status" />
                             </div>
                         </td>
@@ -101,6 +103,12 @@
                                         <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
                                     </a>
                                 @endif
+
+                                <x-manual-collect-comments-button
+                                    :post="$post"
+                                    :provider-configured="$commentProviderConfigured"
+                                    compact
+                                />
 
                                 <x-analyze-button
                                     :post="$post"

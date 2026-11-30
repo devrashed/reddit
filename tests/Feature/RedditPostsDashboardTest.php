@@ -172,11 +172,13 @@ class RedditPostsDashboardTest extends TestCase
         $admin = $this->adminUser();
         $subreddit = Subreddit::factory()->create(['name' => 'SaaS']);
 
-        $this->createPost($subreddit, 'none', ['title' => 'No analysis post']);
-        $this->createAiAnalysis($this->createPost($subreddit, 'pending', ['title' => 'Pending AI post']), 'pending');
-        $this->createAiAnalysis($this->createPost($subreddit, 'running', ['title' => 'Running AI post']), 'processing');
-        $this->createAiAnalysis($this->createPost($subreddit, 'done', ['title' => 'Completed AI post']), 'completed');
-        $this->createAiAnalysis($this->createPost($subreddit, 'failed', ['title' => 'Failed AI post']), 'failed');
+        $completed = ['comments_collection_status' => CommentCollectionStatus::Completed];
+
+        $this->createPost($subreddit, 'none', ['title' => 'No analysis post'] + $completed);
+        $this->createAiAnalysis($this->createPost($subreddit, 'pending', ['title' => 'Pending AI post'] + $completed), 'pending');
+        $this->createAiAnalysis($this->createPost($subreddit, 'running', ['title' => 'Running AI post'] + $completed), 'processing');
+        $this->createAiAnalysis($this->createPost($subreddit, 'done', ['title' => 'Completed AI post'] + $completed), 'completed');
+        $this->createAiAnalysis($this->createPost($subreddit, 'failed', ['title' => 'Failed AI post'] + $completed), 'failed');
 
         $this->actingAs($admin)
             ->get(route('admin.reddit-posts.index'))
@@ -190,6 +192,65 @@ class RedditPostsDashboardTest extends TestCase
             ->assertSee('View Analysis')
             ->assertSee('Re-analyze')
             ->assertSee('Retry analysis');
+    }
+
+    public function test_analyze_buttons_respect_comments_collection_eligibility(): void
+    {
+        $admin = $this->adminUser();
+        $subreddit = Subreddit::factory()->create(['name' => 'SaaS']);
+
+        $pending = $this->createPost($subreddit, 'pending-comments', [
+            'title' => 'Pending comments post',
+            'comments_collection_status' => CommentCollectionStatus::Pending,
+        ]);
+        $partial = $this->createPost($subreddit, 'partial-comments', [
+            'title' => 'Partial comments post',
+            'comments_collection_status' => CommentCollectionStatus::Partial,
+        ]);
+        $completed = $this->createPost($subreddit, 'completed-comments', [
+            'title' => 'Completed comments post',
+            'comments_collection_status' => CommentCollectionStatus::Completed,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.reddit-posts.show', $pending))
+            ->assertOk()
+            ->assertSee('Awaiting comments')
+            ->assertDontSee('data-analyze-post', false);
+
+        $this->actingAs($admin)
+            ->get(route('admin.reddit-posts.show', $partial))
+            ->assertOk()
+            ->assertSee('Analyze partial')
+            ->assertSee('data-approve-partial="1"', false);
+
+        $this->actingAs($admin)
+            ->get(route('admin.reddit-posts.show', $completed))
+            ->assertOk()
+            ->assertSee('Analyze')
+            ->assertDontSee('data-approve-partial="1"', false);
+    }
+
+    public function test_manual_comment_collection_button_is_available_beside_each_post(): void
+    {
+        $admin = $this->adminUser();
+        $subreddit = Subreddit::factory()->create(['name' => 'SaaS']);
+        $post = $this->createPost($subreddit, 'manual-button', [
+            'title' => 'Manual collection button post',
+        ]);
+        $collectUrl = route('admin.comments-collection.collect', $post);
+
+        $this->actingAs($admin)
+            ->get(route('admin.reddit-posts.index'))
+            ->assertOk()
+            ->assertSee('data-manual-collect', false)
+            ->assertSee($collectUrl, false);
+
+        $this->actingAs($admin)
+            ->get(route('admin.reddit-posts.show', $post))
+            ->assertOk()
+            ->assertSee('data-manual-collect', false)
+            ->assertSee($collectUrl, false);
     }
 
     public function test_posts_can_be_sorted_server_side(): void
@@ -274,7 +335,10 @@ class RedditPostsDashboardTest extends TestCase
     {
         $admin = $this->adminUser();
         $subreddit = Subreddit::factory()->create(['name' => 'SaaS']);
-        $this->createPost($subreddit, 'ajax', ['title' => 'AJAX visible post']);
+        $this->createPost($subreddit, 'ajax', [
+            'title' => 'AJAX visible post',
+            'comments_collection_status' => CommentCollectionStatus::Completed,
+        ]);
 
         $response = $this->actingAs($admin)->getJson(route('admin.reddit-posts.index', ['search' => 'AJAX']));
 
@@ -302,6 +366,7 @@ class RedditPostsDashboardTest extends TestCase
             'author' => 'detail_author',
             'score' => 22,
             'num_comments' => 12,
+            'comments_collection_status' => CommentCollectionStatus::Completed,
         ]);
         $this->createAiAnalysis($post, 'completed');
 
@@ -347,7 +412,7 @@ class RedditPostsDashboardTest extends TestCase
 
         $this->actingAs($admin)
             ->get(route('admin.reddit-posts.index'))
-            ->assertSee('No Reddit posts have been collected yet.');
+            ->assertSee('No Reddit posts are stored yet.');
 
         $withPosts = Subreddit::factory()->create(['name' => 'SaaS']);
         $emptySubreddit = Subreddit::factory()->create(['name' => 'Startups']);
@@ -372,13 +437,15 @@ class RedditPostsDashboardTest extends TestCase
         Http::fake();
 
         $admin = $this->adminUser();
-        $post = $this->createPost(Subreddit::factory()->create(['name' => 'SaaS']), 'analyze');
+        $post = $this->createPost(Subreddit::factory()->create(['name' => 'SaaS']), 'analyze', [
+            'comments_collection_status' => CommentCollectionStatus::Completed,
+        ]);
 
         $this->actingAs($admin)
             ->postJson(route('admin.reddit-posts.analyze', $post))
             ->assertStatus(422)
             ->assertJsonPath('status', 'failed')
-            ->assertJsonPath('message', 'AI analysis is not configured. Add DEEPSEEK_API_KEY to the server environment.');
+            ->assertJsonPath('message', 'AI analysis is not configured. Add provider credentials in Admin Settings or set DEEPSEEK_API_KEY.');
 
         $this->assertDatabaseCount('ai_analyses', 0);
         Http::assertNothingSent();

@@ -43,7 +43,7 @@ class SubredditController extends Controller
     }
 
     /**
-     * Store a new subreddit and prepare its initial collection.
+     * Store a new subreddit.
      */
     public function store(SubredditRequest $request): RedirectResponse
     {
@@ -51,7 +51,7 @@ class SubredditController extends Controller
 
         return redirect()
             ->route('admin.subreddits.show', $subreddit)
-            ->with('success', "r/{$subreddit->name} has been added. Its initial historical collection is pending.");
+            ->with('success', "r/{$subreddit->name} has been added.");
     }
 
     /**

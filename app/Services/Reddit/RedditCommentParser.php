@@ -2,126 +2,153 @@
 
 namespace App\Services\Reddit;
 
-use App\Exceptions\RedditCollectionException;
+use App\Exceptions\CommentCollectionException;
 use Carbon\CarbonImmutable;
 
 class RedditCommentParser
 {
     /**
-     * Parse the comments listing returned by a post comments endpoint.
-     *
-     * @param  array<int, mixed>  $response
-     * @return array{comments: list<array<string, mixed>>, more_ids: list<string>, more_placeholders: int, more_count: int, notes: list<string>}
+     * @return array{comments: list<array<string, mixed>>, more: list<array{ids: list<string>, parent_id: string|null, depth: int}>, received: int, ignored: int, duplicates: int}
      */
-    public function parseCommentsResponse(array $response, int $maxDepth): array
+    public function parse(array $payload): array
     {
-        $children = $response[1]['data']['children'] ?? null;
+        $comments = [];
+        $more = [];
+        $seen = [];
+        $received = 0;
+        $ignored = 0;
+        $duplicates = 0;
 
-        if (! is_array($children)) {
-            throw new RedditCollectionException('Reddit returned an unexpected comments listing.');
-        }
-
-        return $this->parseChildren($children, $maxDepth);
-    }
-
-    /**
-     * Parse the "things" list returned by the morechildren endpoint.
-     *
-     * @param  array<string, mixed>  $response
-     * @return array{comments: list<array<string, mixed>>, more_ids: list<string>, more_placeholders: int, more_count: int, notes: list<string>}
-     */
-    public function parseMoreResponse(array $response, int $maxDepth): array
-    {
-        $things = $response['json']['data']['things'] ?? null;
-
-        if (! is_array($things)) {
-            throw new RedditCollectionException('Reddit returned an unexpected additional-comments listing.');
-        }
-
-        return $this->parseChildren($things, $maxDepth);
-    }
-
-    /**
-     * @param  array<int, mixed>  $children
-     * @return array{comments: list<array<string, mixed>>, more_ids: list<string>, more_placeholders: int, more_count: int, notes: list<string>}
-     */
-    private function parseChildren(array $children, int $maxDepth): array
-    {
-        $state = [
-            'comments' => [],
-            'more_ids' => [],
-            'more_placeholders' => 0,
-            'more_count' => 0,
-            'notes' => [],
-            'depth_noted' => false,
-        ];
-
-        $this->walk($children, 0, $maxDepth, $state);
+        $this->walk(
+            $this->extractChildren($payload),
+            0,
+            $comments,
+            $more,
+            $seen,
+            $received,
+            $ignored,
+            $duplicates
+        );
 
         return [
-            'comments' => array_values($state['comments']),
-            'more_ids' => array_values($state['more_ids']),
-            'more_placeholders' => $state['more_placeholders'],
-            'more_count' => $state['more_count'],
-            'notes' => $state['notes'],
+            'comments' => $comments,
+            'more' => $more,
+            'received' => $received,
+            'ignored' => $ignored,
+            'duplicates' => $duplicates,
         ];
     }
 
     /**
-     * @param  array<int, mixed>  $children
-     * @param  array<string, mixed>  $state
+     * @return list<mixed>
      */
-    private function walk(array $children, int $depth, int $maxDepth, array &$state): void
+    private function extractChildren(array $payload): array
     {
-        if ($depth > $maxDepth) {
-            if (! $state['depth_noted']) {
-                $state['notes'][] = 'Comment nesting exceeded the configured depth; deeper replies were skipped.';
-                $state['depth_noted'] = true;
-            }
-
-            return;
+        if (is_array($payload['data']['children'] ?? null)) {
+            return $payload['data']['children'];
         }
 
+        if (array_is_list($payload)) {
+            $candidates = [];
+
+            foreach ($payload as $listing) {
+                if (is_array($listing) && is_array($listing['data']['children'] ?? null)) {
+                    $candidates[] = $listing['data']['children'];
+                }
+            }
+
+            foreach ($candidates as $children) {
+                foreach ($children as $child) {
+                    if (is_array($child) && in_array($child['kind'] ?? null, ['t1', 'more'], true)) {
+                        return $children;
+                    }
+                }
+            }
+
+            if ($candidates !== []) {
+                return $candidates[count($candidates) - 1];
+            }
+        }
+
+        throw new CommentCollectionException(
+            'The Reddit comments response does not contain a valid comments listing.'
+        );
+    }
+
+    /**
+     * @param  list<mixed>  $children
+     * @param  list<array<string, mixed>>  $comments
+     * @param  list<array{ids: list<string>, parent_id: string|null, depth: int}>  $more
+     * @param  array<string, true>  $seen
+     */
+    private function walk(
+        array $children,
+        int $depth,
+        array &$comments,
+        array &$more,
+        array &$seen,
+        int &$received,
+        int &$ignored,
+        int &$duplicates
+    ): void {
         foreach ($children as $child) {
             if (! is_array($child) || ! is_array($child['data'] ?? null)) {
+                $ignored++;
+
                 continue;
             }
 
             $kind = $child['kind'] ?? null;
             $data = $child['data'];
 
-            if ($kind === 't1') {
-                $comment = $this->comment($data);
-
-                if ($comment !== null) {
-                    $state['comments'][$comment['reddit_comment_id']] = $comment;
-                }
-
-                $replies = $data['replies'] ?? null;
-
-                if (is_array($replies) && is_array($replies['data']['children'] ?? null)) {
-                    $this->walk($replies['data']['children'], $depth + 1, $maxDepth, $state);
-                }
+            if ($kind === 'more') {
+                $more[] = [
+                    'ids' => $this->moreIds($data),
+                    'parent_id' => filled($data['parent_id'] ?? null) ? (string) $data['parent_id'] : null,
+                    'depth' => $depth,
+                ];
 
                 continue;
             }
 
-            if ($kind === 'more') {
-                $state['more_placeholders']++;
-                $childrenIds = $data['children'] ?? [];
+            if ($kind !== 't1') {
+                $ignored++;
 
-                if (is_array($childrenIds)) {
-                    foreach ($childrenIds as $commentId) {
-                        $commentId = trim((string) $commentId);
+                continue;
+            }
 
-                        if ($commentId !== '') {
-                            $state['more_ids'][$commentId] = $commentId;
-                        }
-                    }
+            $received++;
+            $comment = $this->normalize($data, $depth);
 
-                    $state['more_count'] += isset($data['count'])
-                        ? (int) $data['count']
-                        : count($childrenIds);
+            if ($comment === null) {
+                $ignored++;
+            } else {
+                $id = $comment['reddit_comment_id'];
+
+                if (isset($seen[$id])) {
+                    $duplicates++;
+                } else {
+                    $seen[$id] = true;
+                    $comments[] = $comment;
+                }
+            }
+
+            $replies = $data['replies'] ?? null;
+
+            if (is_array($replies)) {
+                $nested = $replies['data']['children'] ?? $replies['children'] ?? null;
+
+                if (is_array($nested)) {
+                    $this->walk(
+                        $nested,
+                        $depth + 1,
+                        $comments,
+                        $more,
+                        $seen,
+                        $received,
+                        $ignored,
+                        $duplicates
+                    );
                 }
             }
         }
@@ -131,30 +158,59 @@ class RedditCommentParser
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>|null
      */
-    private function comment(array $data): ?array
+    private function normalize(array $data, int $depth): ?array
     {
-        $commentId = trim((string) ($data['id'] ?? ''));
+        $redditId = trim((string) ($data['id'] ?? ''));
 
-        if ($commentId === '') {
+        if (str_starts_with($redditId, 't1_')) {
+            $redditId = substr($redditId, 3);
+        }
+
+        if ($redditId === '') {
             return null;
         }
 
-        $createdUtc = null;
-
-        if (isset($data['created_utc']) && is_numeric($data['created_utc'])) {
-            $createdUtc = CarbonImmutable::createFromTimestampUTC((int) $data['created_utc'])
-                ->setTimezone((string) config('app.timezone'));
-        }
+        $createdUtc = (int) ($data['created_utc'] ?? 0);
 
         return [
-            'reddit_comment_id' => $commentId,
-            'parent_id' => isset($data['parent_id']) ? (string) $data['parent_id'] : null,
+            'reddit_comment_id' => $redditId,
+            'parent_id' => filled($data['parent_id'] ?? null) ? (string) $data['parent_id'] : null,
             'author' => isset($data['author']) ? (string) $data['author'] : null,
             'body' => isset($data['body']) ? (string) $data['body'] : null,
             'score' => (int) ($data['score'] ?? 0),
-            'link_id' => isset($data['link_id']) ? (string) $data['link_id'] : null,
-            'reddit_created_at' => $createdUtc,
+            'link_id' => filled($data['link_id'] ?? null) ? (string) $data['link_id'] : null,
+            'permalink' => filled($data['permalink'] ?? null) ? (string) $data['permalink'] : null,
+            'depth' => max(0, $depth),
+            'reddit_created_at' => $createdUtc > 0
+                ? CarbonImmutable::createFromTimestampUTC($createdUtc)
+                    ->setTimezone((string) config('app.timezone'))
+                : null,
             'raw_data' => $data,
         ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return list<string>
+     */
+    private function moreIds(array $data): array
+    {
+        $ids = $data['children'] ?? [];
+
+        if (is_string($ids)) {
+            $ids = explode(',', $ids);
+        }
+
+        if (! is_array($ids)) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            array_map(
+                static fn (mixed $id): string => is_scalar($id) ? trim((string) $id) : '',
+                $ids
+            ),
+            static fn (string $id): bool => $id !== ''
+        ));
     }
 }

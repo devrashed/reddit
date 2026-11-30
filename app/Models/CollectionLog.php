@@ -16,6 +16,8 @@ class CollectionLog extends Model
 
     public const TYPE_COMMENTS = 'comments';
 
+    public const TYPE_IMPORT = 'import';
+
     public const STATUS_RUNNING = 'running';
 
     public const STATUS_COMPLETED = 'completed';

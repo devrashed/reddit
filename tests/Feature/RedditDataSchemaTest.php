@@ -13,12 +13,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Tests\Concerns\FakesRedditCollection;
+use Tests\Concerns\BuildsRedditPostPayloads;
 use Tests\TestCase;
 
 class RedditDataSchemaTest extends TestCase
 {
-    use FakesRedditCollection;
+    use BuildsRedditPostPayloads;
     use RefreshDatabase;
 
     public function test_posts_and_comments_use_the_canonical_phase_four_columns_and_indexes(): void
@@ -35,6 +35,7 @@ class RedditDataSchemaTest extends TestCase
             'upvote_ratio',
             'permalink',
             'post_url',
+            'comment_url',
             'is_self',
             'reddit_created_at',
             'first_fetched_at',
@@ -42,6 +43,8 @@ class RedditDataSchemaTest extends TestCase
             'qualification_status',
             'comments_collection_status',
             'comments_collected_at',
+            'comments_collection_started_at',
+            'comments_collection_error',
             'created_at',
             'updated_at',
         ]));
@@ -54,6 +57,8 @@ class RedditDataSchemaTest extends TestCase
             'author',
             'body',
             'score',
+            'permalink',
+            'depth',
             'reddit_created_at',
             'fetched_at',
             'created_at',
@@ -78,6 +83,7 @@ class RedditDataSchemaTest extends TestCase
         $this->assertContains('reddit_comments_reddit_comment_id_unique', $commentIndexes);
         $this->assertContains('reddit_comments_post_created_idx', $commentIndexes);
         $this->assertContains('reddit_comments_parent_id_index', $commentIndexes);
+        $this->assertContains('reddit_comments_post_depth_idx', $commentIndexes);
     }
 
     public function test_posts_are_upserted_and_fetch_timestamps_and_local_state_are_preserved(): void

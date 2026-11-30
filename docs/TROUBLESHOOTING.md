@@ -14,32 +14,72 @@ On this Mac development setup, the isolated MariaDB service uses port `3307`.
 
 Clear stale sessions if needed and verify the database is reachable. The application requires database-backed sessions.
 
-## Reddit 403
+## Comments Are Not Being Collected
 
-Reddit may block the public endpoint or User-Agent. Update `REDDIT_USER_AGENT`; do not attempt CAPTCHA or access-control bypasses. Limits are logged.
-
-## Reddit 429
-
-The collector retries with backoff. Increase request delay or reduce collection volume. Repeated failures are recorded in Collection Logs.
-
-## Collection Not Running
-
-Check all of:
+Verify:
 
 ```bash
 php artisan schedule:list
-php artisan queue:work --tries=3 --timeout=600
+php artisan reddit:collect-comments
 ```
 
-Also verify the subreddit is active and initial collection is completed. For a pre-existing pending source:
+Check:
+
+- `REDDIT_CLIENT_ID` / `REDDIT_CLIENT_SECRET` are configured
+- Post has a non-empty `comment_url`
+- `comments_collection_status` is `pending`, `failed`, or `partial`
+- Attempts are below `REDDIT_COMMENTS_MAX_ATTEMPTS`
+- Waiting period has elapsed
+- Selected scope (`all` or `qualified`) matches the post
+- Inspect `comments_collection_error` on the post for the last failure
+
+Completed posts are skipped automatically. To collect one again:
 
 ```bash
-php artisan reddit:dispatch-initial-collection
+php artisan reddit:collect-comments --post=123 --refresh
 ```
+
+## Queue Worker Not Running
+
+The scheduler only dispatches jobs. Start a worker:
+
+```bash
+php artisan queue:work --tries=3 --timeout=120 --sleep=3
+```
+
+Check `failed_jobs` and restart workers after deployment:
+
+```bash
+php artisan queue:failed
+php artisan queue:restart
+```
+
+## Reddit OAuth Errors
+
+HTTP 401/403 usually means the approved Reddit API credentials or app permissions are invalid. HTTP 429
+means the provider rate limit was reached; reduce batch size or increase the wait period. The collector
+marks failed posts for retry until the attempt cap is reached.
+
+## No New Reddit Data
+
+Automatic Reddit JSON URL collection has been removed. New posts will not appear until manual Reddit
+JSON import is implemented. Existing posts remain available in the database and dashboard.
+
+## Pending Posts Are Not Qualifying
+
+Qualification requires both configured thresholds (default `score >= 5`, `num_comments >= 5`). Change them under **Admin → Settings → Post qualification**. Stored pending posts can be rechecked
+locally:
+
+```bash
+php artisan reddit:recheck-pending-posts
+```
+
+No HTTP request is made.
 
 ## Jobs Queued but Not Processed
 
-Start a queue worker. On shared hosting, configure the cron fallback from the Queue guide.
+The current Reddit and AI workflows do not require background jobs. If a future feature adds jobs, start
+a queue worker and configure the cron fallback from the Queue guide.
 
 ## AI Button Shows Configuration Error
 

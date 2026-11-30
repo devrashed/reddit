@@ -35,7 +35,6 @@ Use HTTPS, a strong `APP_KEY`, a strong administrator password, and a least-priv
 ## Deployment Order
 
 ```bash
-# stop/supervisor-quiesce queue workers first
 php artisan down
 composer install --no-dev --optimize-autoloader
 php artisan migrate --force
@@ -43,7 +42,6 @@ php artisan config:cache
 php artisan route:cache
 php artisan view:cache
 php artisan up
-php artisan queue:restart
 ```
 
 Do not run `migrate:fresh` in production.
@@ -54,25 +52,18 @@ Do not run `migrate:fresh` in production.
 - `storage/` and `bootstrap/cache/` must be writable by the PHP user.
 - Keep `.env`, `storage/`, `vendor/`, and framework internals outside the public web root.
 
-## Scheduler
+## Scheduler and Queue
+
+The system cron invokes `schedule:run` every minute. Laravel rebuilds the event cron from the enabled
+state and interval saved in **Admin → Settings → Reddit Comments Collection**:
 
 ```cron
 * * * * * cd /path-to-app && php artisan schedule:run >> /dev/null 2>&1
 ```
 
-## Queue Worker
-
-Persistent worker:
-
-```bash
-php artisan queue:work --tries=3 --timeout=600
-```
-
-Run under Supervisor/systemd with restart and log rotation. On shared hosting without a persistent worker:
-
-```cron
-* * * * * cd /path-to-app && flock -n /tmp/reddit-queue.lock php artisan queue:work --stop-when-empty --tries=3 --timeout=600 >> /dev/null 2>&1
-```
+The task is skipped when approved Reddit API credentials are not configured. The scheduler only
+dispatches jobs; a queue worker is required for comment collection. Do not re-add Reddit listing/post
+URL scraping tasks.
 
 ## Shared Hosting / cPanel
 
@@ -81,7 +72,7 @@ Run under Supervisor/systemd with restart and log rotation. On shared hosting wi
 3. Point the domain/subdomain document root to `public/`.
 4. Create the MySQL database and user in cPanel.
 5. Import/run migrations using Composer and Artisan via SSH or cPanel terminal.
-6. Add the scheduler cron and, if no worker daemon is allowed, the queue cron fallback.
+6. Configure the Laravel scheduler cron and a queue worker for automated comment collection.
 7. Set writable permissions for `storage/` and `bootstrap/cache/`.
 8. For the included Mac development workaround, the database runs on port `3307`; production normally uses `3306`.
 
@@ -97,10 +88,10 @@ Run under Supervisor/systemd with restart and log rotation. On shared hosting wi
 Monitor:
 
 - Application error log
-- Failed jobs table
-- Queue worker uptime
-- Scheduler execution
-- Collection Logs for repeated Reddit failures
+- Failed jobs table (if background jobs are introduced)
+- Scheduler execution for `reddit:collect-comments`
+- Queue worker uptime and failed jobs
+- Collection Logs for comment collection failures
 - AI analysis failures and token usage
 - Disk usage and database growth
 
@@ -109,7 +100,7 @@ Monitor:
 - `APP_DEBUG=false`
 - HTTPS-only
 - Strong admin credentials
-- API keys only in server environment
+- API keys only in the encrypted AI provider table or server environment; never in frontend assets
 - CSRF, authentication, and admin middleware enabled
 - Keep dependencies patched with `composer update` in a controlled window
 - Restrict access to admin tooling and logs at the web-server level where practical
@@ -122,4 +113,4 @@ php artisan schedule:list
 php artisan test
 ```
 
-Verify login, subreddit listing, dashboard, saved AI report, queue processing, and scheduler.
+Verify login, subreddit management, dashboard, post details, comment collection status, and a saved AI report.

@@ -1,42 +1,63 @@
 # Scheduler Setup
 
-The scheduler checks configured collection windows every minute.
+Choose one hosting approach:
 
-## Cron
+- **VPS/dedicated:** persistent `php artisan schedule:work` under Supervisor/systemd.
+- **cPanel/shared hosting:** cPanel cron invoking `php artisan schedule:run` every minute.
 
-```cron
-* * * * * cd /path-to-app && php artisan schedule:run >> /dev/null 2>&1
-```
+Do not run both at the same time. Full setup examples are in
+[Hosting and Deployment](HOSTING_DEPLOYMENT.md).
 
-Verify:
+With cPanel cron, the system cron must invoke `schedule:run` every minute. Laravel loads the console
+schedule every minute and builds the comment collection event's cron expression from the latest
+database interval:
 
 ```bash
 php artisan schedule:list
 ```
 
-## Collection Times
+The event is not registered when automatic collection is disabled. The command also rechecks the latest
+database settings before dispatching:
 
-Configure under **Admin → Settings**:
+- Automatic collection **Enabled / Disabled**
+- Scheduler dispatch interval: 1, 5, 10, 15, 30 minutes, 1, 2, or 6 hours
+- Post-import waiting time: immediately, 15/30 minutes, 1/2/6/12/24 hours
 
-- Daily frequency
-- Collection times
-- Collection timezone
-- Enable/disable scheduled collection
+Change these under **Admin → Settings → Reddit Comments Collection**. No code change or config cache
+change is required. The automatic event is skipped when Reddit API credentials are not configured.
 
-Default: `08:00`, `14:00`, `20:00` in `Asia/Dhaka`.
+The scheduler command does not call Reddit. It only dispatches queue jobs when enabled and due. A queue
+worker must be running to process them.
 
-The dispatch command only queues jobs inside the configured due window. A cache slot prevents duplicate dispatch for the same time window.
+## Required Cron Entry
 
-## Manual Commands
+```cron
+* * * * * cd /path-to-app && php artisan schedule:run >> /dev/null 2>&1
+```
+
+## Manual Dispatch
+
+Manual collection is independent of the automatic enabled state:
 
 ```bash
-php artisan reddit:dispatch-regular-collection --force
-php artisan reddit:dispatch-initial-collection
-php artisan reddit:dispatch-initial-collection --include-failed
+php artisan reddit:collect-comments
+php artisan reddit:collect-comments --limit=10
+php artisan reddit:collect-comments --post=123 --refresh
 ```
+
+No Reddit listing/post scraping task is scheduled. Only comment collection job dispatch runs here.
+
+## Pending Post Rechecking
+
+Pending posts are re-evaluated locally on demand:
+
+```bash
+php artisan reddit:recheck-pending-posts
+```
+
+This command performs database-only qualification checks and never contacts Reddit.
 
 ## Shared Hosting
 
-cPanel cron supports `schedule:run` every minute. Confirm PHP CLI uses the correct binary and the application path is absolute.
-
-The scheduler dispatches jobs; a queue worker is separately required.
+Use the cron entry above and run a queue worker from Supervisor/systemd or the queue cron fallback.
+The command uses overlap protection and per-post cache locks.

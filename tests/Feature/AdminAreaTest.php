@@ -24,9 +24,11 @@ class AdminAreaTest extends TestCase
         $pages = [
             '/admin' => 'Application overview',
             '/admin/reddit-posts' => 'Reddit Posts',
+            '/admin/comments-collection' => 'Comments Collection',
             '/admin/pain-points' => 'Pain Points',
             '/admin/business-ideas' => 'Business Ideas',
             '/admin/subreddits' => 'Subreddits',
+            '/admin/reddit-import' => 'Import Reddit JSON',
             '/admin/ai-analysis' => 'AI Analysis',
             '/admin/collection-logs' => 'Collection Logs',
             '/admin/settings' => 'Settings',
@@ -50,9 +52,11 @@ class AdminAreaTest extends TestCase
             ->assertSeeInOrder([
                 'Overview',
                 'Reddit Posts',
+                'Comments Collection',
                 'Pain Points',
                 'Business Ideas',
                 'Subreddits',
+                'JSON Import',
                 'AI Analysis',
                 'Collection Logs',
                 'Settings',

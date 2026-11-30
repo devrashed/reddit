@@ -3,7 +3,7 @@
 
     <x-page-header
         title="Collection Logs"
-        subtitle="Review initial, regular, and partial Reddit collection runs."
+        subtitle="Review archived Reddit collection runs and errors."
     >
         <x-slot:actions>
             <a href="{{ route('admin.settings.index') }}" class="btn btn-outline-secondary">
@@ -25,6 +25,7 @@
                     <option value="initial" @selected($filters['type'] === 'initial')>Initial</option>
                     <option value="regular" @selected($filters['type'] === 'regular')>Regular</option>
                     <option value="comments" @selected($filters['type'] === 'comments')>Comments</option>
+                    <option value="import" @selected($filters['type'] === 'import')>Manual import</option>
                 </select>
 
                 <select name="status" class="form-select form-select-sm" aria-label="Filter by collection status">

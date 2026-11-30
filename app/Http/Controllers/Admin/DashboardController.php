@@ -8,6 +8,7 @@ use App\Enums\SubredditStatus;
 use App\Http\Controllers\Controller;
 use App\Models\AiAnalysis;
 use App\Models\CollectionLog;
+use App\Services\Reddit\PostQualificationSettings;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -16,7 +17,7 @@ class DashboardController extends Controller
     /**
      * Display the admin overview dashboard.
      */
-    public function __invoke(): View
+    public function __invoke(PostQualificationSettings $qualificationSettings): View
     {
         $stats = DB::selectOne(
             'select
@@ -24,7 +25,7 @@ class DashboardController extends Controller
                 (select count(*) from subreddits where status = ?) as active_subreddits,
                 (select count(*) from reddit_posts) as total_posts,
                 (select count(*) from reddit_posts where qualification_status = ?) as qualified_posts,
-                (select count(*) from reddit_posts where qualification_status = ? and comments_collection_status in (?, ?)) as awaiting_comments,
+                (select count(*) from reddit_posts where qualification_status = ? and comments_collection_status in (?, ?, ?)) as awaiting_comments,
                 (select count(*) from reddit_comments) as collected_comments,
                 (select count(*) from ai_analyses) as total_analyses,
                 (select count(*) from pain_points) as total_pain_points,
@@ -36,6 +37,7 @@ class DashboardController extends Controller
                 PostQualificationStatus::Qualified->value,
                 CommentCollectionStatus::Pending->value,
                 CommentCollectionStatus::Failed->value,
+                CommentCollectionStatus::Partial->value,
                 'completed',
             ]
         );
@@ -74,7 +76,7 @@ class DashboardController extends Controller
                 'value' => (int) $stats->awaiting_comments,
                 'icon' => 'bi-chat-square-dots',
                 'tone' => 'warning',
-                'route' => 'admin.reddit-posts.index',
+                'route' => 'admin.comments-collection.index',
             ],
             [
                 'label' => 'Collected Comments',
@@ -125,10 +127,16 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
+        $qualification = $qualificationSettings->all();
+
         return view('admin.dashboard', [
             'metrics' => $metrics,
             'recentLogs' => $recentLogs,
             'recentAnalyses' => $recentAnalyses,
+            'qualification' => [
+                'min_upvotes' => $qualification[PostQualificationSettings::KEY_MIN_UPVOTES],
+                'min_comments' => $qualification[PostQualificationSettings::KEY_MIN_COMMENTS],
+            ],
             'system' => [
                 'environment' => app()->environment(),
                 'laravel' => app()->version(),

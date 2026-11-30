@@ -1,12 +1,18 @@
 @php
-    $frequency = (int) old('regular_frequency', $values[\App\Services\Reddit\RedditSettings::KEY_FREQUENCY]);
-    $times = old('times', $values[\App\Services\Reddit\RedditSettings::KEY_TIMES]);
-    $times = array_pad(array_values((array) $times), 6, '');
-    $timezone = old('timezone', $values[\App\Services\Reddit\RedditSettings::KEY_TIMEZONE] ?? $timezone);
-    $aiModel = old('deepseek_model', $aiValues[\App\Services\Ai\AiSettings::KEY_MODEL]);
+    $providerName = old('provider', $providerValues['provider']);
+    $apiType = old('api_type', $providerValues['api_type']);
+    $providerBaseUrl = old('base_url', $providerValues['base_url']);
+    $modelIds = old('model_ids', $providerValues['model']);
     $aiTimeout = old('deepseek_timeout', $aiValues[\App\Services\Ai\AiSettings::KEY_TIMEOUT]);
     $aiCommentsLimit = old('ai_comments_limit', $aiValues[\App\Services\Ai\AiSettings::KEY_COMMENTS_LIMIT]);
     $aiContentLimit = old('ai_content_limit', $aiValues[\App\Services\Ai\AiSettings::KEY_CONTENT_LIMIT]);
+    $minUpvotes = old('qualification_min_upvotes', $qualificationValues[\App\Services\Reddit\PostQualificationSettings::KEY_MIN_UPVOTES]);
+    $minComments = old('qualification_min_comments', $qualificationValues[\App\Services\Reddit\PostQualificationSettings::KEY_MIN_COMMENTS]);
+    $commentsAutoEnabled = (string) old('comments_auto_enabled', $commentsValues[\App\Services\Reddit\CommentCollectionSettings::KEY_AUTO_ENABLED] ? '1' : '0');
+    $commentsInterval = (string) old('comments_check_interval_minutes', $commentsValues[\App\Services\Reddit\CommentCollectionSettings::KEY_INTERVAL_MINUTES]);
+    $commentsWait = (string) old('comments_wait_minutes', $commentsValues[\App\Services\Reddit\CommentCollectionSettings::KEY_WAIT_MINUTES]);
+    $intervalOptions = \App\Services\Reddit\CommentCollectionSettings::INTERVAL_OPTIONS;
+    $waitOptions = \App\Services\Reddit\CommentCollectionSettings::WAIT_OPTIONS;
 @endphp
 
 <x-layouts.admin title="Settings">
@@ -14,7 +20,7 @@
 
     <x-page-header
         title="Settings"
-        subtitle="Configure Reddit collection, scheduling, and manual AI analysis."
+        subtitle="Configure post qualification, Reddit comments collection, and the manual AI analysis provider."
     />
 
     <form method="POST" action="{{ route('admin.settings.update') }}">
@@ -23,162 +29,151 @@
 
         <div class="row g-4">
             <div class="col-lg-8">
-                <div class="card">
+                <div class="card mb-4">
                     <div class="card-heading">
                         <div>
-                            <h2>Collection schedule</h2>
-                            <small>Regular collection runs only for active subreddits with completed initial collection</small>
+                            <h2>Post qualification</h2>
+                            <small>Thresholds applied to imported and stored Reddit posts</small>
                         </div>
                     </div>
 
                     <div class="card-body">
-                        <div class="form-check form-switch mb-2">
-                            <input type="hidden" name="regular_enabled" value="0">
-                            <input class="form-check-input"
-                                   type="checkbox"
-                                   role="switch"
-                                   id="regular_enabled"
-                                   name="regular_enabled"
-                                   value="1"
-                                   @checked(old('regular_enabled', $values[\App\Services\Reddit\RedditSettings::KEY_ENABLED]))>
-                            <label class="form-check-label fw-semibold" for="regular_enabled">
-                                Enable scheduled regular collection
-                            </label>
-                        </div>
-                        <div class="form-text mb-4">
-                            When disabled, the scheduler continues running but dispatches no regular collection jobs.
-                        </div>
-
                         <div class="row g-3">
-                            <div class="col-md-4">
-                                <label for="regular_frequency" class="form-label fw-semibold">
-                                    Daily frequency
+                            <div class="col-md-6">
+                                <label for="qualification_min_upvotes" class="form-label fw-semibold">
+                                    Minimum Upvotes
                                 </label>
-                                <select id="regular_frequency"
-                                        name="regular_frequency"
-                                        class="form-select @error('regular_frequency') is-invalid @enderror">
-                                    @for ($count = 1; $count <= 6; $count++)
-                                        <option value="{{ $count }}" @selected($frequency === $count)>
-                                            {{ $count }} {{ $count === 1 ? 'time' : 'times' }} per day
-                                        </option>
-                                    @endfor
-                                </select>
-                                @error('regular_frequency')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-
-                            <div class="col-md-4">
-                                <label for="timezone" class="form-label fw-semibold">Collection timezone</label>
-                                <select id="timezone"
-                                        name="timezone"
-                                        class="form-select @error('timezone') is-invalid @enderror">
-                                    @foreach ($timezones as $zone)
-                                        <option value="{{ $zone }}" @selected($timezone === $zone)>{{ $zone }}</option>
-                                    @endforeach
-                                </select>
-                                @error('timezone')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-
-                            <div class="col-md-4">
-                                <label class="form-label fw-semibold">Request delay</label>
-                                <input type="text" class="form-control" value="{{ config('reddit.request_delay_ms') }} ms" disabled>
-                                <div class="form-text">Configured by the server environment.</div>
-                            </div>
-
-                            <div class="col-12">
-                                <label class="form-label fw-semibold">Collection times ({{ $timezone }})</label>
-                                <div class="row g-2">
-                                    @for ($index = 0; $index < 6; $index++)
-                                        <div class="col-sm-6 col-xl-4 {{ $index >= $frequency ? 'd-none' : '' }}"
-                                             data-collection-time-field
-                                             data-index="{{ $index }}">
-                                            <input type="time"
-                                                   name="times[]"
-                                                   value="{{ old('times.'.$index, $times[$index]) }}"
-                                                   class="form-control @error('times.'.$index) is-invalid @enderror"
-                                                   aria-label="Collection time {{ $index + 1 }}"
-                                                   @disabled($index >= $frequency)>
-                                            @error('times.'.$index)
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-                                    @endfor
-                                </div>
-                                @error('times')
-                                    <div class="text-danger small mt-2">{{ $message }}</div>
-                                @enderror
-                                <div class="form-text">
-                                    Provide exactly one time per daily run. The scheduler checks for due times every minute.
-                                </div>
-                            </div>
-                        </div>
-
-                        <hr class="my-4">
-
-                        <div class="row g-3">
-                            <div class="col-md-4">
-                                <label for="http_timeout" class="form-label fw-semibold">HTTP timeout</label>
-                                <div class="input-group">
-                                    <input type="number"
-                                           id="http_timeout"
-                                           name="http_timeout"
-                                           min="5"
-                                           max="60"
-                                           value="{{ old('http_timeout', $values[\App\Services\Reddit\RedditSettings::KEY_HTTP_TIMEOUT]) }}"
-                                           class="form-control @error('http_timeout') is-invalid @enderror">
-                                    <span class="input-group-text">seconds</span>
-                                    @error('http_timeout')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-
-                            <div class="col-md-4">
-                                <label for="retry_attempts" class="form-label fw-semibold">HTTP retry attempts</label>
                                 <input type="number"
-                                       id="retry_attempts"
-                                       name="retry_attempts"
-                                       min="1"
-                                       max="5"
-                                       value="{{ old('retry_attempts', $values[\App\Services\Reddit\RedditSettings::KEY_RETRY_ATTEMPTS]) }}"
-                                       class="form-control @error('retry_attempts') is-invalid @enderror">
-                                @error('retry_attempts')
+                                       id="qualification_min_upvotes"
+                                       name="qualification_min_upvotes"
+                                       min="0"
+                                       step="1"
+                                       value="{{ $minUpvotes }}"
+                                       class="form-control @error('qualification_min_upvotes') is-invalid @enderror"
+                                       required>
+                                @error('qualification_min_upvotes')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
+                                <div class="form-text">A post must reach this score to qualify.</div>
                             </div>
 
-                            <div class="col-md-4">
-                                <label for="historical_months" class="form-label fw-semibold">Historical period</label>
-                                <div class="input-group">
-                                    <input type="number"
-                                           id="historical_months"
-                                           name="historical_months"
-                                           min="1"
-                                           max="12"
-                                           value="{{ old('historical_months', $values[\App\Services\Reddit\RedditSettings::KEY_HISTORICAL_MONTHS]) }}"
-                                           class="form-control @error('historical_months') is-invalid @enderror">
-                                    <span class="input-group-text">months</span>
-                                    @error('historical_months')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
+                            <div class="col-md-6">
+                                <label for="qualification_min_comments" class="form-label fw-semibold">
+                                    Minimum Comments
+                                </label>
+                                <input type="number"
+                                       id="qualification_min_comments"
+                                       name="qualification_min_comments"
+                                       min="0"
+                                       step="1"
+                                       value="{{ $minComments }}"
+                                       class="form-control @error('qualification_min_comments') is-invalid @enderror"
+                                       required>
+                                @error('qualification_min_comments')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                                <div class="form-text">A post must reach this comment count to qualify.</div>
                             </div>
                         </div>
 
-                        <div class="form-text mt-2">
-                            Historical period applies only to a subreddit's one-time initial collection.
+                        <div class="alert alert-light border mt-3 mb-0">
+                            <div class="d-flex gap-2">
+                                <i class="bi bi-sliders" aria-hidden="true"></i>
+                                <div class="small">
+                                    Both thresholds must be met. Values must be non-negative integers. Pending posts are
+                                    re-evaluated using these values on the next import or pending recheck.
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="card mt-4">
+                <div class="card mb-4">
                     <div class="card-heading">
                         <div>
-                            <h2>AI analysis settings</h2>
-                            <small>Manual DeepSeek analysis; credentials stay in the server environment</small>
+                            <h2>Reddit Comments Collection</h2>
+                            <small>Automatic scheduler dispatch, check interval, and waiting time</small>
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label for="comments_auto_enabled" class="form-label fw-semibold">
+                                    Enable Automatic Comments Collection
+                                </label>
+                                <select id="comments_auto_enabled"
+                                        name="comments_auto_enabled"
+                                        class="form-select @error('comments_auto_enabled') is-invalid @enderror"
+                                        required>
+                                    <option value="1" @selected($commentsAutoEnabled === '1')>Enabled</option>
+                                    <option value="0" @selected($commentsAutoEnabled === '0')>Disabled</option>
+                                </select>
+                                @error('comments_auto_enabled')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                                <div class="form-text">Disabling this never disables manual collection buttons.</div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="comments_check_interval_minutes" class="form-label fw-semibold">
+                                    Scheduler Check Interval
+                                </label>
+                                <select id="comments_check_interval_minutes"
+                                        name="comments_check_interval_minutes"
+                                        class="form-select @error('comments_check_interval_minutes') is-invalid @enderror"
+                                        required>
+                                    @foreach ($intervalOptions as $minutes => $label)
+                                        <option value="{{ $minutes }}" @selected($commentsInterval === (string) $minutes)>
+                                            {{ $label }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('comments_check_interval_minutes')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                                <div class="form-text">How often eligible posts are dispatched automatically.</div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="comments_wait_minutes" class="form-label fw-semibold">
+                                    Comments Collection Waiting Time
+                                </label>
+                                <select id="comments_wait_minutes"
+                                        name="comments_wait_minutes"
+                                        class="form-select @error('comments_wait_minutes') is-invalid @enderror"
+                                        required>
+                                    @foreach ($waitOptions as $minutes => $label)
+                                        <option value="{{ $minutes }}" @selected($commentsWait === (string) $minutes)>
+                                            {{ $label }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('comments_wait_minutes')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                                <div class="form-text">Wait after import before automatic collection starts.</div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-light border mt-3 mb-0">
+                            <div class="d-flex gap-2">
+                                <i class="bi bi-clock-history" aria-hidden="true"></i>
+                                <div class="small">
+                                    The Laravel scheduler checks automatically every minute, but dispatches jobs only
+                                    at the selected interval. Manual Collect/Retry/Recollect actions remain independent
+                                    and work even when automatic collection is disabled.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-heading">
+                        <div>
+                            <h2>AI provider</h2>
+                            <small>OpenAI-compatible Chat Completions provider, including DeepSeek</small>
                         </div>
                         <span class="badge rounded-pill {{ $apiKeyConfigured ? 'badge-soft-success' : 'badge-soft-warning' }}">
                             API key {{ $apiKeyConfigured ? 'configured' : 'not configured' }}
@@ -188,20 +183,117 @@
                     <div class="card-body">
                         <div class="row g-3">
                             <div class="col-md-6">
-                                <label for="deepseek_model" class="form-label fw-semibold">DeepSeek model</label>
-                                <select id="deepseek_model"
-                                        name="deepseek_model"
-                                        class="form-select @error('deepseek_model') is-invalid @enderror">
-                                    <option value="deepseek-chat" @selected($aiModel === 'deepseek-chat')>deepseek-chat</option>
-                                    <option value="deepseek-reasoner" @selected($aiModel === 'deepseek-reasoner')>deepseek-reasoner</option>
+                                <label for="provider" class="form-label fw-semibold">Provider</label>
+                                <select id="provider"
+                                        name="provider"
+                                        class="form-select @error('provider') is-invalid @enderror">
+                                    <option value="openai_compatible" @selected($providerName === 'openai_compatible')>OpenAI Compatible</option>
                                 </select>
-                                @error('deepseek_model')
+                                @error('provider')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
 
                             <div class="col-md-6">
-                                <label for="deepseek_timeout" class="form-label fw-semibold">DeepSeek timeout</label>
+                                <label for="api_type" class="form-label fw-semibold">API type</label>
+                                <select id="api_type"
+                                        name="api_type"
+                                        class="form-select @error('api_type') is-invalid @enderror">
+                                    <option value="chat_completions" @selected($apiType === 'chat_completions')>Chat Completions API</option>
+                                </select>
+                                @error('api_type')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="col-12">
+                                <label for="base_url" class="form-label fw-semibold">Base URL</label>
+                                <input type="url"
+                                       id="base_url"
+                                       name="base_url"
+                                       value="{{ $providerBaseUrl }}"
+                                       class="form-control @error('base_url') is-invalid @enderror"
+                                       placeholder="https://api.deepseek.com">
+                                @error('base_url')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                                <div class="form-text">
+                                    DeepSeek: <code>https://api.deepseek.com</code>. OpenAI-compatible gateway ব্যবহার করলে
+                                    তার base URL দিন, যেমন <code>https://api.river.ai/v1</code>.
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="api_key" class="form-label fw-semibold">API key</label>
+                                <div class="input-group has-validation">
+                                    <input type="password"
+                                           id="api_key"
+                                           name="api_key"
+                                           value=""
+                                           class="form-control @error('api_key') is-invalid @enderror"
+                                           placeholder="{{ $apiKeyConfigured ? 'Leave blank to keep the current API key' : 'Enter your API Key' }}"
+                                           autocomplete="new-password">
+                                    <button type="button"
+                                            class="btn btn-outline-secondary"
+                                            data-toggle-password
+                                            data-target="#api_key"
+                                            aria-label="Show API key">
+                                        <i class="bi bi-eye" aria-hidden="true"></i>
+                                    </button>
+                                    @error('api_key')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <div class="form-text">
+                                    Leave blank to keep the current saved key. If no encrypted key is saved, the server
+                                    environment fallback is used.
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="model_ids" class="form-label fw-semibold">Model IDs</label>
+                                <input type="text"
+                                       id="model_ids"
+                                       name="model_ids"
+                                       value="{{ $modelIds }}"
+                                       class="form-control @error('model_ids') is-invalid @enderror"
+                                       placeholder="deepseek-chat"
+                                       maxlength="150">
+                                @error('model_ids')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                                <div class="form-text">
+                                    DeepSeek: <code>deepseek-chat</code> / <code>deepseek-reasoner</code>; gateway হলে
+                                    gateway-এর model ID দিন।
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-light border mt-4 mb-0">
+                            <div class="d-flex gap-2">
+                                <i class="bi bi-shield-lock" aria-hidden="true"></i>
+                                <div class="small">
+                                    The API key is encrypted at rest in a dedicated provider table. It is never sent to
+                                    JavaScript or rendered in HTML. Changing <code>APP_KEY</code> makes the saved key
+                                    unreadable, so re-enter it after key rotation.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mt-4">
+                    <div class="card-heading">
+                        <div>
+                            <h2>AI analysis limits</h2>
+                            <small>Timeout and prompt-size controls for manual analysis</small>
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label for="deepseek_timeout" class="form-label fw-semibold">AI request timeout</label>
                                 <div class="input-group">
                                     <input type="number"
                                            id="deepseek_timeout"
@@ -217,7 +309,7 @@
                                 </div>
                             </div>
 
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <label for="ai_comments_limit" class="form-label fw-semibold">Saved comments sent to AI</label>
                                 <input type="number"
                                        id="ai_comments_limit"
@@ -232,7 +324,7 @@
                                 <div class="form-text">Highest-scoring saved comments only.</div>
                             </div>
 
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <label for="ai_content_limit" class="form-label fw-semibold">AI evidence character limit</label>
                                 <input type="number"
                                        id="ai_content_limit"
@@ -248,16 +340,6 @@
                                 <div class="form-text">Bounds prompt size and token usage.</div>
                             </div>
                         </div>
-
-                        <div class="alert alert-light border mt-4 mb-0">
-                            <div class="d-flex gap-2">
-                                <i class="bi bi-shield-lock" aria-hidden="true"></i>
-                                <div class="small">
-                                    The API key is read only from <code>DEEPSEEK_API_KEY</code> in the server
-                                    environment. It is never stored in the settings table or sent to the browser.
-                                </div>
-                            </div>
-                        </div>
                     </div>
                 </div>
 
@@ -268,56 +350,6 @@
                     <a href="{{ route('admin.collection-logs.index') }}" class="btn btn-light">
                         View collection logs
                     </a>
-                </div>
-            </div>
-
-            <div class="col-lg-4">
-                <div class="card mb-3">
-                    <div class="card-heading">
-                        <h2>Runtime</h2>
-                    </div>
-                    <div class="card-body">
-                        <dl class="system-list row mb-0">
-                            <dt class="col-6">Schedule timezone</dt>
-                            <dd class="col-6 text-end">{{ $timezone }}</dd>
-
-                            <dt class="col-6">Queue</dt>
-                            <dd class="col-6 text-end">{{ $queueConnection }}</dd>
-
-                            <dt class="col-6">Request delay</dt>
-                            <dd class="col-6 text-end">{{ config('reddit.request_delay_ms') }} ms</dd>
-
-                            <dt class="col-6">Initial page cap</dt>
-                            <dd class="col-6 text-end">{{ config('reddit.initial_max_pages') }}</dd>
-                        </dl>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div class="card-heading">
-                        <div>
-                            <h2>Scheduler and queue</h2>
-                            <small>Required for background collection</small>
-                        </div>
-                    </div>
-                    <div class="card-body">
-                        <p class="small text-muted">
-                            Run the Laravel scheduler every minute. It dispatches jobs only when a configured
-                            collection time is due.
-                        </p>
-                        <pre class="small bg-light p-2 rounded mb-3 settings-command"><code>* * * * * cd /path-to-app && php artisan schedule:run >> /dev/null 2>&1</code></pre>
-
-                        <p class="small text-muted">
-                            Process the database queue with a persistent worker, or use this cron fallback when a
-                            persistent worker is unavailable.
-                        </p>
-                        <pre class="small bg-light p-2 rounded mb-3 settings-command"><code>* * * * * cd /path-to-app && php artisan queue:work --stop-when-empty --tries=3 --timeout=600 >> /dev/null 2>&1</code></pre>
-
-                        <p class="small text-muted mb-0">
-                            Reddit's public endpoints may limit historical coverage. Every collection limitation
-                            is recorded in the collection log.
-                        </p>
-                    </div>
                 </div>
             </div>
         </div>

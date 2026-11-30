@@ -1,9 +1,13 @@
 # Reddit Business Lab
 
 A Reddit-powered business idea and pain point discovery tool. The application includes the Phase 1
-foundation, Phase 2 subreddit management, the Phase 3 collection engine, the Phase 4 canonical data
-model, the Phase 5 qualification automation, the Phase 6 Reddit Posts dashboard, the Phase 7
-manual DeepSeek analysis workflow, and the Phase 8 reporting, insight, and deployment completion.
+foundation, Phase 2 subreddit management, the Phase 4 canonical data model, the Phase 5 qualification
+automation, the Phase 6 Reddit Posts dashboard, the Phase 7 manual DeepSeek analysis workflow, and the
+Phase 8 reporting, insight, and deployment completion.
+
+The automatic Reddit JSON URL collection engine has been removed. Existing subreddits, posts, comments,
+qualification state, AI analyses, and collection logs are preserved. Administrators now import Reddit
+posts by pasting a complete Reddit listing JSON response under **JSON Import**.
 
 ## Stack
 
@@ -12,7 +16,6 @@ manual DeepSeek analysis workflow, and the Phase 8 reporting, insight, and deplo
 - MySQL 8+ / MariaDB (MySQL protocol compatible)
 - Bootstrap 5, Bootstrap Icons, jQuery
 - Blade, AJAX
-- Database queue, Laravel Scheduler
 - PHPUnit and Laravel Pint
 
 Frontend assets are loaded from CDNs, so no Node build step is required.
@@ -22,7 +25,6 @@ Frontend assets are loaded from CDNs, so no Node build step is required.
 - PHP 8.2 or newer with `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`
 - Composer 2
 - MySQL 8+ or MariaDB 10.4+
-- A running queue worker and a cron entry for `schedule:run`
 
 ## Installation
 
@@ -38,7 +40,7 @@ Create the application database:
 CREATE DATABASE reddit_ideas CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-Update the `DB_*` values and the Reddit collection settings in `.env`, then run:
+Update the `DB_*` values in `.env`, then run:
 
 ```bash
 php artisan migrate --seed
@@ -47,86 +49,57 @@ php artisan serve
 
 Open <http://localhost:8000>.
 
-Important queue settings:
+## Background Processing
 
-```env
-QUEUE_CONNECTION=database
-DB_QUEUE_RETRY_AFTER=900
-```
+Comments collection has two independent modes:
 
-`DB_QUEUE_RETRY_AFTER` must remain higher than the collection job timeout (`600` seconds).
+- **Automatic** — Laravel Scheduler checks every minute; the command dispatches eligible posts only
+  at the interval, waiting time, and enabled/disabled setting saved in the Admin Settings page.
+- **Manual** — a status-aware **Collect / Retry / Recollect** button beside each post dispatches the
+  same per-post queue job from the admin interface.
 
-Reddit request settings:
+Both modes use the same `CollectRedditPostComments` job and `RedditCommentCollector` service. The
+provider is modular and configurable via `REDDIT_COMMENTS_PROVIDER`. HTTP collection runs in queue
+workers, so a queue worker is required.
 
-```env
-REDDIT_BASE_URL=https://www.reddit.com
-REDDIT_USER_AGENT="RedditBusinessLab/1.0 (Laravel; +http://localhost:8000)"
-REDDIT_HTTP_TIMEOUT=10
-REDDIT_RETRY_ATTEMPTS=3
-REDDIT_REQUEST_DELAY_MS=1000
-```
+The scheduled task is skipped when approved Reddit API credentials are not configured. Manual
+DeepSeek analysis remains synchronous and on demand.
 
-Use an accurate application name and contact URL in `REDDIT_USER_AGENT` in production.
+## Reddit Data
 
-## Scheduler and Queue
-
-The scheduler must be invoked every minute:
-
-```cron
-* * * * * cd /path-to-app && php artisan schedule:run >> /dev/null 2>&1
-```
-
-Run a persistent queue worker where possible:
-
-```bash
-php artisan queue:work --tries=3 --timeout=600
-```
-
-For shared hosting without a persistent worker, use a cron fallback with an overlap guard:
-
-```cron
-* * * * * cd /path-to-app && flock -n /tmp/reddit-queue.lock php artisan queue:work --stop-when-empty --tries=3 --timeout=600 >> /dev/null 2>&1
-```
-
-Restart queue workers after changing `.env` or deploying code.
-
-## Reddit Collection
-
-- New subreddits are queued for a one-time initial historical collection.
-- Initial collection follows Reddit `data.after` pagination, filters posts to the configured historical
-  window, and stops at the cutoff, end of listing, or a safety page cap.
-- Initial progress and cursor are persisted so a failed attempt can resume safely.
-- A post qualifies only when **both** `score >= 5` and `num_comments >= 5`. Low-engagement posts are
-  stored but remain `pending` for later rechecks.
-- Regular collection runs at the configured times (default `08:00`, `14:00`, `20:00` in `Asia/Dhaka`).
-- Regular collection updates recent metrics, qualifies newly eligible posts, and refreshes a bounded
-  batch of older pending posts through Reddit's public info endpoint.
-- Qualified posts are dispatched to deduplicated comment collection jobs with per-post locks.
-- Comment and qualification states are independent; AI analysis remains in `ai_analyses`.
-- Collection limitations and failures are recorded in the database and visible under Collection Logs.
-- No DeepSeek or AI analysis is called in this phase.
-
-Qualification thresholds are fixed at `score >= 5` and `num_comments >= 5` in `config/reddit.php`.
-Pending rechecks are bounded by `REDDIT_PENDING_RECHECK_MAX_POSTS` (default 300) and
-`REDDIT_PENDING_RECHECK_BATCH_SIZE` (default 100). Comment jobs are unique per post and protected by a
-per-post cache lock.
-
-Recovery commands:
+- Automatic Reddit JSON URL scraping for posts remains removed. Post data is imported manually.
+- Comments are collected automatically for eligible posts through the approved Reddit OAuth API
+  provider, after the configured waiting period.
+- Existing subreddits, `reddit_posts`, `reddit_comments`, `collection_logs`, and AI records remain intact.
+- A post qualifies only when **both** admin-configured thresholds are met. Defaults are `score >= 5` and
+  `num_comments >= 5`; low-engagement posts remain `pending` for later rechecks.
+- New or updated post data is supplied by manual Reddit JSON import.
+- Select an existing subreddit, paste the complete listing response, and submit. No Reddit URL is
+  requested or accepted.
+- Duplicate Reddit post IDs are skipped; new posts are bulk inserted and qualified automatically.
+- Each imported post receives a generated `comment_url` from its Reddit permalink. Existing posts can be backfilled with `php artisan reddit:backfill-comment-urls`.
+- Comment collection requires `REDDIT_CLIENT_ID` and `REDDIT_CLIENT_SECRET`; direct `.json` endpoints are not used.
+- Eligible posts are processed by `php artisan reddit:collect-comments` and stored in `reddit_comments` with nesting depth and parent relationships.
+- Qualification can also be re-run manually after data is added:
 
 ```bash
-php artisan reddit:dispatch-initial-collection
-php artisan reddit:dispatch-initial-collection --include-failed
-php artisan reddit:dispatch-regular-collection --force
+php artisan reddit:recheck-pending-posts
+php artisan reddit:recheck-pending-posts --subreddit=1
 ```
+
+Pending rechecking is local database work only and never contacts Reddit. It is bounded by
+`REDDIT_PENDING_RECHECK_MAX_POSTS` (default 300) and `REDDIT_PENDING_RECHECK_BATCH_SIZE` (default 100).
+
+Qualification thresholds are configured under **Admin → Settings → Post qualification**. Default `5/5` rows are seeded in the database; subsequent changes are stored there.
 
 ## Reddit Data Model
 
 `reddit_posts` stores one row per Reddit post with a unique `reddit_id`:
 
-- Content: `title`, `selftext`, `author`, `permalink`, `post_url`, `is_self`
+- Content: `title`, `selftext`, `author`, `permalink`, `post_url`, `comment_url`, `is_self`
 - Metrics: `score`, `num_comments`, `upvote_ratio`
 - Timestamps: `reddit_created_at`, `first_fetched_at`, `last_fetched_at`
-- Processing state: `qualification_status` (`pending`/`qualified`), `comments_collection_status`, `comments_collected_at`, `pending_rechecked_at`
+- Processing state: `qualification_status` (`pending`/`qualified`), `comments_collection_status` (`pending`/`processing`/`completed`/`partial`/`failed`), `comments_collected_at`, `comments_collection_started_at`, `comment_collection_attempts`, `comments_collection_error`, `pending_rechecked_at`
 - Raw Reddit payload in `raw_data`
 
 `reddit_comments` stores one row per accessible comment:
@@ -140,9 +113,20 @@ lookups, and parent comment lookups. Post and comment syncs use upserts inside d
 deleted merely because it disappears from a later listing.
 
 AI analysis state remains in `ai_analyses`; it is not stored on `reddit_posts` and is separate from
-qualification and comment collection state. Collection logs distinguish initial, regular, and comments
+qualification and comment collection state. The existing schema has no separate persisted `processed`
+qualification value; completed processing is represented by comment collection and/or AI analysis status. Collection logs distinguish initial, regular, and comments
 runs; regular logs record pending checks, newly qualified posts, and failed operations, while comment
 jobs record accessible comments fetched.
+
+## Comments Collection Dashboard
+
+The admin Comments Collection page shows each post's title, subreddit, original comment count,
+collected comment count, collection status, last collection time, and attempts. Status filters cover
+pending, processing, completed, partial, and failed posts. Available actions include viewing saved
+comments, manual **Collect Comments / Retry Collection / Recollect Comments**, and viewing the last
+collection error in a Bootstrap modal. Manual collection uses AJAX with a loading indicator, duplicate
+click prevention, toast notifications, and status polling without a full page reload. The same action is
+available beside each post on the Reddit Posts list and details page.
 
 ## Reddit Posts Dashboard
 
@@ -163,10 +147,22 @@ creates a new version.
 ## DeepSeek AI Analysis
 
 AI analysis is strictly manual and on-demand. DeepSeek is called only after an administrator clicks
-Analyze on a specific Reddit post. Collection, comments, scheduling, dashboard loading, search, filters,
-sorting, pagination, and report viewing never call DeepSeek.
+Analyze on a specific Reddit post. A post is eligible when comments collection is completed, or when
+the administrator explicitly approves analysis of a partial collection. The prompt includes title,
+description, engagement data, saved comments, and nested replies. Collection, comments, scheduling,
+dashboard loading, search, filters, sorting, pagination, and report viewing never call DeepSeek.
 
-Configuration in `.env`:
+Configure credentials in **Admin → Settings → AI provider** using the same fields as an
+OpenAI-compatible provider form:
+
+- Provider: OpenAI Compatible
+- API type: Chat Completions API
+- Base URL: `https://api.deepseek.com` or an OpenAI-compatible gateway URL
+- API key: encrypted at rest in the dedicated `ai_provider_configs` table
+- Model IDs: `deepseek-chat`, `deepseek-reasoner`, or a gateway-specific model ID
+
+Leaving the API key blank keeps the currently saved key. The `.env` values remain a server-side fallback
+when no encrypted database key is saved:
 
 ```env
 DEEPSEEK_API_KEY=
@@ -176,8 +172,8 @@ DEEPSEEK_TIMEOUT=60
 DEEPSEEK_RETRY_ATTEMPTS=2
 ```
 
-Without `DEEPSEEK_API_KEY`, the Analyze action returns a safe configuration error and makes no HTTP
-request.
+Without a provider key in either place, Analyze returns a safe configuration error and makes no HTTP
+request. API keys are never sent to JavaScript or rendered in HTML.
 
 Workflow:
 
@@ -189,7 +185,8 @@ Workflow:
 - Analyses store provider, model, token usage, status, timestamps, and the structured report.
 - API failures, invalid JSON, empty or incomplete reports are saved as failed versions and can be retried.
 - Per-post cache locks plus database status checks prevent duplicate concurrent requests.
-- API credentials remain server-side and are never included in JavaScript or HTML.
+- API credentials remain server-side, encrypted at rest when saved through the UI, and are never included in JavaScript or HTML.
+- Changing `APP_KEY` makes the encrypted provider key unreadable; re-enter it after key rotation.
 
 Prompt safety rules:
 
@@ -215,6 +212,7 @@ Detailed guides live in [`docs/`](docs/):
 - [Admin user guide](docs/ADMIN_GUIDE.md)
 - [Troubleshooting](docs/TROUBLESHOOTING.md)
 - [Production and shared-hosting deployment](docs/PRODUCTION_DEPLOYMENT.md)
+- [Hosting and scheduler/queue deployment options](docs/HOSTING_DEPLOYMENT.md)
 
 ## Administrator
 
@@ -230,6 +228,11 @@ Applications that use XAMPP can serve the public directory at
 php artisan migrate                 # Run pending migrations
 php artisan migrate:fresh --seed    # Rebuild the local database
 php artisan db:seed                 # Re-run the administrator seeder
+php artisan reddit:recheck-pending-posts  # Re-evaluate stored pending posts
+php artisan reddit:backfill-comment-urls  # Generate missing comment URLs
+php artisan reddit:collect-comments  # Dispatch eligible Reddit comment jobs
+php artisan reddit:collect-comments --post=1 --refresh  # Queue an explicit post refresh
+php artisan queue:work             # Process queued comment collection jobs
 php artisan schedule:list           # Inspect scheduled tasks
 php artisan test                    # Run the automated test suite
 ./vendor/bin/pint                   # Format code with PSR-12 rules
@@ -240,18 +243,19 @@ php artisan route:list              # Inspect registered routes
 
 ```
 app/
-  Console/Commands/          Reddit dispatch commands
-  Enums/                     Collection and qualification states
+  Console/Commands/          Recheck, comment URL backfill, and comment collection commands
+  Enums/                     Qualification, comment, and subreddit states
   Http/
     Controllers/Admin/       Admin pages
     Requests/Admin/          Form validation
-  Jobs/                      Initial, regular, and per-post comment collection jobs
+  Jobs/                      Queued per-post comment collection job
   Models/                    Eloquent models and relationships
-  Services/Reddit/           HTTP client, collection, parsing, logging, settings
+  Services/Reddit/           Qualification, import, comment provider/parser/collector, threading, and logs
   Services/Ai/               DeepSeek client, prompt builder, analysis workflow
   Support/                   Analysis report schema
 config/
-  reddit.php                 Reddit endpoints, limits, defaults, qualification thresholds
+  reddit.php                 Local pending recheck and import limits
+  comments.php               Comment collection scope, waiting period, provider, and API settings
   navigation.php             Sidebar navigation configuration
 database/
   migrations/                Users, subreddits, posts, comments, logs, settings
@@ -262,8 +266,8 @@ public/
 resources/views/             Admin pages, auth, components, errors
 routes/
   web.php                    Authentication and admin routes
-  console.php                Laravel scheduler registration
-tests/                       Mocked-HTTP feature tests
+  console.php                Artisan command and scheduler registration
+tests/                       Feature tests
 ```
 
 ## Implemented Scope
@@ -282,7 +286,7 @@ Phase 4: canonical `reddit_posts` and `reddit_comments` schemas, first/last fetc
 transactional upserts, relationship integrity, AI-analysis separation, indexing, and batch-safe data
 access.
 
-Phase 5: strict dual-threshold qualification (`score >= 5` AND `num_comments >= 5`), pending-only status,
+Phase 5: strict dual-threshold qualification (default `5/5`, admin-configurable), pending-only status,
 batched pending-post rechecks, deduplicated queued comment collection, per-post locks, separate comment
 logs, failed-operation tracking, and AI-free automation.
 
@@ -294,13 +298,21 @@ token tracking, Analyze/View Analysis/Re-analyze states, confirmation-gated re-a
 protection, and safe error handling.
 
 Phase 8: AI Analysis report browser, pain point and business idea modules with evidence tracing,
-aggregate dashboard metrics, extended settings, reporting indexes, production documentation, and final QA.
+aggregate dashboard metrics, extended settings, encrypted OpenAI-compatible provider configuration,
+reporting indexes, production documentation, and final QA.
+
+Removal phase: Reddit JSON URL scraping services, jobs, commands, scheduler entry, HTTP settings,
+generated JSON URL UI, and URL-based collection settings were removed. Existing posts, comments,
+qualification, pending rechecking, DeepSeek analysis, dashboard, and reports were preserved.
+
+Manual import phase: JSON Import page with subreddit selection, large JSON textarea, AJAX submission,
+clear action, validation, duplicate skipping by Reddit post ID, bulk insertion, automatic qualification, import summary with total/new/duplicate/invalid/failed counts, and
+manual-import collection logs.
 
 Deferred: external market validation, advanced forecasting/scoring dashboards, exports, and notifications.
 
-## Collection Limitations
+## Data Source Note
 
-Reddit's public JSON endpoints may restrict access, rate-limit requests, omit older content, or return
-`more` comment placeholders that cannot be expanded through the public endpoint. The collector does not
-bypass blocks, CAPTCHA, authentication controls, or rate limits. Limitations are logged and historical
-coverage is not guaranteed to be complete.
+The application no longer requests Reddit JSON endpoints. Existing collection history remains visible
+under Collection Logs, and stored posts remain available for qualification, dashboards, reports, and
+manual DeepSeek analysis.

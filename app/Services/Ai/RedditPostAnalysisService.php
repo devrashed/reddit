@@ -2,6 +2,7 @@
 
 namespace App\Services\Ai;
 
+use App\Enums\CommentCollectionStatus;
 use App\Exceptions\AnalysisConflictException;
 use App\Exceptions\DeepSeekException;
 use App\Models\AiAnalysis;
@@ -19,14 +20,20 @@ class RedditPostAnalysisService
         private readonly DeepSeekClient $client,
         private readonly DeepSeekPromptBuilder $prompts,
         private readonly AnalysisInsightPersister $insights,
-        private readonly AiSettings $aiSettings
+        private readonly AiSettings $aiSettings,
+        private readonly AiProviderSettings $providerSettings
     ) {}
 
-    public function analyze(RedditPost $post, bool $reanalyze = false): AiAnalysis
-    {
-        if (blank(config('deepseek.api_key'))) {
+    public function analyze(
+        RedditPost $post,
+        bool $reanalyze = false,
+        bool $approvePartial = false
+    ): AiAnalysis {
+        $this->assertCommentsAreEligible($post, $approvePartial);
+
+        if ($this->providerSettings->apiKey() === '') {
             throw new DeepSeekException(
-                'AI analysis is not configured. Add DEEPSEEK_API_KEY to the server environment.',
+                'AI analysis is not configured. Add provider credentials in Admin Settings or set DEEPSEEK_API_KEY.',
                 422
             );
         }
@@ -100,6 +107,7 @@ class RedditPostAnalysisService
                     'author',
                     'body',
                     'score',
+                    'depth',
                     'reddit_created_at',
                 ]);
             $totalComments = $post->comments()->count();
@@ -156,6 +164,26 @@ class RedditPostAnalysisService
         } finally {
             $lock->release();
         }
+    }
+
+    private function assertCommentsAreEligible(RedditPost $post, bool $approvePartial): void
+    {
+        $status = $post->comments_collection_status;
+
+        if ($status === CommentCollectionStatus::Completed) {
+            return;
+        }
+
+        if ($status === CommentCollectionStatus::Partial && $approvePartial) {
+            return;
+        }
+
+        $message = $status === CommentCollectionStatus::Partial
+            ? 'Comments collection is partial. Explicitly approve partial analysis before calling the AI provider.'
+            : 'Comments collection must be completed before AI analysis. Current status: '
+                .($status?->label() ?? 'unknown').'.';
+
+        throw new DeepSeekException($message, 422);
     }
 
     private function recoverStaleAnalysis(RedditPost $post): void

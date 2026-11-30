@@ -2,14 +2,11 @@
 
 namespace Tests\Feature;
 
-use App\Enums\InitialCollectionStatus;
 use App\Enums\SubredditStatus;
-use App\Jobs\RunInitialSubredditCollection;
 use App\Models\RedditPost;
 use App\Models\Subreddit;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Queue;
 use Tests\Concerns\InteractsWithAdmins;
 use Tests\TestCase;
 
@@ -17,13 +14,6 @@ class SubredditManagementTest extends TestCase
 {
     use InteractsWithAdmins;
     use RefreshDatabase;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        Queue::fake();
-    }
 
     public function test_guests_are_redirected_from_subreddit_management(): void
     {
@@ -58,9 +48,7 @@ class SubredditManagementTest extends TestCase
             ->assertOk()
             ->assertSee('r/SaaS')
             ->assertSee('SaaS Founders')
-            ->assertSee($subreddit->url)
-            ->assertSee('Active')
-            ->assertSee('Pending');
+            ->assertSee('Active');
     }
 
     public function test_administrators_can_add_a_subreddit(): void
@@ -83,32 +71,24 @@ class SubredditManagementTest extends TestCase
         $this->assertSame('SaaS', $subreddit->name);
         $this->assertSame('SaaS Founders', $subreddit->display_name);
         $this->assertSame('Recurring software pain points.', $subreddit->description);
-        $this->assertSame('https://www.reddit.com/r/SaaS.json', $subreddit->url);
+        $this->assertNull($subreddit->url);
         $this->assertSame(SubredditStatus::Active, $subreddit->status);
-        $this->assertSame(InitialCollectionStatus::Pending, $subreddit->initial_collection_status);
-        $this->assertNull($subreddit->initial_collection_started_at);
-        $this->assertNull($subreddit->initial_collection_completed_at);
         $this->assertNull($subreddit->last_collected_at);
-
-        Queue::assertPushed(
-            RunInitialSubredditCollection::class,
-            fn (RunInitialSubredditCollection $job): bool => $job->subredditId === $subreddit->getKey()
-        );
     }
 
-    public function test_subreddit_names_are_normalized_from_pasted_reddit_urls(): void
+    public function test_subreddit_names_are_normalized_with_an_optional_r_prefix(): void
     {
         $admin = $this->adminUser();
 
         $this->actingAs($admin)->post(route('admin.subreddits.store'), [
-            'name' => 'https://www.reddit.com/r/SideProject.json',
+            'name' => 'r/SideProject',
         ])->assertRedirect();
 
         $subreddit = Subreddit::query()->sole();
 
         $this->assertSame('SideProject', $subreddit->name);
         $this->assertSame('SideProject', $subreddit->display_name);
-        $this->assertSame('https://www.reddit.com/r/SideProject.json', $subreddit->url);
+        $this->assertNull($subreddit->url);
     }
 
     public function test_duplicate_subreddit_names_are_rejected_case_insensitively(): void
@@ -178,7 +158,7 @@ class SubredditManagementTest extends TestCase
     public function test_administrators_can_update_a_subreddit(): void
     {
         $admin = $this->adminUser();
-        $subreddit = Subreddit::factory()->initialCollectionCompleted()->paused()->create([
+        $subreddit = Subreddit::factory()->paused()->create([
             'name' => 'OldName',
         ]);
 
@@ -197,11 +177,8 @@ class SubredditManagementTest extends TestCase
         $this->assertSame('NewName', $subreddit->name);
         $this->assertSame('NewName', $subreddit->display_name);
         $this->assertNull($subreddit->description);
-        $this->assertSame('https://www.reddit.com/r/NewName.json', $subreddit->url);
+        $this->assertNull($subreddit->url);
         $this->assertSame(SubredditStatus::Paused, $subreddit->status);
-        $this->assertSame(InitialCollectionStatus::Completed, $subreddit->initial_collection_status);
-        $this->assertNotNull($subreddit->initial_collection_started_at);
-        $this->assertNotNull($subreddit->initial_collection_completed_at);
     }
 
     public function test_administrators_can_pause_and_activate_a_subreddit(): void
@@ -342,8 +319,7 @@ class SubredditManagementTest extends TestCase
             ->assertOk()
             ->assertSee('r/indiehackers')
             ->assertSee('Indie Hackers')
-            ->assertSee($subreddit->url)
-            ->assertSee('Initial historical collection is pending');
+            ->assertSee('Active');
     }
 
     public function test_administrators_can_open_the_edit_form(): void

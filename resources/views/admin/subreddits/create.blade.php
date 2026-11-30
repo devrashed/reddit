@@ -7,7 +7,7 @@
 
     <x-page-header
         title="Add Subreddit"
-        subtitle="Track a new Reddit community and prepare its initial historical collection."
+        subtitle="Track a new Reddit community for discovery."
     />
 
     @include('admin.subreddits._form', ['subreddit' => null])

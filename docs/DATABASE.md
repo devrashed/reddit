@@ -52,13 +52,14 @@ Test migrations on a scratch database before production changes.
 - `cache`, `cache_locks`
 - `jobs`, `job_batches`, `failed_jobs`
 - `subreddits`
-- `reddit_posts`
-- `reddit_comments`
+- `reddit_posts` (including generated `comment_url`, comments collection status/attempts/error)
+- `reddit_comments` (normalized body, parent relationship, depth, permalink)
 - `collection_logs`
 - `ai_analyses`
 - `pain_points`
 - `business_ideas`
-- `settings`
+- `settings` (including `qualification.min_upvotes` and `qualification.min_comments`)
+- `ai_provider_configs` (OpenAI-compatible provider, encrypted API key, base URL, model)
 
 ## Key Relationships
 
@@ -68,6 +69,7 @@ Test migrations on a scratch database before production changes.
 - AI analysis version belongs to a post and has at most one generated pain point and one generated business idea.
 - Pain point belongs to a source post and analysis version, and has many business ideas.
 - Business idea belongs to a pain point, source post, and analysis version.
+- AI provider configuration stores encrypted provider credentials separately from ordinary settings.
 
 ## Important Constraints
 

@@ -14,7 +14,10 @@ use Throwable;
 
 class DeepSeekClient
 {
-    public function __construct(private readonly AiSettings $aiSettings) {}
+    public function __construct(
+        private readonly AiSettings $aiSettings,
+        private readonly AiProviderSettings $providerSettings
+    ) {}
 
     /**
      * Send the prepared prompt to DeepSeek and return the normalized report.
@@ -24,19 +27,20 @@ class DeepSeekClient
      */
     public function analyze(array $messages): array
     {
-        $apiKey = trim((string) config('deepseek.api_key'));
+        $apiKey = $this->providerSettings->apiKey();
 
         if ($apiKey === '') {
             throw new DeepSeekException(
-                'AI analysis is not configured. Add DEEPSEEK_API_KEY to the server environment.',
+                'AI analysis is not configured. Add provider credentials in Admin Settings or set DEEPSEEK_API_KEY.',
                 422
             );
         }
 
-        $url = rtrim((string) config('deepseek.base_url', 'https://api.deepseek.com'), '/')
-            .'/'.ltrim((string) config('deepseek.path', '/chat/completions'), '/');
+        $baseUrl = rtrim($this->providerSettings->baseUrl(), '/');
+        $path = trim((string) config('deepseek.path', '/chat/completions'), '/');
+        $url = str_ends_with($baseUrl, '/'.$path) ? $baseUrl : $baseUrl.'/'.$path;
         $timeout = $this->aiSettings->timeout();
-        $model = $this->aiSettings->model();
+        $model = $this->providerSettings->model();
         $connectTimeout = max(1, min($timeout, (int) config('deepseek.connect_timeout', 10)));
         $attempts = max(1, (int) config('deepseek.retry_attempts', 2));
 
@@ -148,7 +152,7 @@ class DeepSeekClient
             'provider' => 'deepseek',
             'model' => is_string($responseModel) && $responseModel !== ''
                 ? $responseModel
-                : $this->aiSettings->model(),
+                : $this->providerSettings->model(),
             'prompt_tokens' => $this->tokenValue($usage, 'prompt_tokens'),
             'completion_tokens' => $this->tokenValue($usage, 'completion_tokens'),
             'total_tokens' => $this->tokenValue($usage, 'total_tokens'),

@@ -29,8 +29,8 @@
             <div class="card h-100">
                 <div class="card-heading">
                     <div>
-                        <h2>Recent collection activity</h2>
-                        <small>The five most recent collection runs</small>
+                        <h2>Recent collection history</h2>
+                        <small>The five most recent archived runs</small>
                     </div>
                     <a href="{{ route('admin.collection-logs.index') }}" class="btn btn-sm btn-outline-secondary">
                         View logs
@@ -77,7 +77,7 @@
                                     <td colspan="5">
                                         <div class="empty-state">
                                             <i class="bi bi-inboxes" aria-hidden="true"></i>
-                                            No collection runs yet.
+                                            No collection history yet.
                                         </div>
                                     </td>
                                 </tr>
@@ -181,6 +181,10 @@
                 <div class="row g-0">
                     <div class="col-md-6">
                         <div class="list-group list-group-flush">
+                            <a href="{{ route('admin.reddit-posts.index') }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                                Reddit posts
+                                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                            </a>
                             <a href="{{ route('admin.pain-points.index') }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
                                 Pain points
                                 <i class="bi bi-chevron-right" aria-hidden="true"></i>
@@ -193,6 +197,10 @@
                     </div>
                     <div class="col-md-6">
                         <div class="list-group list-group-flush">
+                            <a href="{{ route('admin.subreddits.index') }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                                Subreddits
+                                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                            </a>
                             <a href="{{ route('admin.ai-analysis.index') }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
                                 AI analysis reports
                                 <i class="bi bi-chevron-right" aria-hidden="true"></i>
@@ -211,7 +219,8 @@
     <div class="alert alert-info admin-alert d-flex gap-2 mt-4" role="alert">
         <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
         <div>
-            <strong>Collection, qualification, and manual DeepSeek analysis are active.</strong>
+            <strong>Post qualification and manual DeepSeek analysis are active.</strong>
+            Stored posts are qualified at score >= {{ $qualification['min_upvotes'] }} and comments >= {{ $qualification['min_comments'] }}; qualified posts keep their saved comments.
             AI-generated pain points and business ideas are hypotheses, not validated market research.
         </div>
     </div>

@@ -1056,3 +1056,14 @@ a {
     overflow-wrap: anywhere;
     white-space: pre-line;
 }
+
+/* --------------------------------------------------------------------------
+   Manual Reddit JSON import
+   -------------------------------------------------------------------------- */
+
+.import-json-input {
+    min-height: 360px;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    resize: vertical;
+}

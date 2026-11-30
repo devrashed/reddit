@@ -2,9 +2,7 @@
 
 namespace App\Services;
 
-use App\Enums\InitialCollectionStatus;
 use App\Enums\SubredditStatus;
-use App\Jobs\RunInitialSubredditCollection;
 use App\Models\Subreddit;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -43,7 +41,7 @@ class SubredditService
     }
 
     /**
-     * Create a subreddit and prepare its initial historical collection.
+     * Create a subreddit.
      *
      * @param  array<string, mixed>  $data
      */
@@ -57,13 +55,9 @@ class SubredditService
         $subreddit->name = $name;
         $subreddit->display_name = $this->displayName($data, $name);
         $subreddit->description = $this->description($data);
-        $subreddit->url = Subreddit::urlForName($name);
         $subreddit->status = SubredditStatus::Active;
-        $subreddit->initial_collection_status = InitialCollectionStatus::Pending;
 
         $this->persist($subreddit);
-
-        RunInitialSubredditCollection::dispatch($subreddit->getKey())->afterCommit();
 
         return $subreddit;
     }
@@ -82,7 +76,6 @@ class SubredditService
         $subreddit->name = $name;
         $subreddit->display_name = $this->displayName($data, $name);
         $subreddit->description = $this->description($data);
-        $subreddit->url = Subreddit::urlForName($name);
 
         $this->persist($subreddit);
 

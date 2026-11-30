@@ -18,6 +18,7 @@ class ReanalyzePostRequest extends FormRequest
     {
         return [
             'confirm' => ['required', 'accepted'],
+            'approve_partial' => ['nullable', 'boolean'],
         ];
     }
 

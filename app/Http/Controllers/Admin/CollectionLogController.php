@@ -20,6 +20,7 @@ class CollectionLogController extends Controller
                 CollectionLog::TYPE_INITIAL,
                 CollectionLog::TYPE_REGULAR,
                 CollectionLog::TYPE_COMMENTS,
+                CollectionLog::TYPE_IMPORT,
             ])],
             'status' => ['nullable', Rule::in([
                 CollectionLog::STATUS_RUNNING,

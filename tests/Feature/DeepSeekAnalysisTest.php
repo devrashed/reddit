@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\CommentCollectionStatus;
 use App\Enums\PostQualificationStatus;
 use App\Models\AiAnalysis;
+use App\Models\AiProviderConfig;
 use App\Models\BusinessIdea;
 use App\Models\PainPoint;
 use App\Models\RedditComment;
@@ -449,6 +450,139 @@ class DeepSeekAnalysisTest extends TestCase
         $this->assertSame($analysis->getKey(), BusinessIdea::query()->sole()->ai_analysis_id);
     }
 
+    public function test_analysis_is_blocked_until_comments_collection_is_completed(): void
+    {
+        $admin = $this->adminUser();
+        $post = $this->createPost(Subreddit::factory()->create(['name' => 'SaaS']), 'pending-comments', [
+            'comments_collection_status' => CommentCollectionStatus::Pending,
+        ]);
+
+        $this->fakeSuccessfulDeepSeek();
+
+        $this->actingAs($admin)
+            ->postJson(route('admin.reddit-posts.analyze', $post))
+            ->assertStatus(422)
+            ->assertJsonPath('status', 'failed')
+            ->assertJsonPath('message', 'Comments collection must be completed before AI analysis. Current status: Pending.');
+
+        Http::assertNothingSent();
+        $this->assertDatabaseCount('ai_analyses', 0);
+    }
+
+    public function test_partial_comments_require_explicit_admin_approval(): void
+    {
+        $admin = $this->adminUser();
+        $post = $this->createPost(Subreddit::factory()->create(['name' => 'SaaS']), 'partial-comments', [
+            'comments_collection_status' => CommentCollectionStatus::Partial,
+        ]);
+        $this->createComment($post, 'p1', 't3_partial-comments', 'alice', 'A partial saved comment.');
+
+        $this->fakeSuccessfulDeepSeek();
+
+        $this->actingAs($admin)
+            ->postJson(route('admin.reddit-posts.analyze', $post))
+            ->assertStatus(422)
+            ->assertJsonPath('message', 'Comments collection is partial. Explicitly approve partial analysis before calling the AI provider.');
+
+        Http::assertNothingSent();
+        $this->assertDatabaseCount('ai_analyses', 0);
+
+        $this->actingAs($admin)
+            ->postJson(route('admin.reddit-posts.analyze', $post), ['approve_partial' => true])
+            ->assertOk()
+            ->assertJsonPath('status', 'completed');
+
+        Http::assertSentCount(1);
+        $this->assertDatabaseCount('ai_analyses', 1);
+
+        $this->actingAs($admin)
+            ->postJson(route('admin.reddit-posts.reanalyze', $post), ['confirm' => true])
+            ->assertStatus(422)
+            ->assertJsonPath('message', 'Comments collection is partial. Explicitly approve partial analysis before calling the AI provider.');
+
+        Http::assertSentCount(1);
+
+        $this->actingAs($admin)
+            ->postJson(route('admin.reddit-posts.reanalyze', $post), [
+                'confirm' => true,
+                'approve_partial' => true,
+            ])
+            ->assertOk()
+            ->assertJsonPath('version', 2);
+
+        Http::assertSentCount(2);
+        $this->assertDatabaseCount('ai_analyses', 2);
+    }
+
+    public function test_prompt_includes_post_metadata_comment_scores_nested_depth_and_analysis_objectives(): void
+    {
+        $admin = $this->adminUser();
+        $post = $this->createPost(Subreddit::factory()->create(['name' => 'SaaS']), 'prompt-test', [
+            'title' => 'Need a better onboarding workflow',
+            'selftext' => 'The current onboarding process causes frustration.',
+            'score' => 42,
+            'num_comments' => 2,
+            'upvote_ratio' => 0.93,
+        ]);
+        $this->createComment($post, 'root', 't3_prompt-test', 'alice', 'Genuine frustration with onboarding.', 8);
+        $reply = $this->createComment($post, 'reply', 't1_root', 'bob', 'A nested reply with more detail.', 4);
+        $reply->forceFill(['depth' => 1])->save();
+
+        $this->fakeSuccessfulDeepSeek();
+
+        $this->actingAs($admin)
+            ->postJson(route('admin.reddit-posts.analyze', $post))
+            ->assertOk();
+
+        Http::assertSent(function (Request $request): bool {
+            $payload = json_decode($request->body(), true);
+            $prompt = collect($payload['messages'] ?? [])
+                ->pluck('content')
+                ->implode("\n");
+
+            return str_contains($prompt, 'Need a better onboarding workflow')
+                && str_contains($prompt, 'The current onboarding process causes frustration.')
+                && str_contains($prompt, 'Genuine frustration with onboarding.')
+                && str_contains($prompt, 'Nested reply level: 1')
+                && str_contains($prompt, 'Post upvote ratio: 0.9300')
+                && str_contains($prompt, 'Comment upvotes/score: 8')
+                && str_contains($prompt, 'customer frustrations')
+                && str_contains($prompt, 'feature requests')
+                && str_contains($prompt, 'jokes')
+                && str_contains($prompt, 'target audience')
+                && str_contains($prompt, 'potential SaaS product ideas');
+        });
+    }
+
+    public function test_database_provider_interface_overrides_environment_credentials(): void
+    {
+        $post = $this->createPost(Subreddit::factory()->create(['name' => 'SaaS']), 'provider-ui');
+
+        AiProviderConfig::query()->create([
+            'provider' => 'openai_compatible',
+            'api_type' => 'chat_completions',
+            'base_url' => 'https://api.river.test/v1',
+            'model' => 'deepseek-ai/DeepSeek-V4.1-Flash',
+            'api_key' => 'river-secret-key',
+        ]);
+
+        Http::fake([
+            'https://api.river.test/v1/chat/completions' => Http::response($this->validApiPayload(), 200),
+        ]);
+
+        $this->actingAs($this->adminUser())
+            ->postJson(route('admin.reddit-posts.analyze', $post))
+            ->assertOk();
+
+        Http::assertSent(function (Request $request): bool {
+            $body = json_decode($request->body(), true);
+
+            return $request->url() === 'https://api.river.test/v1/chat/completions'
+                && in_array('Bearer river-secret-key', $request->header('Authorization'), true)
+                && ($body['model'] ?? null) === 'deepseek-ai/DeepSeek-V4.1-Flash';
+        });
+    }
+
     private function fakeSuccessfulDeepSeek(): void
     {
         Http::fake([
@@ -546,7 +680,8 @@ class DeepSeekAnalysisTest extends TestCase
         string $commentId,
         ?string $parentId,
         string $author,
-        string $body
+        string $body,
+        int $score = 3
     ): RedditComment {
         return RedditComment::query()->create([
             'post_id' => $post->getKey(),
@@ -554,7 +689,7 @@ class DeepSeekAnalysisTest extends TestCase
             'parent_id' => $parentId,
             'author' => $author,
             'body' => $body,
-            'score' => 3,
+            'score' => $score,
             'reddit_created_at' => now()->subHour(),
             'fetched_at' => now(),
         ]);
