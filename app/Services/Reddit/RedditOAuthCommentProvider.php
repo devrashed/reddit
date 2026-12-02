@@ -5,6 +5,7 @@ namespace App\Services\Reddit;
 use App\Contracts\RedditCommentProvider;
 use App\Exceptions\CommentCollectionException;
 use App\Models\RedditPost;
+use App\Support\CaBundle;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Cache;
@@ -140,7 +141,8 @@ class RedditOAuthCommentProvider implements RedditCommentProvider
     private function request(): PendingRequest
     {
         return Http::timeout(max(1, (int) config('comments.http_timeout', 20)))
-            ->connectTimeout(max(1, (int) config('comments.http_connect_timeout', 10)));
+            ->connectTimeout(max(1, (int) config('comments.http_connect_timeout', 10)))
+            ->withOptions(CaBundle::verifyOptions());
     }
 
     /**

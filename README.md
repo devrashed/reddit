@@ -213,6 +213,7 @@ Detailed guides live in [`docs/`](docs/):
 - [Troubleshooting](docs/TROUBLESHOOTING.md)
 - [Production and shared-hosting deployment](docs/PRODUCTION_DEPLOYMENT.md)
 - [Hosting and scheduler/queue deployment options](docs/HOSTING_DEPLOYMENT.md)
+- [Local development workflow](docs/LOCAL_DEVELOPMENT.md)
 
 ## Administrator
 

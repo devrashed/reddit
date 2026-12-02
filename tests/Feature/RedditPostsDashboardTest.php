@@ -395,6 +395,24 @@ class RedditPostsDashboardTest extends TestCase
         $this->assertSame('t3_detail', $root->parent_id);
     }
 
+    public function test_post_details_render_the_collection_started_timestamp(): void
+    {
+        $admin = $this->adminUser();
+        $subreddit = Subreddit::factory()->create(['name' => 'SaaS']);
+        $post = $this->createPost($subreddit, 'started-details', [
+            'title' => 'Collection started details post',
+            'comments_collection_status' => CommentCollectionStatus::Completed,
+            'comments_collection_started_at' => now()->subMinutes(5),
+            'comments_collected_at' => now(),
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.reddit-posts.show', $post))
+            ->assertOk()
+            ->assertSee('Collection started')
+            ->assertSee($post->comments_collection_started_at->format('d M Y, H:i'));
+    }
+
     public function test_post_details_show_an_empty_comments_state(): void
     {
         $admin = $this->adminUser();

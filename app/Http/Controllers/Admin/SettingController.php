@@ -8,6 +8,7 @@ use App\Services\Ai\AiProviderSettings;
 use App\Services\Ai\AiSettings;
 use App\Services\Reddit\CommentCollectionSettings;
 use App\Services\Reddit\PostQualificationSettings;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -35,6 +36,24 @@ class SettingController extends Controller
             'qualificationValues' => $this->qualificationSettings->all(),
             'commentsValues' => $this->commentCollectionSettings->all(),
         ]);
+    }
+
+    /**
+     * Reveal the saved AI API key only after an explicit admin request.
+     */
+    public function revealApiKey(): JsonResponse
+    {
+        $apiKey = $this->providerSettings->apiKey();
+
+        if ($apiKey === '') {
+            return response()->json(['message' => 'No API key is configured.'], 404);
+        }
+
+        return response()->json(
+            ['api_key' => $apiKey],
+            200,
+            ['Cache-Control' => 'no-store, private']
+        );
     }
 
     /**

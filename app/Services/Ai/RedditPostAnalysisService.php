@@ -80,7 +80,7 @@ class RedditPostAnalysisService
             try {
                 $analysis = $post->aiAnalyses()->create([
                     'provider' => 'deepseek',
-                    'model' => (string) config('deepseek.model', 'deepseek-chat'),
+                    'model' => $this->providerSettings->model(),
                     'analysis_type' => (string) config('deepseek.analysis_type', 'business_opportunity'),
                     'analysis_status' => 'processing',
                     'version' => $nextVersion,

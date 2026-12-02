@@ -66,6 +66,7 @@ class RedditPost extends Model
             'last_fetched_at' => 'datetime',
             'qualified_at' => 'datetime',
             'comments_collected_at' => 'datetime',
+            'comments_collection_started_at' => 'datetime',
             'pending_rechecked_at' => 'datetime',
         ];
     }

@@ -235,6 +235,39 @@
 
     /*
      |--------------------------------------------------------------------------
+     | Reveal saved AI API key
+     |--------------------------------------------------------------------------
+     */
+    $(document).on("click", "[data-reveal-ai-key]", function () {
+        var button = $(this);
+        var apiKeyInput = $("#api_key");
+
+        if (!apiKeyInput.length) {
+            return;
+        }
+
+        button.prop("disabled", true);
+
+        $.ajax({
+            url: button.data("url"),
+            method: "POST",
+            dataType: "json",
+            global: false,
+        })
+            .done(function (data) {
+                apiKeyInput.val(data.api_key || "");
+                showToast("Saved API key loaded. Use the eye button to show or hide it.", "success");
+            })
+            .fail(function (xhr) {
+                showToast(ajaxErrorMessage(xhr, "Unable to load the saved API key."), "danger");
+            })
+            .always(function () {
+                button.prop("disabled", false);
+            });
+    });
+
+    /*
+     |--------------------------------------------------------------------------
      | Comments collection error modal
      |--------------------------------------------------------------------------
      */

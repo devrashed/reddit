@@ -244,6 +244,15 @@
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
+                                @if ($apiKeyConfigured)
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-secondary mt-2"
+                                            data-reveal-ai-key
+                                            data-url="{{ route('admin.settings.reveal-api-key') }}">
+                                        <i class="bi bi-key me-1" aria-hidden="true"></i>
+                                        Show saved key
+                                    </button>
+                                @endif
                                 <div class="form-text">
                                     Leave blank to keep the current saved key. If no encrypted key is saved, the server
                                     environment fallback is used.

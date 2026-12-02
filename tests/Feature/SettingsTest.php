@@ -464,6 +464,44 @@ class SettingsTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_admin_can_reveal_the_saved_ai_api_key_on_explicit_request(): void
+    {
+        config()->set('deepseek.api_key', null);
+        $admin = $this->adminUser();
+
+        $this->actingAs($admin)
+            ->put(route('admin.settings.update'), $this->basePayload([
+                'api_key' => 'revealable-provider-key',
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($admin)
+            ->postJson(route('admin.settings.reveal-api-key'))
+            ->assertOk()
+            ->assertJsonPath('api_key', 'revealable-provider-key')
+            ->assertHeader('Cache-Control');
+    }
+
+    public function test_non_admins_cannot_reveal_the_ai_api_key(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->postJson(route('admin.settings.reveal-api-key'))
+            ->assertForbidden();
+    }
+
+    public function test_reveal_api_key_returns_404_when_no_key_is_configured(): void
+    {
+        config()->set('deepseek.api_key', null);
+        $admin = $this->adminUser();
+
+        $this->actingAs($admin)
+            ->postJson(route('admin.settings.reveal-api-key'))
+            ->assertNotFound()
+            ->assertJsonPath('message', 'No API key is configured.');
+    }
+
     public function test_ai_api_key_is_never_stored_in_plain_settings_or_rendered(): void
     {
         config()->set('deepseek.api_key', 'super-secret-test-key');

@@ -10,6 +10,7 @@ use App\Models\Subreddit;
 use App\Models\User;
 use App\Services\Reddit\CommentCollectionSettings;
 use App\Services\Reddit\RedditCommentCollector;
+use App\Services\Reddit\RedditOAuthCommentProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use Tests\Concerns\BuildsRedditPostPayloads;
@@ -26,6 +27,7 @@ class CommentsCollectionPageTest extends TestCase
     {
         parent::setUp();
 
+        config()->set('comments.provider', RedditOAuthCommentProvider::class);
         config()->set('comments.reddit_oauth.client_id', 'test-client');
         config()->set('comments.reddit_oauth.client_secret', 'test-secret');
     }

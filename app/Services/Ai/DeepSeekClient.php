@@ -4,6 +4,7 @@ namespace App\Services\Ai;
 
 use App\Exceptions\DeepSeekException;
 use App\Support\AnalysisReportSchema;
+use App\Support\CaBundle;
 use Carbon\Carbon;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
@@ -44,12 +45,16 @@ class DeepSeekClient
         $connectTimeout = max(1, min($timeout, (int) config('deepseek.connect_timeout', 10)));
         $attempts = max(1, (int) config('deepseek.retry_attempts', 2));
 
+        //var_dump("DeepSeekClient: analyze() - URL: $url, Model: $model, Timeout: $timeout, ConnectTimeout: $connectTimeout, Attempts: $attempts");
+        //exit();
+
         for ($attempt = 1; $attempt <= $attempts; $attempt++) {
             try {
                 $response = Http::timeout($timeout)
                     ->connectTimeout($connectTimeout)
                     ->withToken($apiKey)
                     ->acceptJson()
+                    ->withOptions(CaBundle::verifyOptions())
                     ->post($url, [
                         'model' => $model,
                         'messages' => $messages,
