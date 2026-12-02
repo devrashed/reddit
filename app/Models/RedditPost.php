@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\CommentCollectionStatus;
 use App\Enums\PostQualificationStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -29,18 +28,12 @@ class RedditPost extends Model
         'upvote_ratio',
         'permalink',
         'post_url',
-        'comment_url',
         'is_self',
         'reddit_created_at',
         'first_fetched_at',
         'last_fetched_at',
         'qualification_status',
         'qualified_at',
-        'comments_collection_status',
-        'comments_collected_at',
-        'comments_collection_started_at',
-        'comment_collection_attempts',
-        'comments_collection_error',
         'pending_rechecked_at',
         'raw_data',
     ];
@@ -59,14 +52,10 @@ class RedditPost extends Model
             'upvote_ratio' => 'decimal:4',
             'raw_data' => 'array',
             'qualification_status' => PostQualificationStatus::class,
-            'comments_collection_status' => CommentCollectionStatus::class,
-            'comment_collection_attempts' => 'integer',
             'reddit_created_at' => 'datetime',
             'first_fetched_at' => 'datetime',
             'last_fetched_at' => 'datetime',
             'qualified_at' => 'datetime',
-            'comments_collected_at' => 'datetime',
-            'comments_collection_started_at' => 'datetime',
             'pending_rechecked_at' => 'datetime',
         ];
     }
@@ -77,14 +66,6 @@ class RedditPost extends Model
     public function subreddit(): BelongsTo
     {
         return $this->belongsTo(Subreddit::class);
-    }
-
-    /**
-     * @return HasMany<RedditComment, $this>
-     */
-    public function comments(): HasMany
-    {
-        return $this->hasMany(RedditComment::class, 'post_id');
     }
 
     /**

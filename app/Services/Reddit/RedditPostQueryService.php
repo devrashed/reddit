@@ -38,7 +38,6 @@ class RedditPostQueryService
     {
         $query = RedditPost::query()
             ->with(['subreddit:id,name,display_name'])
-            ->withCount('comments')
             ->addSelect([
                 'latest_ai_analysis_status' => AiAnalysis::query()
                     ->select('analysis_status')

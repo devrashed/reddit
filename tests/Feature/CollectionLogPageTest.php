@@ -28,7 +28,6 @@ class CollectionLogPageTest extends TestCase
             'qualified_posts' => 4,
             'pending_posts_checked' => 12,
             'newly_qualified_posts' => 4,
-            'comments_fetched' => 30,
             'failed_operations' => 1,
             'started_at' => now()->subMinutes(2),
             'finished_at' => now(),
@@ -45,8 +44,7 @@ class CollectionLogPageTest extends TestCase
             ->assertSee('End:')
             ->assertSee('Duration:')
             ->assertSee('Failed ops: 1')
-            ->assertSee('Manual import')
-            ->assertSee('30');
+            ->assertSee('Manual import');
     }
 
     public function test_collection_logs_can_be_filtered_by_type(): void

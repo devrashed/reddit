@@ -71,15 +71,11 @@
                         <td class="small text-nowrap">
                             <div><i class="bi bi-arrow-up-circle me-1" aria-hidden="true"></i>{{ number_format($post->score) }} score</div>
                             <div><i class="bi bi-chat-dots me-1" aria-hidden="true"></i>{{ number_format($post->num_comments) }} comments</div>
-                            <div class="text-muted"><i class="bi bi-bookmark me-1" aria-hidden="true"></i>{{ number_format($post->comments_count) }} saved</div>
                         </td>
 
                         <td>
                             <div class="status-stack">
                                 <x-qualification-badge :status="$post->qualification_status" />
-                                <span data-collection-status-badge="{{ $post->getKey() }}">
-                                    <x-comment-collection-badge :status="$post->comments_collection_status" />
-                                </span>
                                 <x-ai-analysis-badge :status="$post->latest_ai_analysis_status" />
                             </div>
                         </td>
@@ -103,12 +99,6 @@
                                         <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
                                     </a>
                                 @endif
-
-                                <x-manual-collect-comments-button
-                                    :post="$post"
-                                    :provider-configured="$commentProviderConfigured"
-                                    compact
-                                />
 
                                 <x-analyze-button
                                     :post="$post"

@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Enums\CommentCollectionStatus;
 use App\Enums\PostQualificationStatus;
 use App\Models\AiAnalysis;
 use App\Models\RedditPost;
@@ -59,24 +58,19 @@ class FinalQualityAssuranceTest extends TestCase
         $this->assertSame('0.8800', $post->upvote_ratio);
         $this->assertSame('/r/startups/comments/qa1/qa_imported_title/', $post->permalink);
         $this->assertSame('https://example.com/qa-imported-title', $post->post_url);
-        $this->assertSame(
-            'https://www.reddit.com/r/startups/comments/qa1/qa_imported_title/.json',
-            $post->comment_url
-        );
         $this->assertFalse($post->is_self);
         $this->assertSame($createdUtc, $post->reddit_created_at->timestamp);
         $this->assertSame('qa1', $post->raw_data['id']);
         $this->assertNotNull($post->first_fetched_at);
         $this->assertNotNull($post->last_fetched_at);
         $this->assertSame(PostQualificationStatus::Qualified, $post->qualification_status);
-        $this->assertSame(CommentCollectionStatus::Pending, $post->comments_collection_status);
 
         $this->assertDatabaseMissing('reddit_posts', ['subreddit_id' => $saas->getKey()]);
         $this->assertDatabaseCount('ai_analyses', 0);
         Http::assertNothingSent();
     }
 
-    public function test_processing_states_are_tracked_separately_from_qualification(): void
+    public function test_ai_analysis_state_is_tracked_separately_from_qualification(): void
     {
         $subreddit = Subreddit::factory()->create(['name' => 'SaaS']);
 
@@ -95,8 +89,6 @@ class FinalQualityAssuranceTest extends TestCase
             'last_fetched_at' => now(),
             'qualification_status' => PostQualificationStatus::Qualified,
             'qualified_at' => now()->subDay(),
-            'comments_collection_status' => CommentCollectionStatus::Completed,
-            'comments_collected_at' => now()->subDay(),
         ]);
 
         $analysis = AiAnalysis::query()->create([
@@ -115,7 +107,6 @@ class FinalQualityAssuranceTest extends TestCase
             PostQualificationStatus::cases()
         ));
         $this->assertSame(PostQualificationStatus::Qualified, $post->fresh()->qualification_status);
-        $this->assertSame(CommentCollectionStatus::Completed, $post->fresh()->comments_collection_status);
         $this->assertSame('completed', $analysis->fresh()->analysis_status);
         $this->assertSame(['main_pain_point' => 'Cached QA report'], $analysis->fresh()->analysis_result);
     }
@@ -160,8 +151,7 @@ class FinalQualityAssuranceTest extends TestCase
             ->assertSee('QA details title')
             ->assertSee('QA details body')
             ->assertSee('details_author')
-            ->assertSee('Qualified')
-            ->assertSee('Pending');
+            ->assertSee('Qualified');
 
         Http::assertNothingSent();
     }

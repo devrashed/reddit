@@ -35,12 +35,6 @@ return [
                     'active' => 'admin.reddit-posts.*',
                 ],
                 [
-                    'label' => 'Comments Collection',
-                    'route' => 'admin.comments-collection.index',
-                    'icon' => 'bi-chat-square-text',
-                    'active' => 'admin.comments-collection.*',
-                ],
-                [
                     'label' => 'Pain Points',
                     'route' => 'admin.pain-points.index',
                     'icon' => 'bi-bandaid',

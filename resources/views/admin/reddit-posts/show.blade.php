@@ -16,9 +16,6 @@
     <x-page-header :title="$post->title" :subtitle="$postSubtitle">
         <x-slot:actions>
             <x-qualification-badge :status="$post->qualification_status" />
-            <span data-collection-status-badge="{{ $post->getKey() }}">
-                <x-comment-collection-badge :status="$post->comments_collection_status" />
-            </span>
             <x-ai-analysis-badge :status="$latestAiAnalysisStatus" />
 
             @if ($redditUrl)
@@ -26,11 +23,6 @@
                     <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i> Reddit
                 </a>
             @endif
-
-            <x-manual-collect-comments-button
-                :post="$post"
-                :provider-configured="$commentProviderConfigured"
-            />
 
             <x-analyze-button
                 :post="$post"
@@ -73,43 +65,6 @@
                 </div>
             </div>
 
-            <div class="card mt-3" id="comments">
-                <div class="card-heading">
-                    <div>
-                        <h2>Saved comments</h2>
-                        <small>
-                            {{ number_format($savedCommentsCount) }} saved
-                            @if ($displayedCommentsCount < $savedCommentsCount)
-                                &middot; showing {{ number_format($displayedCommentsCount) }}
-                            @endif
-                        </small>
-                    </div>
-                    <span data-collection-status-badge="{{ $post->getKey() }}">
-                <x-comment-collection-badge :status="$post->comments_collection_status" />
-            </span>
-                </div>
-
-                @if (empty($commentThreads))
-                    <div class="empty-state py-4">
-                        <i class="bi bi-chat-square-text" aria-hidden="true"></i>
-                        No saved comments are available for this post yet.
-                        Comments may not have been collected or may not be accessible through Reddit's public endpoint.
-                    </div>
-                @else
-                    <div class="card-body comment-thread">
-                        @include('admin.reddit-posts._comment-thread', ['nodes' => $commentThreads])
-                    </div>
-
-                    @if ($displayedCommentsCount < $savedCommentsCount)
-                        <div class="card-body border-top small text-muted">
-                            Showing the {{ number_format($displayedCommentsCount) }} highest-scoring saved comments
-                            of {{ number_format($savedCommentsCount) }}.
-                        </div>
-                    @endif
-                @endif
-            </div>
-        </div>
-
         <div class="col-lg-4">
             <div class="card mb-3">
                 <div class="card-heading">
@@ -122,9 +77,6 @@
 
                         <dt class="col-6">Reddit comments</dt>
                         <dd class="col-6 text-end">{{ number_format($post->num_comments) }}</dd>
-
-                        <dt class="col-6">Saved comments</dt>
-                        <dd class="col-6 text-end">{{ number_format($savedCommentsCount) }}</dd>
 
                         <dt class="col-6">Upvote ratio</dt>
                         <dd class="col-6 text-end">
@@ -154,13 +106,6 @@
                             <x-qualification-badge :status="$post->qualification_status" />
                         </dd>
 
-                        <dt class="col-6">Comments</dt>
-                        <dd class="col-6 text-end">
-                            <span data-collection-status-badge="{{ $post->getKey() }}">
-                <x-comment-collection-badge :status="$post->comments_collection_status" />
-            </span>
-                        </dd>
-
                         <dt class="col-6">AI analysis</dt>
                         <dd class="col-6 text-end">
                             <x-ai-analysis-badge :status="$latestAiAnalysisStatus" />
@@ -168,20 +113,6 @@
 
                         <dt class="col-6">Qualified at</dt>
                         <dd class="col-6 text-end">{{ $post->qualified_at?->format('d M Y, H:i') ?? '—' }}</dd>
-
-                        <dt class="col-6">Comments collected</dt>
-                        <dd class="col-6 text-end">{{ $post->comments_collected_at?->format('d M Y, H:i') ?? '—' }}</dd>
-
-                        <dt class="col-6">Collection attempts</dt>
-                        <dd class="col-6 text-end">{{ number_format($post->comment_collection_attempts) }}</dd>
-
-                        <dt class="col-6">Collection started</dt>
-                        <dd class="col-6 text-end">{{ $post->comments_collection_started_at?->format('d M Y, H:i') ?? '—' }}</dd>
-
-                        @if ($post->comments_collection_error)
-                            <dt class="col-6">Collection error</dt>
-                            <dd class="col-6 text-end small text-danger text-break">{{ $post->comments_collection_error }}</dd>
-                        @endif
                     </dl>
                 </div>
             </div>

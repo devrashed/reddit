@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateSettingsRequest;
 use App\Services\Ai\AiProviderSettings;
 use App\Services\Ai\AiSettings;
-use App\Services\Reddit\CommentCollectionSettings;
 use App\Services\Reddit\PostQualificationSettings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -18,8 +17,7 @@ class SettingController extends Controller
     public function __construct(
         private readonly AiSettings $aiSettings,
         private readonly AiProviderSettings $providerSettings,
-        private readonly PostQualificationSettings $qualificationSettings,
-        private readonly CommentCollectionSettings $commentCollectionSettings
+        private readonly PostQualificationSettings $qualificationSettings
     ) {}
 
     /**
@@ -34,7 +32,6 @@ class SettingController extends Controller
             'providerValues' => $providerValues,
             'apiKeyConfigured' => $providerValues['api_key_configured'],
             'qualificationValues' => $this->qualificationSettings->all(),
-            'commentsValues' => $this->commentCollectionSettings->all(),
         ]);
     }
 
@@ -63,7 +60,6 @@ class SettingController extends Controller
     {
         DB::transaction(function () use ($request): void {
             $this->qualificationSettings->save($request->validated());
-            $this->commentCollectionSettings->save($request->validated());
             $this->aiSettings->save($request->validated());
             $this->providerSettings->save($request->validated());
         });

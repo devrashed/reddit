@@ -1,6 +1,5 @@
 <?php
 
-use App\Services\Reddit\RedditCommentUrlBackfillService;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -8,15 +7,13 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Add the generated comments endpoint and backfill existing posts.
+     * Legacy comment_url column kept for database compatibility.
      */
     public function up(): void
     {
         Schema::table('reddit_posts', function (Blueprint $table) {
             $table->text('comment_url')->nullable();
         });
-
-        app(RedditCommentUrlBackfillService::class)->run();
     }
 
     /**

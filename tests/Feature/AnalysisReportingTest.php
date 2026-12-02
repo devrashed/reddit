@@ -2,13 +2,11 @@
 
 namespace Tests\Feature;
 
-use App\Enums\CommentCollectionStatus;
 use App\Enums\PostQualificationStatus;
 use App\Enums\SubredditStatus;
 use App\Models\AiAnalysis;
 use App\Models\BusinessIdea;
 use App\Models\PainPoint;
-use App\Models\RedditComment;
 use App\Models\RedditPost;
 use App\Models\Subreddit;
 use App\Models\User;
@@ -207,7 +205,6 @@ class AnalysisReportingTest extends TestCase
             ->assertSee('Checklist templates')
             ->assertSee('Monthly subscription')
             ->assertSee('One Reddit post is not proof of demand.')
-            ->assertSee('Evidence from saved comments')
             ->assertSee($post->post_url)
             ->assertSee($painPoint->title);
 
@@ -223,28 +220,12 @@ class AnalysisReportingTest extends TestCase
 
         $qualifiedPending = $this->createPost($active, 'q-pending', [
             'qualification_status' => PostQualificationStatus::Qualified,
-            'comments_collection_status' => CommentCollectionStatus::Pending,
         ]);
         $qualifiedDone = $this->createPost($active, 'q-done', [
             'qualification_status' => PostQualificationStatus::Qualified,
-            'comments_collection_status' => CommentCollectionStatus::Completed,
         ]);
         $this->createPost($active, 'pending-post', [
             'qualification_status' => PostQualificationStatus::Pending,
-            'comments_collection_status' => CommentCollectionStatus::Pending,
-        ]);
-
-        RedditComment::query()->create([
-            'post_id' => $qualifiedDone->getKey(),
-            'reddit_comment_id' => 'dash-c1',
-            'body' => 'Comment',
-            'fetched_at' => now(),
-        ]);
-        RedditComment::query()->create([
-            'post_id' => $qualifiedDone->getKey(),
-            'reddit_comment_id' => 'dash-c2',
-            'body' => 'Second comment',
-            'fetched_at' => now(),
         ]);
 
         $completed = $this->createAnalysis($qualifiedDone, 'completed', 1, [
@@ -269,8 +250,6 @@ class AnalysisReportingTest extends TestCase
                     && $values['Active Subreddits'] === 1
                     && $values['Total Reddit Posts'] === 3
                     && $values['Qualified Posts'] === 2
-                    && $values['Awaiting Comments'] === 1
-                    && $values['Collected Comments'] === 2
                     && $values['AI Analyses'] === 2
                     && $values['Pain Points'] === 1
                     && $values['Business Ideas'] === 1
@@ -322,7 +301,6 @@ class AnalysisReportingTest extends TestCase
             'first_fetched_at' => now()->subDay(),
             'last_fetched_at' => now(),
             'qualification_status' => PostQualificationStatus::Qualified,
-            'comments_collection_status' => CommentCollectionStatus::Completed,
         ], $overrides));
     }
 
@@ -370,7 +348,6 @@ class AnalysisReportingTest extends TestCase
             'monetization_ideas' => ['Monthly subscription'],
             'risks_and_limitations' => ['One Reddit post is not proof of demand.'],
             'evidence_from_post' => ['The post reports churn after onboarding.'],
-            'evidence_from_comments' => ['Comment t1_c1 mentions onboarding emails.'],
             'evidence_classification' => [
                 'supported_facts' => ['Onboarding is mentioned as a problem.'],
                 'ai_interpretations' => ['A guided checklist may improve activation.'],

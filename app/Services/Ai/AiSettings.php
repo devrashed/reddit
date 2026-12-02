@@ -12,8 +12,6 @@ class AiSettings
 
     public const KEY_TIMEOUT = 'ai.timeout';
 
-    public const KEY_COMMENTS_LIMIT = 'ai.comments_limit';
-
     public const KEY_CONTENT_LIMIT = 'ai.content_limit';
 
     /**
@@ -38,11 +36,6 @@ class AiSettings
         return max(10, min(180, (int) $this->all()[self::KEY_TIMEOUT]));
     }
 
-    public function commentsLimit(): int
-    {
-        return max(0, min(100, (int) $this->all()[self::KEY_COMMENTS_LIMIT]));
-    }
-
     public function contentLimit(): int
     {
         return max(2000, min(60000, (int) $this->all()[self::KEY_CONTENT_LIMIT]));
@@ -55,7 +48,6 @@ class AiSettings
     {
         $rows = [
             self::KEY_TIMEOUT => ['value' => (string) $data['deepseek_timeout'], 'type' => 'integer'],
-            self::KEY_COMMENTS_LIMIT => ['value' => (string) $data['ai_comments_limit'], 'type' => 'integer'],
             self::KEY_CONTENT_LIMIT => ['value' => (string) $data['ai_content_limit'], 'type' => 'integer'],
         ];
 
@@ -78,7 +70,6 @@ class AiSettings
     {
         return [
             self::KEY_TIMEOUT => (int) config('deepseek.timeout', 60),
-            self::KEY_COMMENTS_LIMIT => (int) config('deepseek.comments_limit', 40),
             self::KEY_CONTENT_LIMIT => (int) config('deepseek.prompt_char_limit', 24000),
         ];
     }

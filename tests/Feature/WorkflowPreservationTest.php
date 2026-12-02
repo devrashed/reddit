@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Enums\CommentCollectionStatus;
 use App\Enums\PostQualificationStatus;
 use App\Models\AiAnalysis;
 use App\Models\RedditPost;
@@ -39,7 +38,7 @@ class WorkflowPreservationTest extends TestCase
         Http::assertNothingSent();
     }
 
-    public function test_imported_posts_follow_the_existing_qualification_and_comment_status_workflow(): void
+    public function test_imported_posts_follow_the_existing_qualification_workflow(): void
     {
         Http::fake();
 
@@ -65,11 +64,6 @@ class WorkflowPreservationTest extends TestCase
         $this->assertNotNull($qualified->qualified_at);
         $this->assertSame(PostQualificationStatus::Pending, $lowComments->qualification_status);
         $this->assertSame(PostQualificationStatus::Pending, $lowScore->qualification_status);
-
-        foreach ([$qualified, $lowComments, $lowScore] as $post) {
-            $this->assertSame(CommentCollectionStatus::Pending, $post->comments_collection_status);
-            $this->assertNull($post->comments_collected_at);
-        }
 
         $this->assertDatabaseCount('ai_analyses', 0);
         Http::assertNothingSent();
@@ -128,8 +122,6 @@ class WorkflowPreservationTest extends TestCase
             'last_fetched_at' => now()->subDay(),
             'qualification_status' => PostQualificationStatus::Qualified,
             'qualified_at' => now()->subDay(),
-            'comments_collection_status' => CommentCollectionStatus::Completed,
-            'comments_collected_at' => now()->subDay(),
         ]);
 
         $analysis = AiAnalysis::query()->create([

@@ -55,7 +55,6 @@ class ManualImportEdgeCasesTest extends TestCase
         $this->assertSame('作者', $unicodePost->author);
         $this->assertSame('', $emptyPost->selftext);
         $this->assertSame(PostQualificationStatus::Qualified, $unicodePost->qualification_status);
-        $this->assertNotNull($unicodePost->comment_url);
 
         $this->actingAs($admin)
             ->get(route('admin.reddit-posts.index', ['search' => 'Café']))

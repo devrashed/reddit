@@ -20,7 +20,6 @@ class AnalysisInsightPersister
 
         $evidence = [
             'post' => $result['evidence_from_post'] ?? [],
-            'comments' => $result['evidence_from_comments'] ?? [],
             'classification' => $result['evidence_classification'] ?? [],
         ];
 

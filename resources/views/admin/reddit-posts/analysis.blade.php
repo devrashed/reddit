@@ -48,7 +48,7 @@
     <div class="alert alert-info admin-alert d-flex gap-2" role="alert">
         <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
         <div>
-            This AI-generated interpretation is based on one Reddit post and its saved comments. It is not
+            This AI-generated interpretation is based on one Reddit post. It is not
             proof of market demand, revenue potential, or willingness to pay. Validate findings with
             independent research.
         </div>
@@ -231,7 +231,7 @@
                     </dl>
 
                     <a href="{{ route('admin.reddit-posts.show', $post) }}" class="btn btn-outline-secondary w-100 mt-3">
-                        Open post and comments
+                        Open Reddit post
                     </a>
                 </div>
             </div>

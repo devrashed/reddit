@@ -220,7 +220,7 @@
         <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
         <div>
             <strong>Post qualification and manual DeepSeek analysis are active.</strong>
-            Stored posts are qualified at score >= {{ $qualification['min_upvotes'] }} and comments >= {{ $qualification['min_comments'] }}; qualified posts keep their saved comments.
+            Stored posts are qualified at score >= {{ $qualification['min_upvotes'] }} and comments >= {{ $qualification['min_comments'] }}; comments are original Reddit engagement data.
             AI-generated pain points and business ideas are hypotheses, not validated market research.
         </div>
     </div>

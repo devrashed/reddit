@@ -24,7 +24,6 @@
                     <option value="">All types</option>
                     <option value="initial" @selected($filters['type'] === 'initial')>Initial</option>
                     <option value="regular" @selected($filters['type'] === 'regular')>Regular</option>
-                    <option value="comments" @selected($filters['type'] === 'comments')>Comments</option>
                     <option value="import" @selected($filters['type'] === 'import')>Manual import</option>
                 </select>
 
@@ -58,7 +57,6 @@
                             <th scope="col">Status</th>
                             <th scope="col">Posts</th>
                             <th scope="col">Qualification</th>
-                            <th scope="col" class="text-end">Comments</th>
                             <th scope="col">Notes / Errors</th>
                         </tr>
                     </thead>
@@ -114,7 +112,6 @@
                                         Failed ops: {{ number_format($log->failed_operations) }}
                                     </div>
                                 </td>
-                                <td class="text-end">{{ number_format($log->comments_fetched) }}</td>
                                 <td class="small {{ $log->error_message ? 'text-danger' : 'text-muted' }}">
                                     <span class="d-inline-block" style="max-width: 280px; white-space: normal;" title="{{ $summary }}">
                                         {{ $summary ?: '—' }}

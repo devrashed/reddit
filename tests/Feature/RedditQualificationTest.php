@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Enums\CommentCollectionStatus;
 use App\Enums\PostQualificationStatus;
 use App\Models\RedditPost;
 use App\Models\Subreddit;
@@ -241,7 +240,6 @@ class RedditQualificationTest extends TestCase
         $this->assertSame(PostQualificationStatus::Qualified, $post->qualification_status);
         $this->assertNotNull($post->qualified_at);
         $this->assertNotNull($post->pending_rechecked_at);
-        $this->assertSame(CommentCollectionStatus::Pending, $post->comments_collection_status);
         $this->assertDatabaseCount('ai_analyses', 0);
     }
 
@@ -315,7 +313,6 @@ class RedditQualificationTest extends TestCase
             'first_fetched_at' => now()->subHours(3),
             'last_fetched_at' => now()->subHours(3),
             'qualification_status' => PostQualificationStatus::Pending,
-            'comments_collection_status' => CommentCollectionStatus::Pending,
         ]);
     }
 }

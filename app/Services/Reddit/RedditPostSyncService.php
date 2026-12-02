@@ -2,7 +2,6 @@
 
 namespace App\Services\Reddit;
 
-use App\Enums\CommentCollectionStatus;
 use App\Enums\PostQualificationStatus;
 use App\Models\RedditPost;
 use App\Models\Subreddit;
@@ -24,7 +23,6 @@ class RedditPostSyncService
         'author',
         'post_url',
         'permalink',
-        'comment_url',
         'score',
         'num_comments',
         'reddit_created_at',
@@ -192,7 +190,6 @@ class RedditPostSyncService
             'author' => $post['author'],
             'post_url' => $post['post_url'],
             'permalink' => $post['permalink'],
-            'comment_url' => $post['comment_url'],
             'score' => $post['score'],
             'num_comments' => $post['num_comments'],
             'reddit_created_at' => $createdAt->format('Y-m-d H:i:s'),
@@ -201,7 +198,6 @@ class RedditPostSyncService
             'is_self' => $post['is_self'],
             'upvote_ratio' => $post['upvote_ratio'],
             'qualification_status' => PostQualificationStatus::Pending->value,
-            'comments_collection_status' => CommentCollectionStatus::Pending->value,
             'raw_data' => $this->encodeJson($post['raw_data']),
         ];
     }

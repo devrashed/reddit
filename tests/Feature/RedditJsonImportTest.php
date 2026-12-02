@@ -578,13 +578,9 @@ class RedditJsonImportTest extends TestCase
             'api_key' => '',
             'model_ids' => 'deepseek-chat',
             'deepseek_timeout' => 60,
-            'ai_comments_limit' => 40,
             'ai_content_limit' => 24000,
             'qualification_min_upvotes' => 5,
             'qualification_min_comments' => 5,
-            'comments_auto_enabled' => 1,
-            'comments_check_interval_minutes' => 10,
-            'comments_wait_minutes' => 60,
         ], $overrides);
     }
 

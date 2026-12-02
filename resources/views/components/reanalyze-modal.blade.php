@@ -12,10 +12,6 @@
                     The existing analysis history will be preserved.
                 </p>
                 <p class="small text-muted mb-0" data-reanalyze-title></p>
-                <p class="small text-warning mt-2 mb-0 d-none" data-reanalyze-partial-note>
-                    Comments collection is partial. This re-analysis will explicitly use only the comments
-                    collected so far.
-                </p>
             </div>
 
             <div class="modal-footer">

@@ -19,7 +19,6 @@ class CollectionLogController extends Controller
             'type' => ['nullable', Rule::in([
                 CollectionLog::TYPE_INITIAL,
                 CollectionLog::TYPE_REGULAR,
-                CollectionLog::TYPE_COMMENTS,
                 CollectionLog::TYPE_IMPORT,
             ])],
             'status' => ['nullable', Rule::in([

@@ -50,7 +50,6 @@ class RedditJsonParserTest extends TestCase
             'upvote_ratio',
             'permalink',
             'post_url',
-            'comment_url',
             'is_self',
             'reddit_created_at',
             'raw_data',
@@ -65,10 +64,6 @@ class RedditJsonParserTest extends TestCase
         $this->assertSame(0.91, $post['upvote_ratio']);
         $this->assertSame('/r/SaaS/comments/abc123/need_a_better_invoicing_workflow/', $post['permalink']);
         $this->assertSame($data['url'], $post['post_url']);
-        $this->assertSame(
-            'https://www.reddit.com/r/SaaS/comments/abc123/need_a_better_invoicing_workflow/.json',
-            $post['comment_url']
-        );
         $this->assertTrue($post['is_self']);
         $this->assertInstanceOf(CarbonImmutable::class, $post['reddit_created_at']);
         $this->assertSame($createdUtc, $post['reddit_created_at']->timestamp);
@@ -158,7 +153,6 @@ class RedditJsonParserTest extends TestCase
         $this->assertNull($post['upvote_ratio']);
         $this->assertNull($post['permalink']);
         $this->assertNull($post['post_url']);
-        $this->assertNull($post['comment_url']);
         $this->assertFalse($post['is_self']);
         $this->assertInstanceOf(CarbonImmutable::class, $post['reddit_created_at']);
     }

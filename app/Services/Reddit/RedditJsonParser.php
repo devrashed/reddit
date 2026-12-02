@@ -8,8 +8,6 @@ use JsonException;
 
 class RedditJsonParser
 {
-    public function __construct(private readonly RedditCommentUrlGenerator $commentUrls) {}
-
     /**
      * Parse a complete Reddit listing JSON response.
      *
@@ -124,7 +122,6 @@ class RedditJsonParser
             'upvote_ratio' => $upvoteRatio,
             'permalink' => $permalink,
             'post_url' => $postUrl,
-            'comment_url' => $this->commentUrls->generate($postUrl, $permalink),
             'is_self' => (bool) ($data['is_self'] ?? false),
             'reddit_created_at' => CarbonImmutable::createFromTimestampUTC($createdUtc)
                 ->setTimezone((string) config('app.timezone')),

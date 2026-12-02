@@ -21,7 +21,6 @@ class AnalysisReportSchema
         'monetization_ideas' => 'Monetization Ideas',
         'risks_and_limitations' => 'Risks and Limitations',
         'evidence_from_post' => 'Evidence from the Reddit Post',
-        'evidence_from_comments' => 'Evidence from Saved Comments',
     ];
 
     /**
@@ -32,7 +31,6 @@ class AnalysisReportSchema
         'monetization_ideas',
         'risks_and_limitations',
         'evidence_from_post',
-        'evidence_from_comments',
     ];
 
     /**

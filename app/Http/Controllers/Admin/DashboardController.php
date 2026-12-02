@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\CommentCollectionStatus;
 use App\Enums\PostQualificationStatus;
 use App\Enums\SubredditStatus;
 use App\Http\Controllers\Controller;
@@ -25,8 +24,6 @@ class DashboardController extends Controller
                 (select count(*) from subreddits where status = ?) as active_subreddits,
                 (select count(*) from reddit_posts) as total_posts,
                 (select count(*) from reddit_posts where qualification_status = ?) as qualified_posts,
-                (select count(*) from reddit_posts where qualification_status = ? and comments_collection_status in (?, ?, ?)) as awaiting_comments,
-                (select count(*) from reddit_comments) as collected_comments,
                 (select count(*) from ai_analyses) as total_analyses,
                 (select count(*) from pain_points) as total_pain_points,
                 (select count(*) from business_ideas) as total_business_ideas,
@@ -34,10 +31,6 @@ class DashboardController extends Controller
             [
                 SubredditStatus::Active->value,
                 PostQualificationStatus::Qualified->value,
-                PostQualificationStatus::Qualified->value,
-                CommentCollectionStatus::Pending->value,
-                CommentCollectionStatus::Failed->value,
-                CommentCollectionStatus::Partial->value,
                 'completed',
             ]
         );
@@ -69,20 +62,6 @@ class DashboardController extends Controller
                 'value' => (int) $stats->qualified_posts,
                 'icon' => 'bi-patch-check',
                 'tone' => 'success',
-                'route' => 'admin.reddit-posts.index',
-            ],
-            [
-                'label' => 'Awaiting Comments',
-                'value' => (int) $stats->awaiting_comments,
-                'icon' => 'bi-chat-square-dots',
-                'tone' => 'warning',
-                'route' => 'admin.comments-collection.index',
-            ],
-            [
-                'label' => 'Collected Comments',
-                'value' => (int) $stats->collected_comments,
-                'icon' => 'bi-chat-left-text',
-                'tone' => 'info',
                 'route' => 'admin.reddit-posts.index',
             ],
             [

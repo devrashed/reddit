@@ -2,10 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Enums\CommentCollectionStatus;
 use App\Enums\PostQualificationStatus;
 use App\Models\AiAnalysis;
-use App\Models\RedditComment;
 use App\Models\RedditPost;
 use App\Models\Subreddit;
 use App\Models\User;
@@ -31,11 +29,9 @@ class RedditPostsDashboardTest extends TestCase
             'author' => 'founder',
             'score' => 14,
             'num_comments' => 9,
-            'comments_collection_status' => CommentCollectionStatus::Completed,
         ]);
 
         $this->createAiAnalysis($post, 'completed');
-        $this->createComment($post, 'c1', null, 'root', 'A saved comment');
 
         $response = $this->actingAs($admin)->get(route('admin.reddit-posts.index'));
 
@@ -47,9 +43,7 @@ class RedditPostsDashboardTest extends TestCase
             ->assertSee('u/founder')
             ->assertSee('14 score')
             ->assertSee('9 comments')
-            ->assertSee('1 saved')
             ->assertSee('Qualified')
-            ->assertSee('Comments: Completed')
             ->assertSee('AI: Analyzed')
             ->assertSee('View Analysis')
             ->assertSee('Re-analyze')
@@ -172,13 +166,11 @@ class RedditPostsDashboardTest extends TestCase
         $admin = $this->adminUser();
         $subreddit = Subreddit::factory()->create(['name' => 'SaaS']);
 
-        $completed = ['comments_collection_status' => CommentCollectionStatus::Completed];
-
-        $this->createPost($subreddit, 'none', ['title' => 'No analysis post'] + $completed);
-        $this->createAiAnalysis($this->createPost($subreddit, 'pending', ['title' => 'Pending AI post'] + $completed), 'pending');
-        $this->createAiAnalysis($this->createPost($subreddit, 'running', ['title' => 'Running AI post'] + $completed), 'processing');
-        $this->createAiAnalysis($this->createPost($subreddit, 'done', ['title' => 'Completed AI post'] + $completed), 'completed');
-        $this->createAiAnalysis($this->createPost($subreddit, 'failed', ['title' => 'Failed AI post'] + $completed), 'failed');
+        $this->createPost($subreddit, 'none', ['title' => 'No analysis post']);
+        $this->createAiAnalysis($this->createPost($subreddit, 'pending', ['title' => 'Pending AI post']), 'pending');
+        $this->createAiAnalysis($this->createPost($subreddit, 'running', ['title' => 'Running AI post']), 'processing');
+        $this->createAiAnalysis($this->createPost($subreddit, 'done', ['title' => 'Completed AI post']), 'completed');
+        $this->createAiAnalysis($this->createPost($subreddit, 'failed', ['title' => 'Failed AI post']), 'failed');
 
         $this->actingAs($admin)
             ->get(route('admin.reddit-posts.index'))
@@ -192,65 +184,6 @@ class RedditPostsDashboardTest extends TestCase
             ->assertSee('View Analysis')
             ->assertSee('Re-analyze')
             ->assertSee('Retry analysis');
-    }
-
-    public function test_analyze_buttons_respect_comments_collection_eligibility(): void
-    {
-        $admin = $this->adminUser();
-        $subreddit = Subreddit::factory()->create(['name' => 'SaaS']);
-
-        $pending = $this->createPost($subreddit, 'pending-comments', [
-            'title' => 'Pending comments post',
-            'comments_collection_status' => CommentCollectionStatus::Pending,
-        ]);
-        $partial = $this->createPost($subreddit, 'partial-comments', [
-            'title' => 'Partial comments post',
-            'comments_collection_status' => CommentCollectionStatus::Partial,
-        ]);
-        $completed = $this->createPost($subreddit, 'completed-comments', [
-            'title' => 'Completed comments post',
-            'comments_collection_status' => CommentCollectionStatus::Completed,
-        ]);
-
-        $this->actingAs($admin)
-            ->get(route('admin.reddit-posts.show', $pending))
-            ->assertOk()
-            ->assertSee('Awaiting comments')
-            ->assertDontSee('data-analyze-post', false);
-
-        $this->actingAs($admin)
-            ->get(route('admin.reddit-posts.show', $partial))
-            ->assertOk()
-            ->assertSee('Analyze partial')
-            ->assertSee('data-approve-partial="1"', false);
-
-        $this->actingAs($admin)
-            ->get(route('admin.reddit-posts.show', $completed))
-            ->assertOk()
-            ->assertSee('Analyze')
-            ->assertDontSee('data-approve-partial="1"', false);
-    }
-
-    public function test_manual_comment_collection_button_is_available_beside_each_post(): void
-    {
-        $admin = $this->adminUser();
-        $subreddit = Subreddit::factory()->create(['name' => 'SaaS']);
-        $post = $this->createPost($subreddit, 'manual-button', [
-            'title' => 'Manual collection button post',
-        ]);
-        $collectUrl = route('admin.comments-collection.collect', $post);
-
-        $this->actingAs($admin)
-            ->get(route('admin.reddit-posts.index'))
-            ->assertOk()
-            ->assertSee('data-manual-collect', false)
-            ->assertSee($collectUrl, false);
-
-        $this->actingAs($admin)
-            ->get(route('admin.reddit-posts.show', $post))
-            ->assertOk()
-            ->assertSee('data-manual-collect', false)
-            ->assertSee($collectUrl, false);
     }
 
     public function test_posts_can_be_sorted_server_side(): void
@@ -337,7 +270,6 @@ class RedditPostsDashboardTest extends TestCase
         $subreddit = Subreddit::factory()->create(['name' => 'SaaS']);
         $this->createPost($subreddit, 'ajax', [
             'title' => 'AJAX visible post',
-            'comments_collection_status' => CommentCollectionStatus::Completed,
         ]);
 
         $response = $this->actingAs($admin)->getJson(route('admin.reddit-posts.index', ['search' => 'AJAX']));
@@ -354,74 +286,6 @@ class RedditPostsDashboardTest extends TestCase
             ->getJson(route('admin.reddit-posts.index', ['sort' => 'unsupported']))
             ->assertStatus(422)
             ->assertJsonValidationErrors('sort');
-    }
-
-    public function test_post_details_show_full_content_threaded_comments_and_escape_html(): void
-    {
-        $admin = $this->adminUser();
-        $subreddit = Subreddit::factory()->create(['name' => 'SaaS']);
-        $post = $this->createPost($subreddit, 'detail', [
-            'title' => 'Detailed post title',
-            'selftext' => '<script>alert("x")</script> Full post content.',
-            'author' => 'detail_author',
-            'score' => 22,
-            'num_comments' => 12,
-            'comments_collection_status' => CommentCollectionStatus::Completed,
-        ]);
-        $this->createAiAnalysis($post, 'completed');
-
-        $root = $this->createComment($post, 'root1', 't3_detail', 'root_author', '<b>Root comment</b>', 7);
-        $this->createComment($post, 'child1', 't1_root1', 'child_author', 'Child reply', 3);
-        $this->createComment($post, 'orphan1', 't1_missing', 'orphan_author', 'Orphan reply', 2);
-
-        $this->actingAs($admin)
-            ->get(route('admin.reddit-posts.show', $post))
-            ->assertOk()
-            ->assertSee('Detailed post title')
-            ->assertSee('Full post content.')
-            ->assertSee('&lt;script&gt;', false)
-            ->assertDontSee('<script>alert("x")</script>', false)
-            ->assertSee('&lt;b&gt;Root comment&lt;/b&gt;', false)
-            ->assertDontSee('<b>Root comment</b>', false)
-            ->assertSee('r/SaaS')
-            ->assertSee('u/detail_author')
-            ->assertSee('AI: Analyzed')
-            ->assertSee('View Analysis')
-            ->assertSee('Re-analyze')
-            ->assertSee($post->post_url)
-            ->assertSeeInOrder(['root_author', 'child_author'])
-            ->assertSee('Orphan reply');
-
-        $this->assertSame('t3_detail', $root->parent_id);
-    }
-
-    public function test_post_details_render_the_collection_started_timestamp(): void
-    {
-        $admin = $this->adminUser();
-        $subreddit = Subreddit::factory()->create(['name' => 'SaaS']);
-        $post = $this->createPost($subreddit, 'started-details', [
-            'title' => 'Collection started details post',
-            'comments_collection_status' => CommentCollectionStatus::Completed,
-            'comments_collection_started_at' => now()->subMinutes(5),
-            'comments_collected_at' => now(),
-        ]);
-
-        $this->actingAs($admin)
-            ->get(route('admin.reddit-posts.show', $post))
-            ->assertOk()
-            ->assertSee('Collection started')
-            ->assertSee($post->comments_collection_started_at->format('d M Y, H:i'));
-    }
-
-    public function test_post_details_show_an_empty_comments_state(): void
-    {
-        $admin = $this->adminUser();
-        $post = $this->createPost(Subreddit::factory()->create(['name' => 'SaaS']), 'empty-comments');
-
-        $this->actingAs($admin)
-            ->get(route('admin.reddit-posts.show', $post))
-            ->assertOk()
-            ->assertSee('No saved comments are available for this post yet.');
     }
 
     public function test_empty_states_are_contextual(): void
@@ -456,7 +320,6 @@ class RedditPostsDashboardTest extends TestCase
 
         $admin = $this->adminUser();
         $post = $this->createPost(Subreddit::factory()->create(['name' => 'SaaS']), 'analyze', [
-            'comments_collection_status' => CommentCollectionStatus::Completed,
         ]);
 
         $this->actingAs($admin)
@@ -490,37 +353,22 @@ class RedditPostsDashboardTest extends TestCase
             'first_fetched_at' => now()->subDay(),
             'last_fetched_at' => now(),
             'qualification_status' => PostQualificationStatus::Qualified,
-            'comments_collection_status' => CommentCollectionStatus::Pending,
         ], $overrides));
-    }
-
-    private function createComment(
-        RedditPost $post,
-        string $commentId,
-        ?string $parentId,
-        string $author,
-        string $body,
-        int $score = 1
-    ): RedditComment {
-        return RedditComment::query()->create([
-            'post_id' => $post->getKey(),
-            'reddit_comment_id' => $commentId,
-            'parent_id' => $parentId,
-            'author' => $author,
-            'body' => $body,
-            'score' => $score,
-            'reddit_created_at' => now()->subHour(),
-            'fetched_at' => now(),
-        ]);
     }
 
     private function createAiAnalysis(RedditPost $post, string $status): AiAnalysis
     {
+        $version = (int) AiAnalysis::query()->where('post_id', $post->getKey())->max('version') + 1;
+
         return AiAnalysis::query()->create([
             'post_id' => $post->getKey(),
-            'analysis_type' => 'pain_point',
+            'provider' => 'deepseek',
+            'model' => 'deepseek-chat',
+            'analysis_type' => 'business_opportunity',
+            'analysis_result' => $status === 'completed' ? ['main_pain_point' => 'Cached report'] : null,
             'analysis_status' => $status,
-            'version' => ((int) $post->aiAnalyses()->max('version')) + 1,
+            'version' => $version,
+            'analyzed_at' => $status === 'completed' ? now() : null,
         ]);
     }
 }

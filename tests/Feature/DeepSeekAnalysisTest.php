@@ -2,13 +2,11 @@
 
 namespace Tests\Feature;
 
-use App\Enums\CommentCollectionStatus;
 use App\Enums\PostQualificationStatus;
 use App\Models\AiAnalysis;
 use App\Models\AiProviderConfig;
 use App\Models\BusinessIdea;
 use App\Models\PainPoint;
-use App\Models\RedditComment;
 use App\Models\RedditPost;
 use App\Models\Subreddit;
 use App\Models\User;
@@ -39,7 +37,6 @@ class DeepSeekAnalysisTest extends TestCase
             'deepseek.timeout' => 5,
             'deepseek.retry_attempts' => 2,
             'deepseek.retry_base_delay_ms' => 10,
-            'deepseek.comments_limit' => 10,
             'deepseek.json_mode' => true,
         ]);
 
@@ -55,11 +52,6 @@ class DeepSeekAnalysisTest extends TestCase
             'title' => 'How do we reduce churn?',
             'selftext' => 'Customers leave after onboarding. We need a practical fix.',
         ]);
-        $this->createComment($post, 'c1', 't3_analysis1', 'alice', 'Onboarding emails did not help us.');
-        $this->createComment($post, 'c2', 't1_c1', 'bob', 'A short checklist fixed this for us.');
-
-        $unrelated = $this->createPost($subreddit, 'unrelated', ['title' => 'Unrelated post title']);
-        $this->createComment($unrelated, 'u1', 't3_unrelated', 'eve', 'Unrelated comment body.');
 
         $this->fakeSuccessfulDeepSeek();
 
@@ -117,10 +109,6 @@ class DeepSeekAnalysisTest extends TestCase
                 && ($body['model'] ?? null) === 'deepseek-chat'
                 && ($body['response_format']['type'] ?? null) === 'json_object'
                 && str_contains($messages, $post->title)
-                && str_contains($messages, 'Onboarding emails did not help us.')
-                && str_contains($messages, 't1_c1')
-                && ! str_contains($messages, 'Unrelated post title')
-                && ! str_contains($messages, 'Unrelated comment body.')
                 && str_contains($messages, 'market size')
                 && str_contains($messages, 'single Reddit post');
         });
@@ -131,7 +119,6 @@ class DeepSeekAnalysisTest extends TestCase
             ->get($analysisUrl)
             ->assertOk()
             ->assertSee('Problem Identification')
-            ->assertSee('Evidence from Saved Comments')
             ->assertSee('Directly Supported Facts')
             ->assertSee('deepseek-chat')
             ->assertSee('Version 1')
@@ -152,7 +139,6 @@ class DeepSeekAnalysisTest extends TestCase
     {
         $admin = $this->adminUser();
         $post = $this->createPost(Subreddit::factory()->create(['name' => 'SaaS']), 'reanalyze');
-        $this->createComment($post, 'c1', 't3_reanalyze', 'alice', 'Saved evidence.');
 
         $this->fakeSuccessfulDeepSeek();
 
@@ -364,7 +350,6 @@ class DeepSeekAnalysisTest extends TestCase
         $admin = $this->adminUser();
         $subreddit = Subreddit::factory()->create(['name' => 'SaaS']);
         $post = $this->createPost($subreddit, 'no-auto');
-        $this->createComment($post, 'c1', 't3_no-auto', 'alice', 'No automatic AI please.');
 
         Http::fake();
 
@@ -450,71 +435,7 @@ class DeepSeekAnalysisTest extends TestCase
         $this->assertSame($analysis->getKey(), BusinessIdea::query()->sole()->ai_analysis_id);
     }
 
-    public function test_analysis_is_blocked_until_comments_collection_is_completed(): void
-    {
-        $admin = $this->adminUser();
-        $post = $this->createPost(Subreddit::factory()->create(['name' => 'SaaS']), 'pending-comments', [
-            'comments_collection_status' => CommentCollectionStatus::Pending,
-        ]);
-
-        $this->fakeSuccessfulDeepSeek();
-
-        $this->actingAs($admin)
-            ->postJson(route('admin.reddit-posts.analyze', $post))
-            ->assertStatus(422)
-            ->assertJsonPath('status', 'failed')
-            ->assertJsonPath('message', 'Comments collection must be completed before AI analysis. Current status: Pending.');
-
-        Http::assertNothingSent();
-        $this->assertDatabaseCount('ai_analyses', 0);
-    }
-
-    public function test_partial_comments_require_explicit_admin_approval(): void
-    {
-        $admin = $this->adminUser();
-        $post = $this->createPost(Subreddit::factory()->create(['name' => 'SaaS']), 'partial-comments', [
-            'comments_collection_status' => CommentCollectionStatus::Partial,
-        ]);
-        $this->createComment($post, 'p1', 't3_partial-comments', 'alice', 'A partial saved comment.');
-
-        $this->fakeSuccessfulDeepSeek();
-
-        $this->actingAs($admin)
-            ->postJson(route('admin.reddit-posts.analyze', $post))
-            ->assertStatus(422)
-            ->assertJsonPath('message', 'Comments collection is partial. Explicitly approve partial analysis before calling the AI provider.');
-
-        Http::assertNothingSent();
-        $this->assertDatabaseCount('ai_analyses', 0);
-
-        $this->actingAs($admin)
-            ->postJson(route('admin.reddit-posts.analyze', $post), ['approve_partial' => true])
-            ->assertOk()
-            ->assertJsonPath('status', 'completed');
-
-        Http::assertSentCount(1);
-        $this->assertDatabaseCount('ai_analyses', 1);
-
-        $this->actingAs($admin)
-            ->postJson(route('admin.reddit-posts.reanalyze', $post), ['confirm' => true])
-            ->assertStatus(422)
-            ->assertJsonPath('message', 'Comments collection is partial. Explicitly approve partial analysis before calling the AI provider.');
-
-        Http::assertSentCount(1);
-
-        $this->actingAs($admin)
-            ->postJson(route('admin.reddit-posts.reanalyze', $post), [
-                'confirm' => true,
-                'approve_partial' => true,
-            ])
-            ->assertOk()
-            ->assertJsonPath('version', 2);
-
-        Http::assertSentCount(2);
-        $this->assertDatabaseCount('ai_analyses', 2);
-    }
-
-    public function test_prompt_includes_post_metadata_comment_scores_nested_depth_and_analysis_objectives(): void
+    public function test_prompt_includes_post_metadata_engagement_and_analysis_objectives(): void
     {
         $admin = $this->adminUser();
         $post = $this->createPost(Subreddit::factory()->create(['name' => 'SaaS']), 'prompt-test', [
@@ -524,10 +445,6 @@ class DeepSeekAnalysisTest extends TestCase
             'num_comments' => 2,
             'upvote_ratio' => 0.93,
         ]);
-        $this->createComment($post, 'root', 't3_prompt-test', 'alice', 'Genuine frustration with onboarding.', 8);
-        $reply = $this->createComment($post, 'reply', 't1_root', 'bob', 'A nested reply with more detail.', 4);
-        $reply->forceFill(['depth' => 1])->save();
-
         $this->fakeSuccessfulDeepSeek();
 
         $this->actingAs($admin)
@@ -542,10 +459,7 @@ class DeepSeekAnalysisTest extends TestCase
 
             return str_contains($prompt, 'Need a better onboarding workflow')
                 && str_contains($prompt, 'The current onboarding process causes frustration.')
-                && str_contains($prompt, 'Genuine frustration with onboarding.')
-                && str_contains($prompt, 'Nested reply level: 1')
                 && str_contains($prompt, 'Post upvote ratio: 0.9300')
-                && str_contains($prompt, 'Comment upvotes/score: 8')
                 && str_contains($prompt, 'customer frustrations')
                 && str_contains($prompt, 'feature requests')
                 && str_contains($prompt, 'jokes')
@@ -642,7 +556,6 @@ class DeepSeekAnalysisTest extends TestCase
             'monetization_ideas' => ['Monthly subscription'],
             'risks_and_limitations' => ['One Reddit post is not proof of demand.'],
             'evidence_from_post' => ['The post reports churn after onboarding.'],
-            'evidence_from_comments' => ['Comment t1_c1 says onboarding emails did not help.'],
             'evidence_classification' => [
                 'supported_facts' => ['Onboarding is mentioned as a problem.'],
                 'ai_interpretations' => ['A guided checklist may improve activation.'],
@@ -671,27 +584,6 @@ class DeepSeekAnalysisTest extends TestCase
             'first_fetched_at' => now()->subDay(),
             'last_fetched_at' => now(),
             'qualification_status' => PostQualificationStatus::Qualified,
-            'comments_collection_status' => CommentCollectionStatus::Completed,
         ], $overrides));
-    }
-
-    private function createComment(
-        RedditPost $post,
-        string $commentId,
-        ?string $parentId,
-        string $author,
-        string $body,
-        int $score = 3
-    ): RedditComment {
-        return RedditComment::query()->create([
-            'post_id' => $post->getKey(),
-            'reddit_comment_id' => $commentId,
-            'parent_id' => $parentId,
-            'author' => $author,
-            'body' => $body,
-            'score' => $score,
-            'reddit_created_at' => now()->subHour(),
-            'fetched_at' => now(),
-        ]);
     }
 }

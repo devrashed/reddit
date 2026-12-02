@@ -4,15 +4,9 @@
     $providerBaseUrl = old('base_url', $providerValues['base_url']);
     $modelIds = old('model_ids', $providerValues['model']);
     $aiTimeout = old('deepseek_timeout', $aiValues[\App\Services\Ai\AiSettings::KEY_TIMEOUT]);
-    $aiCommentsLimit = old('ai_comments_limit', $aiValues[\App\Services\Ai\AiSettings::KEY_COMMENTS_LIMIT]);
     $aiContentLimit = old('ai_content_limit', $aiValues[\App\Services\Ai\AiSettings::KEY_CONTENT_LIMIT]);
     $minUpvotes = old('qualification_min_upvotes', $qualificationValues[\App\Services\Reddit\PostQualificationSettings::KEY_MIN_UPVOTES]);
     $minComments = old('qualification_min_comments', $qualificationValues[\App\Services\Reddit\PostQualificationSettings::KEY_MIN_COMMENTS]);
-    $commentsAutoEnabled = (string) old('comments_auto_enabled', $commentsValues[\App\Services\Reddit\CommentCollectionSettings::KEY_AUTO_ENABLED] ? '1' : '0');
-    $commentsInterval = (string) old('comments_check_interval_minutes', $commentsValues[\App\Services\Reddit\CommentCollectionSettings::KEY_INTERVAL_MINUTES]);
-    $commentsWait = (string) old('comments_wait_minutes', $commentsValues[\App\Services\Reddit\CommentCollectionSettings::KEY_WAIT_MINUTES]);
-    $intervalOptions = \App\Services\Reddit\CommentCollectionSettings::INTERVAL_OPTIONS;
-    $waitOptions = \App\Services\Reddit\CommentCollectionSettings::WAIT_OPTIONS;
 @endphp
 
 <x-layouts.admin title="Settings">
@@ -20,7 +14,7 @@
 
     <x-page-header
         title="Settings"
-        subtitle="Configure post qualification, Reddit comments collection, and the manual AI analysis provider."
+        subtitle="Configure post qualification and the manual AI analysis provider."
     />
 
     <form method="POST" action="{{ route('admin.settings.update') }}">
@@ -82,87 +76,6 @@
                                 <div class="small">
                                     Both thresholds must be met. Values must be non-negative integers. Pending posts are
                                     re-evaluated using these values on the next import or pending recheck.
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card mb-4">
-                    <div class="card-heading">
-                        <div>
-                            <h2>Reddit Comments Collection</h2>
-                            <small>Automatic scheduler dispatch, check interval, and waiting time</small>
-                        </div>
-                    </div>
-
-                    <div class="card-body">
-                        <div class="row g-3">
-                            <div class="col-md-4">
-                                <label for="comments_auto_enabled" class="form-label fw-semibold">
-                                    Enable Automatic Comments Collection
-                                </label>
-                                <select id="comments_auto_enabled"
-                                        name="comments_auto_enabled"
-                                        class="form-select @error('comments_auto_enabled') is-invalid @enderror"
-                                        required>
-                                    <option value="1" @selected($commentsAutoEnabled === '1')>Enabled</option>
-                                    <option value="0" @selected($commentsAutoEnabled === '0')>Disabled</option>
-                                </select>
-                                @error('comments_auto_enabled')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                                <div class="form-text">Disabling this never disables manual collection buttons.</div>
-                            </div>
-
-                            <div class="col-md-4">
-                                <label for="comments_check_interval_minutes" class="form-label fw-semibold">
-                                    Scheduler Check Interval
-                                </label>
-                                <select id="comments_check_interval_minutes"
-                                        name="comments_check_interval_minutes"
-                                        class="form-select @error('comments_check_interval_minutes') is-invalid @enderror"
-                                        required>
-                                    @foreach ($intervalOptions as $minutes => $label)
-                                        <option value="{{ $minutes }}" @selected($commentsInterval === (string) $minutes)>
-                                            {{ $label }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @error('comments_check_interval_minutes')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                                <div class="form-text">How often eligible posts are dispatched automatically.</div>
-                            </div>
-
-                            <div class="col-md-4">
-                                <label for="comments_wait_minutes" class="form-label fw-semibold">
-                                    Comments Collection Waiting Time
-                                </label>
-                                <select id="comments_wait_minutes"
-                                        name="comments_wait_minutes"
-                                        class="form-select @error('comments_wait_minutes') is-invalid @enderror"
-                                        required>
-                                    @foreach ($waitOptions as $minutes => $label)
-                                        <option value="{{ $minutes }}" @selected($commentsWait === (string) $minutes)>
-                                            {{ $label }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @error('comments_wait_minutes')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                                <div class="form-text">Wait after import before automatic collection starts.</div>
-                            </div>
-                        </div>
-
-                        <div class="alert alert-light border mt-3 mb-0">
-                            <div class="d-flex gap-2">
-                                <i class="bi bi-clock-history" aria-hidden="true"></i>
-                                <div class="small">
-                                    The Laravel scheduler checks automatically every minute, but dispatches jobs only
-                                    at the selected interval. Manual Collect/Retry/Recollect actions remain independent
-                                    and work even when automatic collection is disabled.
                                 </div>
                             </div>
                         </div>
@@ -301,7 +214,7 @@
 
                     <div class="card-body">
                         <div class="row g-3">
-                            <div class="col-md-4">
+                            <div class="col-md-6">
                                 <label for="deepseek_timeout" class="form-label fw-semibold">AI request timeout</label>
                                 <div class="input-group">
                                     <input type="number"
@@ -318,22 +231,7 @@
                                 </div>
                             </div>
 
-                            <div class="col-md-4">
-                                <label for="ai_comments_limit" class="form-label fw-semibold">Saved comments sent to AI</label>
-                                <input type="number"
-                                       id="ai_comments_limit"
-                                       name="ai_comments_limit"
-                                       min="0"
-                                       max="100"
-                                       value="{{ $aiCommentsLimit }}"
-                                       class="form-control @error('ai_comments_limit') is-invalid @enderror">
-                                @error('ai_comments_limit')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                                <div class="form-text">Highest-scoring saved comments only.</div>
-                            </div>
-
-                            <div class="col-md-4">
+                            <div class="col-md-6">
                                 <label for="ai_content_limit" class="form-label fw-semibold">AI evidence character limit</label>
                                 <input type="number"
                                        id="ai_content_limit"

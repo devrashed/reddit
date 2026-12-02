@@ -2,7 +2,6 @@
 
 @php
     $postEvidence = (array) data_get($evidence, 'post', []);
-    $commentEvidence = (array) data_get($evidence, 'comments', []);
     $classification = (array) data_get($evidence, 'classification', []);
     $classificationLabels = [
         'supported_facts' => 'Directly Supported Facts',
@@ -12,7 +11,7 @@
 @endphp
 
 <div class="row g-3">
-    <div class="col-md-6">
+    <div class="col-12">
         <div class="evidence-box h-100">
             <h3 class="h6">Evidence from the Reddit post</h3>
             @if ($postEvidence === [])
@@ -20,21 +19,6 @@
             @else
                 <ul class="small mb-0">
                     @foreach ($postEvidence as $item)
-                        <li>{{ $item }}</li>
-                    @endforeach
-                </ul>
-            @endif
-        </div>
-    </div>
-
-    <div class="col-md-6">
-        <div class="evidence-box h-100">
-            <h3 class="h6">Evidence from saved comments</h3>
-            @if ($commentEvidence === [])
-                <p class="small text-muted mb-0">No comment evidence was returned.</p>
-            @else
-                <ul class="small mb-0">
-                    @foreach ($commentEvidence as $item)
                         <li>{{ $item }}</li>
                     @endforeach
                 </ul>

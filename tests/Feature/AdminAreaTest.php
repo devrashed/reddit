@@ -24,7 +24,6 @@ class AdminAreaTest extends TestCase
         $pages = [
             '/admin' => 'Application overview',
             '/admin/reddit-posts' => 'Reddit Posts',
-            '/admin/comments-collection' => 'Comments Collection',
             '/admin/pain-points' => 'Pain Points',
             '/admin/business-ideas' => 'Business Ideas',
             '/admin/subreddits' => 'Subreddits',
@@ -52,7 +51,6 @@ class AdminAreaTest extends TestCase
             ->assertSeeInOrder([
                 'Overview',
                 'Reddit Posts',
-                'Comments Collection',
                 'Pain Points',
                 'Business Ideas',
                 'Subreddits',

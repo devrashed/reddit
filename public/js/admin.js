@@ -268,34 +268,6 @@
 
     /*
      |--------------------------------------------------------------------------
-     | Comments collection error modal
-     |--------------------------------------------------------------------------
-     */
-    var collectionErrorModal = document.getElementById("collectionErrorModal");
-
-    if (collectionErrorModal && window.bootstrap) {
-        collectionErrorModal.addEventListener("show.bs.modal", function (event) {
-            var trigger = event.relatedTarget;
-
-            if (!trigger) {
-                return;
-            }
-
-            var titleElement = collectionErrorModal.querySelector("[data-collection-error-title]");
-            var textElement = collectionErrorModal.querySelector("[data-collection-error-text]");
-
-            if (titleElement) {
-                titleElement.textContent = trigger.getAttribute("data-post-title") || "Collection error";
-            }
-
-            if (textElement) {
-                textElement.textContent = trigger.getAttribute("data-collection-error") || "No error details are available.";
-            }
-        });
-    }
-
-    /*
-     |--------------------------------------------------------------------------
      | Password visibility toggle
      |--------------------------------------------------------------------------
      */
@@ -374,234 +346,6 @@
                 showToast(ajaxErrorMessage(xhr, "Unable to update the subreddit status."), "danger");
             });
     });
-
-    /*
-     |--------------------------------------------------------------------------
-     | Manual comments collection (AJAX + status polling)
-     |--------------------------------------------------------------------------
-     */
-    var manualCollectionPolls = {};
-
-    var replaceManualCollectionButton = function (postId, html) {
-        var container = document.querySelector('[data-manual-collect-container="' + postId + '"]');
-
-        if (container && html) {
-            container.outerHTML = html;
-        }
-    };
-
-    var updateManualCollectionStatus = function (postId, data) {
-        var badgeWrapper = document.querySelector('[data-collection-status-badge="' + postId + '"]');
-
-        if (badgeWrapper && data.status_html) {
-            badgeWrapper.innerHTML = data.status_html;
-        }
-
-        var attempts = document.querySelector('[data-collection-attempts="' + postId + '"]');
-
-        if (attempts && typeof data.attempts !== "undefined") {
-            attempts.textContent = Number(data.attempts).toLocaleString();
-        }
-
-        var lastCollection = document.querySelector('[data-collection-last="' + postId + '"]');
-
-        if (lastCollection && typeof data.last_collection !== "undefined") {
-            lastCollection.textContent = data.last_collection;
-        }
-    };
-
-    var pollManualCollection = function (postId, statusUrl, attempt) {
-        if (!statusUrl) {
-            return;
-        }
-
-        $.getJSON(statusUrl)
-            .done(function (data) {
-                updateManualCollectionStatus(postId, data);
-
-                if (data.terminal) {
-                    delete manualCollectionPolls[postId];
-                    replaceManualCollectionButton(postId, data.button_html);
-
-                    if (data.status === "failed" && data.error) {
-                        showToast("Comment collection failed: " + data.error, "danger");
-                    }
-
-                    return;
-                }
-
-                if (attempt >= 30) {
-                    delete manualCollectionPolls[postId];
-                    replaceManualCollectionButton(postId, data.button_html);
-
-                    return;
-                }
-
-                manualCollectionPolls[postId] = window.setTimeout(function () {
-                    pollManualCollection(postId, statusUrl, attempt + 1);
-                }, 4000);
-            })
-            .fail(function () {
-                delete manualCollectionPolls[postId];
-            });
-    };
-
-    $(document).on("submit", "form[data-manual-collect-form]", function (event) {
-        event.preventDefault();
-
-        var form = $(this);
-
-        if (form.data("manualCollectBusy")) {
-            return;
-        }
-
-        var button = form.find("[data-manual-collect]");
-
-        if (!button.length || button.prop("disabled")) {
-            return;
-        }
-
-        var postId = String(form.closest("[data-manual-collect-container]").data("manualCollectContainer") || "");
-        var statusUrl = String(form.data("statusUrl") || "");
-        var originalHtml = button.html();
-
-        form.data("manualCollectBusy", true);
-        button.prop("disabled", true).html(
-            '<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>Collecting'
-        );
-
-        $.ajax({
-            url: form.attr("action"),
-            method: "POST",
-            data: form.serialize(),
-            dataType: "json",
-            global: false,
-        })
-            .done(function (data) {
-                showToast(data.message || "Comment collection job queued.", "success");
-
-                if (data.post_id) {
-                    updateManualCollectionStatus(data.post_id, {
-                        status_html:
-                            '<span class="badge rounded-pill ' + (data.badge_class || "badge-soft-info") + '" title="Comment collection: ' +
-                            (data.status_label || "Processing") + '">Comments: ' + (data.status_label || "Processing") + "</span>",
-                    });
-
-                    if (!manualCollectionPolls[data.post_id]) {
-                        manualCollectionPolls[data.post_id] = window.setTimeout(function () {
-                            pollManualCollection(String(data.post_id), statusUrl, 0);
-                        }, 2000);
-                    }
-                }
-            })
-            .fail(function (xhr) {
-                form.data("manualCollectBusy", false);
-                button.prop("disabled", false).html(originalHtml);
-                showToast(ajaxErrorMessage(xhr, "Unable to queue comment collection."), "danger");
-            });
-    });
-
-    /*
-     |--------------------------------------------------------------------------
-     | Manual Reddit JSON import
-     |--------------------------------------------------------------------------
-     */
-    var importForm = document.querySelector("[data-reddit-import-form]");
-    var importTextarea = document.getElementById("redditJson");
-    var importCounter = document.querySelector("[data-import-count]");
-    var importResult = document.getElementById("importResult");
-    var importResultBody = document.getElementById("importResultBody");
-    var importSubmit = document.querySelector("[data-import-submit]");
-    var importClear = document.getElementById("clearImportJson");
-
-    var updateImportCount = function () {
-        if (!importTextarea || !importCounter) {
-            return;
-        }
-
-        var count = importTextarea.value.length;
-        importCounter.textContent = count.toLocaleString() + (count === 1 ? " character" : " characters");
-    };
-
-    if (importTextarea) {
-        importTextarea.addEventListener("input", updateImportCount);
-        updateImportCount();
-    }
-
-    if (importClear && importForm) {
-        importClear.addEventListener("click", function () {
-            if (importTextarea) {
-                importTextarea.value = "";
-                updateImportCount();
-                importTextarea.focus();
-            }
-
-            if (importResult) {
-                importResult.classList.add("d-none");
-            }
-
-            if (importResultBody) {
-                importResultBody.innerHTML = "";
-            }
-        });
-    }
-
-    if (importForm && importTextarea && importSubmit) {
-        importForm.addEventListener("submit", function (event) {
-            event.preventDefault();
-
-            var subredditSelect = importForm.querySelector('select[name="subreddit_id"]');
-            var json = importTextarea.value.trim();
-
-            if (!subredditSelect || !subredditSelect.value) {
-                showToast("Select a subreddit before importing.", "danger");
-                return;
-            }
-
-            if (!json) {
-                showToast("Paste the Reddit JSON response before importing.", "danger");
-                return;
-            }
-
-            var originalHtml = importSubmit.innerHTML;
-
-            if (importResult) {
-                importResult.classList.add("d-none");
-            }
-
-            importSubmit.disabled = true;
-            importSubmit.innerHTML = '<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>Importing...';
-
-            $.ajax({
-                url: importForm.action,
-                method: "POST",
-                data: { subreddit_id: subredditSelect.value, json: json },
-                dataType: "json",
-                global: false,
-            })
-                .done(function (data) {
-                    showToast(data.message || "Reddit JSON imported.", "success");
-
-                    if (importResultBody && data.summary_html) {
-                        importResultBody.innerHTML = data.summary_html;
-                    }
-
-                    if (importResult) {
-                        importResult.classList.remove("d-none");
-                    }
-
-                    importTextarea.value = "";
-                    updateImportCount();
-                })
-                .fail(function (xhr) {
-                    showToast(ajaxErrorMessage(xhr, "Unable to import the Reddit JSON."), "danger");
-                })
-                .always(function () {
-                    importSubmit.disabled = false;
-                    importSubmit.innerHTML = originalHtml;
-                });
-        });
-    }
 
     /*
      |--------------------------------------------------------------------------
@@ -714,9 +458,8 @@
         : null;
     var reanalyzeTrigger = null;
     var reanalyzeUrl = null;
-    var reanalyzeApprovePartial = false;
 
-    var runAiAnalysis = function (button, url, approvePartial) {
+    var runAiAnalysis = function (button, url) {
         if (!button || !url || button.prop("disabled")) {
             return;
         }
@@ -729,16 +472,10 @@
             '<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>Analyzing...'
         );
 
-        var requestData = { confirm: 1 };
-
-        if (approvePartial) {
-            requestData.approve_partial = 1;
-        }
-
         $.ajax({
             url: url,
             method: "POST",
-            data: requestData,
+            data: { confirm: 1 },
             dataType: "json",
             global: false,
             timeout: 180000,
@@ -776,16 +513,8 @@
 
     $(document).on("click", "[data-analyze-post]", function () {
         var button = $(this);
-        var approvePartial = Boolean(button.data("approvePartial"));
 
-        if (
-            approvePartial
-            && !window.confirm("Comments collection is partial. Analyze the available comments anyway?")
-        ) {
-            return;
-        }
-
-        runAiAnalysis(button, String(button.data("url") || ""), approvePartial);
+        runAiAnalysis(button, String(button.data("url") || ""));
     });
 
     $(document).on("click", "[data-reanalyze-post]", function (event) {
@@ -799,10 +528,8 @@
         }
 
         if (!reanalyzeModal) {
-            var approvePartial = Boolean(button.data("approvePartial"));
-
             if (window.confirm("Call the AI provider again and create a new analysis version?")) {
-                runAiAnalysis(button, url, approvePartial);
+                runAiAnalysis(button, url);
             }
 
             return;
@@ -810,19 +537,13 @@
 
         reanalyzeTrigger = button;
         reanalyzeUrl = url;
-        reanalyzeApprovePartial = Boolean(button.data("approvePartial"));
 
         var titleElement = reanalyzeModalElement.querySelector("[data-reanalyze-title]");
-        var partialNote = reanalyzeModalElement.querySelector("[data-reanalyze-partial-note]");
 
         if (titleElement) {
             titleElement.textContent = button.data("post-title")
                 ? "Post: " + button.data("post-title")
                 : "";
-        }
-
-        if (partialNote) {
-            partialNote.classList.toggle("d-none", !reanalyzeApprovePartial);
         }
 
         reanalyzeModal.show();
@@ -835,10 +556,9 @@
 
         var trigger = reanalyzeTrigger;
         var url = reanalyzeUrl;
-        var approvePartial = reanalyzeApprovePartial;
 
         reanalyzeModal.hide();
-        runAiAnalysis(trigger, url, approvePartial);
+        runAiAnalysis(trigger, url);
     });
 
     if (reanalyzeModalElement) {
@@ -846,7 +566,6 @@
             if (!reanalyzeTrigger || !reanalyzeTrigger.prop("disabled")) {
                 reanalyzeTrigger = null;
                 reanalyzeUrl = null;
-                reanalyzeApprovePartial = false;
             }
         });
     }

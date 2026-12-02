@@ -10,8 +10,6 @@ use App\Http\Requests\Admin\RedditPostIndexRequest;
 use App\Models\RedditPost;
 use App\Models\Subreddit;
 use App\Services\Ai\RedditPostAnalysisService;
-use App\Services\Reddit\RedditCommentCollector;
-use App\Services\Reddit\RedditCommentThreadService;
 use App\Services\Reddit\RedditPostQueryService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -19,12 +17,7 @@ use Illuminate\View\View;
 
 class RedditPostController extends Controller
 {
-    private const COMMENTS_DISPLAY_LIMIT = 500;
-
-    public function __construct(
-        private readonly RedditPostQueryService $posts,
-        private readonly RedditCommentCollector $commentCollector
-    ) {}
+    public function __construct(private readonly RedditPostQueryService $posts) {}
 
     /**
      * Display the collected Reddit posts.
@@ -41,7 +34,6 @@ class RedditPostController extends Controller
                     'posts' => $posts,
                     'filters' => $filters,
                     'sort' => $sort,
-                    'commentProviderConfigured' => $this->commentCollector->isConfigured(),
                 ])->render(),
                 'count' => $posts->total(),
             ]);
@@ -51,7 +43,6 @@ class RedditPostController extends Controller
             'posts' => $posts,
             'filters' => $filters,
             'sort' => $sort,
-            'commentProviderConfigured' => $this->commentCollector->isConfigured(),
             'subreddits' => Subreddit::query()
                 ->orderBy('name')
                 ->get(['id', 'name', 'display_name']),
@@ -59,17 +50,11 @@ class RedditPostController extends Controller
     }
 
     /**
-     * Display a post and its saved threaded comments.
+     * Display a Reddit post.
      */
-    public function show(RedditPost $redditPost, RedditCommentThreadService $threads): View
+    public function show(RedditPost $redditPost): View
     {
-        $redditPost->load('subreddit:id,name,display_name')->loadCount('comments');
-
-        $comments = $redditPost->comments()
-            ->orderByDesc('score')
-            ->orderBy('reddit_created_at')
-            ->limit(self::COMMENTS_DISPLAY_LIMIT)
-            ->get();
+        $redditPost->load('subreddit:id,name,display_name');
 
         $latestCompletedVersion = $redditPost->aiAnalyses()
             ->where('analysis_status', 'completed')
@@ -78,12 +63,8 @@ class RedditPostController extends Controller
 
         return view('admin.reddit-posts.show', [
             'post' => $redditPost,
-            'commentThreads' => $threads->build($comments),
-            'savedCommentsCount' => $redditPost->comments_count,
-            'displayedCommentsCount' => $comments->count(),
             'latestAiAnalysisStatus' => $redditPost->aiAnalyses()->latest('id')->value('analysis_status'),
             'latestCompletedAiVersion' => $latestCompletedVersion,
-            'commentProviderConfigured' => $this->commentCollector->isConfigured(),
         ]);
     }
 
@@ -128,15 +109,10 @@ class RedditPostController extends Controller
      * Run an initial on-demand analysis.
      */
     public function analyze(
-        Request $request,
         RedditPost $redditPost,
         RedditPostAnalysisService $service
     ): JsonResponse {
-        $request->validate([
-            'approve_partial' => ['nullable', 'boolean'],
-        ]);
-
-        return $this->runAnalysis($redditPost, false, $service, $request->boolean('approve_partial'));
+        return $this->runAnalysis($redditPost, false, $service);
     }
 
     /**
@@ -147,22 +123,16 @@ class RedditPostController extends Controller
         RedditPost $redditPost,
         RedditPostAnalysisService $service
     ): JsonResponse {
-        return $this->runAnalysis(
-            $redditPost,
-            true,
-            $service,
-            $request->boolean('approve_partial')
-        );
+        return $this->runAnalysis($redditPost, true, $service);
     }
 
     private function runAnalysis(
         RedditPost $post,
         bool $reanalyze,
-        RedditPostAnalysisService $service,
-        bool $approvePartial = false
+        RedditPostAnalysisService $service
     ): JsonResponse {
         try {
-            $analysis = $service->analyze($post, $reanalyze, $approvePartial);
+            $analysis = $service->analyze($post, $reanalyze);
         } catch (AnalysisConflictException $exception) {
             return response()->json([
                 'status' => 'conflict',

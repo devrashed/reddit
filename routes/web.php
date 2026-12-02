@@ -3,7 +3,6 @@
 use App\Http\Controllers\Admin\AiAnalysisController;
 use App\Http\Controllers\Admin\BusinessIdeaController;
 use App\Http\Controllers\Admin\CollectionLogController;
-use App\Http\Controllers\Admin\CommentsCollectionController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PainPointController;
 use App\Http\Controllers\Admin\RedditImportController;
@@ -36,12 +35,6 @@ Route::middleware(['auth', 'admin'])
         Route::get('reddit-posts/{redditPost}/analysis', [RedditPostController::class, 'analysis'])->name('reddit-posts.analysis');
         Route::post('reddit-posts/{redditPost}/analyze', [RedditPostController::class, 'analyze'])->name('reddit-posts.analyze');
         Route::post('reddit-posts/{redditPost}/reanalyze', [RedditPostController::class, 'reanalyze'])->name('reddit-posts.reanalyze');
-
-        Route::get('comments-collection', [CommentsCollectionController::class, 'index'])->name('comments-collection.index');
-        Route::get('comments-collection/{redditPost}/status', [CommentsCollectionController::class, 'status'])->name('comments-collection.status');
-        Route::post('comments-collection/{redditPost}/collect', [CommentsCollectionController::class, 'collectNow'])->name('comments-collection.collect');
-        Route::post('comments-collection/{redditPost}/retry', [CommentsCollectionController::class, 'retry'])->name('comments-collection.retry');
-        Route::post('comments-collection/{redditPost}/recollect', [CommentsCollectionController::class, 'recollect'])->name('comments-collection.recollect');
 
         Route::get('pain-points', [PainPointController::class, 'index'])->name('pain-points.index');
         Route::get('pain-points/{painPoint}', [PainPointController::class, 'show'])->name('pain-points.show');

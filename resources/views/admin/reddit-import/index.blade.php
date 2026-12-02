@@ -122,7 +122,7 @@
                         <li class="mb-2">Only post entries (<code>kind: "t3"</code>) are imported.</li>
                         <li class="mb-2">Duplicate posts are detected by Reddit post ID, skipped, and never re-inserted.</li>
                         <li class="mb-2">Qualification runs automatically after import using the configured score and comment thresholds.</li>
-                        <li>Comments are not imported from this page.</li>
+                        <li>Only Reddit posts are imported from this page.</li>
                     </ul>
                 </div>
             </div>

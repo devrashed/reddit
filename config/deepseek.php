@@ -36,10 +36,6 @@ return [
 
     'post_char_limit' => (int) env('DEEPSEEK_POST_CHAR_LIMIT', 8000),
 
-    'comments_limit' => (int) env('DEEPSEEK_COMMENTS_LIMIT', 40),
-
-    'comment_char_limit' => (int) env('DEEPSEEK_COMMENT_CHAR_LIMIT', 1200),
-
     'prompt_char_limit' => (int) env('DEEPSEEK_PROMPT_CHAR_LIMIT', 24000),
 
     'stale_processing_minutes' => (int) env('DEEPSEEK_STALE_PROCESSING_MINUTES', 10),
