@@ -97,8 +97,9 @@ Pending accounts see an awaiting-approval message. Expired accounts see a renewa
 new request. Active accounts can open `/workspace`. Access decisions are centralized in the subscription
 access service and enforced by middleware; the admin area is unchanged.
 
-Password reset is available from the login screen. Email verification is optional and controlled by
-`AUTH_EMAIL_VERIFICATION`; when enabled, registration sends a verification link and unverified users
+Members can change their password from the **Change Password** item in the member sidebar or from My
+Account. Password reset is available from the login screen. Email verification is optional and controlled
+by `AUTH_EMAIL_VERIFICATION`; when enabled, registration sends a verification link and unverified users
 are directed to the verification notice.
 
 ## Change Password

@@ -276,6 +276,7 @@ Detailed guides live in [`docs/`](docs/):
 - New members are redirected to `/account`, which shows account status, email verification state, and
   the available subscription plans.
 - Login redirects administrators to the admin dashboard and members to `/dashboard`.
+- Members can change their password from **My Account → Change Password** or the member sidebar.
 - Password reset is available at `/forgot-password` using Laravel's password broker.
 - Email verification is configurable with `AUTH_EMAIL_VERIFICATION` (default `false`). When enabled,
   verification links are sent on registration and unverified users are directed to a verification notice.

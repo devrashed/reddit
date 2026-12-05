@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountPasswordController;
 use App\Http\Controllers\AccountStatusController;
 use App\Http\Controllers\AccountSubscriptionController;
 use App\Http\Controllers\Admin\AiAnalysisController;
@@ -87,6 +88,14 @@ Route::get('billing', MemberBillingController::class)
 Route::get('account', AccountStatusController::class)
     ->middleware('auth')
     ->name('account.show');
+
+Route::get('account/change-password', [AccountPasswordController::class, 'edit'])
+    ->middleware('auth')
+    ->name('account.password.edit');
+
+Route::put('account/change-password', [AccountPasswordController::class, 'update'])
+    ->middleware('auth')
+    ->name('account.password.update');
 
 Route::post('account/subscription', [AccountSubscriptionController::class, 'store'])
     ->middleware(['auth', 'throttle:10,1'])

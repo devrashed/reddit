@@ -796,6 +796,7 @@ a {
 .posts-select-column .form-check-input {
     display: block;
     margin: 0 auto;
+    border: 1px solid #000;
 }
 
 .posts-filter-card .form-label {

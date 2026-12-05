@@ -91,6 +91,12 @@
                                 </dd>
                             </div>
                         </dl>
+
+                        <div class="mt-3">
+                            <a href="{{ route('account.password.edit') }}" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-key me-1" aria-hidden="true"></i> Change password
+                            </a>
+                        </div>
                     </div>
                 </div>
 

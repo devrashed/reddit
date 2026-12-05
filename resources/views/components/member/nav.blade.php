@@ -20,7 +20,7 @@
     </a>
 
     <a href="{{ route('account.show') }}"
-       class="member-nav-link {{ request()->routeIs('account.*') ? 'active' : '' }}">
+       class="member-nav-link {{ request()->routeIs('account.show') ? 'active' : '' }}">
         <i class="bi bi-person-gear" aria-hidden="true"></i>
         <span>My Account</span>
     </a>
@@ -29,6 +29,12 @@
        class="member-nav-link {{ request()->routeIs('billing') ? 'active' : '' }}">
         <i class="bi bi-credit-card" aria-hidden="true"></i>
         <span>Billing</span>
+    </a>
+
+    <a href="{{ route('account.password.edit') }}"
+       class="member-nav-link {{ request()->routeIs('account.password.*') ? 'active' : '' }}">
+        <i class="bi bi-key" aria-hidden="true"></i>
+        <span>Change Password</span>
     </a>
 
     @if ($access->display && $access->package)
