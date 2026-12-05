@@ -57,6 +57,55 @@ class AuthenticationTest extends TestCase
         $this->assertAuthenticatedAs($admin);
     }
 
+    public function test_administrator_usertype_authenticates_through_admin_login_without_is_admin_flag(): void
+    {
+        $admin = User::factory()->create([
+            'email' => 'usertype-admin@example.com',
+            'usertype' => 'Administrator',
+        ]);
+
+        $this->assertFalse((bool) $admin->is_admin);
+
+        $this->post('/login', [
+            'email' => $admin->email,
+            'password' => 'password',
+        ])->assertRedirect(route('admin.dashboard'));
+
+        $this->assertAuthenticatedAs($admin);
+    }
+
+    public function test_administrator_accounts_cannot_use_the_member_login_tab(): void
+    {
+        $admin = $this->adminUser(['email' => 'admin-member-tab@example.com']);
+
+        $this->post(route('member.login.store'), [
+            'email' => $admin->email,
+            'password' => 'password',
+        ])
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+    }
+
+    public function test_member_usertype_is_authoritative_even_if_legacy_is_admin_flag_is_set(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'legacy-admin@example.com',
+            'usertype' => 'User',
+        ]);
+        $user->forceFill(['is_admin' => true])->save();
+
+        $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ])
+            ->assertRedirect(route('register', ['tab' => 'login']))
+            ->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+    }
+
     public function test_a_non_admin_user_is_redirected_to_the_user_dashboard_after_login(): void
     {
         $user = User::factory()->create(['email' => 'member@example.com']);

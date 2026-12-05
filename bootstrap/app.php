@@ -36,7 +36,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 return null;
             }
 
-            $isAdmin = (bool) Auth::guard('web')->user()?->is_admin;
+            $isAdmin = (bool) Auth::guard('web')->user()?->isAdministrator();
 
             Auth::guard('web')->logout();
             $request->session()->invalidate();

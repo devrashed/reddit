@@ -51,7 +51,7 @@
 
                 <div class="d-flex flex-column flex-lg-row gap-2">
                     @auth
-                        @if (auth()->user()->is_admin)
+                        @if (auth()->user()->isAdministrator())
                             <a href="{{ route('admin.dashboard') }}" class="btn btn-link site-login-link">Admin</a>
                         @else
                             <a href="{{ route('dashboard') }}" class="btn site-dashboard-btn">
@@ -122,7 +122,7 @@
                     <h2 class="footer-heading">Account</h2>
                     @auth
                         <a href="{{ route('account.show') }}">Account status</a>
-                        @if (auth()->user()->is_admin)
+                        @if (auth()->user()->isAdministrator())
                             <a href="{{ route('admin.dashboard') }}">Admin dashboard</a>
                         @else
                             <a href="{{ route('dashboard') }}">Member dashboard</a>

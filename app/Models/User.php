@@ -53,6 +53,16 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * Determine whether the account is an administrator.
+     *
+     * The users.usertype column is the authoritative role source.
+     */
+    public function isAdministrator(): bool
+    {
+        return $this->usertype === 'Administrator';
+    }
+
+    /**
      * @return HasMany<Subscription, $this>
      */
     public function subscriptions(): HasMany
@@ -91,8 +101,8 @@ class User extends Authenticatable implements MustVerifyEmail
     public function scopeRole(Builder $query, ?string $role): Builder
     {
         return match ($role) {
-            'admin' => $query->where('is_admin', true),
-            'member' => $query->where('is_admin', false),
+            'admin' => $query->where('usertype', 'Administrator'),
+            'member' => $query->where('usertype', '!=', 'Administrator'),
             default => $query,
         };
     }

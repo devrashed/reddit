@@ -42,8 +42,9 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerate();
 
         $user = $request->user();
+        $isAdmin = $user->isAdministrator();
 
-        if (! $allowMembers && ! $user->is_admin) {
+        if (! $allowMembers && ! $isAdmin) {
             Auth::guard('web')->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
@@ -56,11 +57,24 @@ class AuthenticatedSessionController extends Controller
                 ]);
         }
 
+        if ($allowMembers && $isAdmin) {
+            Auth::guard('web')->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()
+                ->route('login')
+                ->withInput($request->only('email'))
+                ->withErrors([
+                    'email' => __('Administrator accounts must use the admin login page.'),
+                ]);
+        }
+
         if (config('auth.email_verification') && ! $user->hasVerifiedEmail()) {
             return redirect()->route('verification.notice');
         }
 
-        if ($user->is_admin) {
+        if ($isAdmin) {
             return redirect()
                 ->intended(route('admin.dashboard'))
                 ->with('success', __('Welcome back, :name.', ['name' => $user->name]));
@@ -89,7 +103,7 @@ class AuthenticatedSessionController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
-        $isAdmin = (bool) $request->user()?->is_admin;
+        $isAdmin = (bool) $request->user()?->isAdministrator();
 
         Auth::guard('web')->logout();
 

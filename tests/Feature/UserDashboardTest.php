@@ -361,10 +361,11 @@ class UserDashboardTest extends TestCase
             ->assertSee('member-sidebar');
     }
 
-    public function test_admins_keep_access_to_the_admin_dashboard_without_a_subscription(): void
+    public function test_administrator_usertype_keeps_admin_dashboard_access_without_a_subscription(): void
     {
-        $admin = User::factory()->create();
-        $admin->forceFill(['is_admin' => true])->save();
+        $admin = User::factory()->create(['usertype' => 'Administrator']);
+
+        $this->assertFalse((bool) $admin->is_admin);
 
         $this->actingAs($admin)
             ->get(route('admin.dashboard'))

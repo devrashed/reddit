@@ -51,7 +51,7 @@ class SubscriptionService
         ?string $note = null,
         ?CarbonInterface $startsAt = null
     ): Subscription {
-        if (! $admin->is_admin) {
+        if (! $admin->isAdministrator()) {
             throw new AuthorizationException('Administrator access is required.');
         }
 
@@ -134,7 +134,7 @@ class SubscriptionService
 
     public function renew(Subscription $subscription, User $admin, ?string $note = null): Subscription
     {
-        if (! $admin->is_admin) {
+        if (! $admin->isAdministrator()) {
             throw new AuthorizationException('Administrator access is required.');
         }
 

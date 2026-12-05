@@ -24,6 +24,6 @@ class EmailVerificationNotificationController extends Controller
 
     private function destination(User $user): string
     {
-        return $user->is_admin ? route('admin.dashboard') : route('dashboard');
+        return $user->isAdministrator() ? route('admin.dashboard') : route('dashboard');
     }
 }

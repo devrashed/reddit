@@ -84,7 +84,9 @@ requests are redirected back to the account page. Run the expiration check manua
 
 The public member access page at `/register` has horizontal Sign Up and Login tabs. Visitors register
 with their full name, email address, password, and confirmation; existing members use the Login tab.
-Administrators sign in separately at `/login`. New members are redirected to their account status page,
+Administrators are identified by `users.usertype = Administrator` and sign in separately at `/login`.
+Non-administrator accounts must use the member Login tab; the legacy `is_admin` column is not used for
+authorization. New members are redirected to their account status page,
 where they can request a Starter or Lifetime subscription. After member login, users are redirected to
 their dashboard, which uses the public header/footer plus a left member menu for Dashboard, My Account,
 and Billing. Active members see their plan summary and a feed of qualified product opportunities; each

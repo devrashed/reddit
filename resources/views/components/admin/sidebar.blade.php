@@ -39,7 +39,7 @@
                 <div class="min-w-0">
                     <div class="sidebar-user-name text-truncate">{{ $user?->name }}</div>
                     <div class="sidebar-user-meta text-truncate">
-                        {{ $user?->usertype ?? ($user?->is_admin ? 'Administrator' : 'User') }} · {{ $user?->email }}
+                        {{ $user?->usertype ?? ($user?->isAdministrator() ? 'Administrator' : 'User') }} · {{ $user?->email }}
                     </div>
                 </div>
             </div>

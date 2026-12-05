@@ -43,7 +43,7 @@
             <ul class="dropdown-menu dropdown-menu-end shadow">
                 <li>
                     <h6 class="dropdown-header text-truncate">
-                        {{ $user?->usertype ?? ($user?->is_admin ? 'Administrator' : 'User') }}
+                        {{ $user?->usertype ?? ($user?->isAdministrator() ? 'Administrator' : 'User') }}
                     </h6>
                 </li>
                 <li><div class="dropdown-item-text small text-muted text-truncate">{{ $user?->email }}</div></li>

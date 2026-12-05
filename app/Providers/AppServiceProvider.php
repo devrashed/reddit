@@ -24,7 +24,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Paginator::useBootstrapFive();
 
-        RedirectIfAuthenticated::redirectUsing(fn (Request $request) => $request->user()?->is_admin
+        RedirectIfAuthenticated::redirectUsing(fn (Request $request) => $request->user()?->isAdministrator()
             ? route('admin.dashboard')
             : route('dashboard'));
     }

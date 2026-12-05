@@ -13,7 +13,7 @@ class MemberBillingController extends Controller
         Request $request,
         SubscriptionAccessService $access
     ): View|RedirectResponse {
-        if ($request->user()->is_admin) {
+        if ($request->user()->isAdministrator()) {
             return redirect()->route('admin.dashboard');
         }
 

@@ -65,7 +65,7 @@
                             <div>
                                 <dt>Subscription</dt>
                                 <dd>
-                                    @if ($user->is_admin)
+                                    @if ($user->isAdministrator())
                                         <span class="badge badge-soft-info">Administrator access</span>
                                     @elseif ($access->current)
                                         <span class="badge {{ $statusClasses[$access->current->status->value] }}">
@@ -98,7 +98,7 @@
                     <div class="account-panel h-100">
                         <h2>Access</h2>
 
-                        @if ($user->is_admin)
+                        @if ($user->isAdministrator())
                             <p class="mb-3">
                                 Your administrator account can manage subreddits, imported posts, AI analysis,
                                 subscriptions, and application settings.
@@ -183,7 +183,7 @@
                     administrator activates it.
                 </p>
 
-                @if (! $access->canRequestNew && ! $user->is_admin)
+                @if (! $access->canRequestNew && ! $user->isAdministrator())
                     <div class="pricing-note mb-4">
                         <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
                         @if ($access->current)
@@ -224,7 +224,7 @@
                                     @endforeach
                                 </ul>
 
-                                @if ($user->is_admin)
+                                @if ($user->isAdministrator())
                                     <button type="button" class="btn btn-light w-100" disabled>
                                         Administrator account
                                     </button>

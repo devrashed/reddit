@@ -76,8 +76,8 @@
                                     <div class="small text-muted">{{ $user->email }}</div>
                                 </td>
                                 <td>
-                                    <span class="badge rounded-pill {{ $user->is_admin ? 'badge-soft-info' : 'badge-soft-secondary' }}">
-                                        {{ $user->is_admin ? 'Administrator' : 'Member' }}
+                                    <span class="badge rounded-pill {{ $user->isAdministrator() ? 'badge-soft-info' : 'badge-soft-secondary' }}">
+                                        {{ $user->isAdministrator() ? 'Administrator' : 'Member' }}
                                     </span>
                                 </td>
                                 <td>

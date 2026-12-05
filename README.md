@@ -266,8 +266,12 @@ Detailed guides live in [`docs/`](docs/):
 - `/register` is the public member access page with horizontal **Sign Up** and **Login** tabs.
 - The public navigation Login and Get Started links both open member access. Sign Up creates a member
   account; the Login tab authenticates an existing member.
+- The `users.usertype` value is the authoritative role source. Accounts with `usertype = Administrator`
+  use `/login` and the admin dashboard; all other accounts use the member Login tab.
 - `/login` is reserved for administrator sign-in. Member credentials submitted there are rejected and
-  redirected to the member Login tab.
+  redirected to the member Login tab. Administrator accounts submitted through the member tab are rejected
+  and redirected to `/login`.
+- The legacy `users.is_admin` column is retained for compatibility but is not used for authorization.
 - Email addresses are normalized and must be unique; passwords are hashed with Laravel's hasher.
 - New members are redirected to `/account`, which shows account status, email verification state, and
   the available subscription plans.

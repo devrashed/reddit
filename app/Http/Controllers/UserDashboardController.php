@@ -16,7 +16,7 @@ class UserDashboardController extends Controller
         SubscriptionAccessService $access,
         RedditPostQueryService $posts
     ): View|RedirectResponse {
-        if ($request->user()->is_admin) {
+        if ($request->user()->isAdministrator()) {
             return redirect()->route('admin.dashboard');
         }
 
