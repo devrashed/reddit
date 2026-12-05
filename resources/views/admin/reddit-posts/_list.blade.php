@@ -36,6 +36,13 @@
         <table class="table admin-table posts-table align-middle mb-0">
             <thead class="table-light">
                 <tr>
+                    <th scope="col" class="posts-select-column">
+                        <input type="checkbox"
+                               class="form-check-input"
+                               id="selectAllPosts"
+                               data-posts-select-all
+                               aria-label="Select all Reddit posts">
+                    </th>
                     <th scope="col">Post</th>
                     <th scope="col">Engagement</th>
                     <th scope="col">Status</th>
@@ -50,7 +57,17 @@
                     @endphp
 
                     <tr>
-                        <td>
+                        <td class="posts-select-column">
+                            <input type="checkbox"
+                                   class="form-check-input"
+                                   form="bulkDeletePostsForm"
+                                   name="post_ids[]"
+                                   value="{{ $post->id }}"
+                                   data-post-select
+                                   aria-label="Select {{ $post->title }}">
+                        </td>
+
+                        <td class="posts-title-cell">
                             <a href="{{ route('admin.reddit-posts.show', $post) }}" class="post-row-title">
                                 {{ $post->title }}
                             </a>
@@ -82,6 +99,22 @@
 
                         <td class="text-end">
                             <div class="d-flex justify-content-end align-items-center gap-1 flex-wrap">
+                                <form method="POST"
+                                      action="{{ route('admin.reddit-posts.destroy', $post) }}">
+                                    @csrf
+                                    @method('DELETE')
+
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-danger"
+                                            title="Delete post"
+                                            aria-label="Delete {{ $post->title }}"
+                                            data-confirm="Delete this Reddit post? Its AI analyses, pain points, and business ideas will also be deleted. This action cannot be undone."
+                                            data-confirm-button="Delete post"
+                                            data-confirm-variant="danger">
+                                        <i class="bi bi-trash" aria-hidden="true"></i>
+                                    </button>
+                                </form>
+
                                 <a href="{{ route('admin.reddit-posts.show', $post) }}"
                                    class="btn btn-sm btn-outline-secondary"
                                    title="View post details"

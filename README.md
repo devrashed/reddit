@@ -10,6 +10,86 @@ removed. Existing subreddits, posts, legacy comment records, qualification state
 historical collection logs are preserved. Administrators import Reddit posts by pasting a complete
 Reddit listing JSON response under **JSON Import**.
 
+## Public Homepage
+
+The public landing page is available at `/` and includes navigation, hero, value proposition,
+feature cards, a three-step workflow, pricing packages, FAQ, and footer links. Pricing is driven by the
+`subscription_packages` database table; subscription activation is manual and no payment gateway is
+connected.
+
+## Subscription Packages
+
+Packages live in `subscription_packages` and are seeded by `SubscriptionPackageSeeder`. The public
+homepage and account status page load active packages in `sort_order`.
+
+- **Starter** — $29 monthly, 30-day duration. Expiry is calculated consistently as
+  `starts_at + 30 days`.
+- **Lifetime** — $99 one-time, no duration and no expiry.
+
+Add packages by inserting rows or deactivating them with `is_active = false`; no pricing values are
+hardcoded in the application.
+
+## Subscription Workflow
+
+Subscription activation is manual and does not use a payment gateway:
+
+1. A signed-in member selects Starter or Lifetime on `/account`; a `pending` request is created.
+2. Nothing is marked paid when a package is selected.
+3. An administrator reviews the record under **Admin → Subscription Management → Subscriptions**.
+   Approval requires an explicit confirmation that payment or access approval was verified outside the
+   application.
+4. The admin sets the activation date. Activation stores `starts_at`, calculates `expires_at` as
+   30 days later for Starter, stores no expiry for Lifetime, and records `activated_at` and
+   `activated_by`.
+5. Active members can open `/workspace`. Pending, expired, cancelled, and rejected requests do not receive
+   workspace access.
+
+**Admin → Subscription Management → Users** lists every registered account, its latest package and
+subscription state, with search and account-role filters. The Subscriptions page filters records by
+status and links back to the matching user account.
+
+Statuses are `pending`, `active`, `expired`, `cancelled`, and `rejected`. A member can have only one
+pending or active subscription at a time. Admins can renew a monthly subscription; renewal extends an
+active period from its current expiry or starts a new 30-day period from today when expired. Overdue
+subscriptions are expired lazily and by the hourly scheduled `subscriptions:expire-overdue` command.
+
+## User Dashboard and Access Control
+
+After login, members are redirected to `/dashboard`. Member pages keep the public header and footer and add
+a left member navigation: **Dashboard**, **My Account**, and **Billing**.
+
+The dashboard shows the welcome message and a clean feed of qualified product opportunities; the left
+sidebar shows the current package, status, and remaining days. Clicking an opportunity headline opens its
+detail page with the community discussion and any available AI opportunity insight. Starter and Lifetime
+subscribers receive the same dashboard feed and member UI. `/billing` shows the current plan, activation and
+expiration dates, manual activation instructions, and subscription history; `/account` keeps the profile,
+plan features, and plan-selection flow.
+
+- **Pending** shows: “Your subscription request is awaiting Admin approval.”
+- **Expired** shows: “Your subscription has expired. Please contact the administrator to renew your access.”
+- **Active** grants access to the opportunity feed, opportunity details, and `/workspace`.
+
+Access decisions are centralized in `SubscriptionAccessService` and enforced by the `subscription.active`
+middleware. Controllers and views consume the same access snapshot instead of re-checking subscription
+status independently. Each screen reads only the authenticated user's records; no user-id route parameter
+is accepted. Administrator routes and permissions are unchanged.
+
+Payment gateway integration is intentionally deferred. See `docs/PAYMENT_INTEGRATION.md` for the planned
+extension path; activation and expiry remain reusable service methods so a provider can be added later
+without changing package, dashboard, or access-control code.
+
+## Subscription Architecture
+
+- `SubscriptionPackage` owns database-driven package, price, billing, duration, and feature data.
+- `Subscription` belongs to a user, a package, and an activating administrator; `User` exposes
+  `subscriptions()` and `latestSubscription()` relationships.
+- `SubscriptionService` owns the reusable lifecycle: request, activate, reject, cancel, renew, and expire.
+- `SubscriptionPackage::expiresAtFrom()` is the only expiry calculation.
+- `SubscriptionAccessService` is the only member access decision; `subscription.active` middleware enforces
+  it for protected features.
+- `subscriptions` has foreign keys to users and packages, plus indexes for user/status and status/expiry
+  filtering. Package slugs are unique and active packages are ordered by `sort_order`.
+
 ## Stack
 
 - PHP 8.2+
@@ -55,6 +135,13 @@ Open <http://localhost:8000>.
 No Reddit collection scheduler or queue job is registered. AI analysis is manual and synchronous.
 Queue infrastructure remains available but is not required for current post import, qualification,
 dashboard, or AI analysis workflows.
+
+The subscription expiration check is scheduled hourly:
+
+```bash
+php artisan schedule:work   # local
+php artisan schedule:list   # verify the registered check
+```
 
 ## Reddit Data
 
@@ -174,6 +261,26 @@ Detailed guides live in [`docs/`](docs/):
 - [Troubleshooting](docs/TROUBLESHOOTING.md)
 - [Production and shared-hosting deployment](docs/PRODUCTION_DEPLOYMENT.md)
 
+## Registration and Authentication
+
+- `/register` is the public member access page with horizontal **Sign Up** and **Login** tabs.
+- The public navigation Login and Get Started links both open member access. Sign Up creates a member
+  account; the Login tab authenticates an existing member.
+- `/login` is reserved for administrator sign-in. Member credentials submitted there are rejected and
+  redirected to the member Login tab.
+- Email addresses are normalized and must be unique; passwords are hashed with Laravel's hasher.
+- New members are redirected to `/account`, which shows account status, email verification state, and
+  the available subscription plans.
+- Login redirects administrators to the admin dashboard and members to `/dashboard`.
+- Password reset is available at `/forgot-password` using Laravel's password broker.
+- Email verification is configurable with `AUTH_EMAIL_VERIFICATION` (default `false`). When enabled,
+  verification links are sent on registration and unverified users are directed to a verification notice.
+- CSRF protection, login throttling, registration throttling, and password-reset throttling are enabled.
+- Admin routes require authentication and administrator access, plus a verified email when email
+  verification is enabled.
+- Administrators can change their password from the top-right account menu. The `users` table includes a
+  `usertype` column; existing admins are labeled `Administrator`.
+
 ## Administrator
 
 The administrator account is provisioned by `AdminUserSeeder` from the `ADMIN_NAME`, `ADMIN_EMAIL`, and
@@ -187,11 +294,27 @@ Applications that use XAMPP can serve the public directory at
 ```bash
 php artisan migrate                 # Run pending migrations
 php artisan migrate:fresh --seed    # Rebuild the local database
-php artisan db:seed                 # Re-run the administrator seeder
+php artisan db:seed                 # Re-run the administrator and package seeders
+php artisan db:seed --class=SubscriptionPackageSeeder  # Seed default packages
+php artisan subscriptions:expire-overdue  # Mark overdue subscriptions expired
 php artisan reddit:recheck-pending-posts  # Re-evaluate stored pending posts
 php artisan test                    # Run the automated test suite
 ./vendor/bin/pint                   # Format code with PSR-12 rules
 php artisan route:list              # Inspect registered routes
+```
+
+## Testing
+
+The feature suite covers the public homepage and responsive markers, navigation and CTAs, pricing,
+registration and duplicate-email prevention, login/logout, password validation, protected-route
+redirects, Starter and Lifetime selection, pending requests, admin activation, activation-date and expiry
+calculation, rejection, cancellation, expiration, access restrictions, package-price tampering, user data
+isolation, admin-only actions, CSRF tokens, validation, Reddit import/qualification, and existing admin
+pages.
+
+```bash
+php artisan test
+./vendor/bin/pint --test
 ```
 
 ## Application Structure
@@ -234,6 +357,10 @@ tests/                       Feature tests
 - Manual DeepSeek analysis with structured reports, version history, token tracking, and encrypted
   provider settings.
 - Dashboard and reporting modules for AI analyses, pain points, and business ideas.
+- Manual subscription requests, admin review, admin-selectable activation dates, rejection,
+  cancellation, renewal, expiration, registered-user listing, active-subscription workspace access, a
+  centralized member dashboard/access-control service, and a modular service layer prepared for a future
+  payment integration.
 
 Comment collection was removed entirely. Legacy comment records and historical logs remain in the
 database for compatibility but are not used by the current workflow.

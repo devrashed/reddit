@@ -359,6 +359,35 @@
     var postsListWrap = postsList ? postsList.closest(".posts-list-wrap") : null;
     var postsSearchTimer = null;
 
+    function updatePostsBulkSelection() {
+        var checkboxes = Array.prototype.slice.call(document.querySelectorAll("[data-post-select]"));
+        var selected = checkboxes.filter(function (checkbox) {
+            return checkbox.checked;
+        });
+        var bulkButton = document.getElementById("bulkDeletePostsButton");
+        var selectedCount = document.querySelector("[data-selected-count]");
+        var selectAll = document.querySelector("[data-posts-select-all]");
+
+        if (bulkButton) {
+            bulkButton.disabled = selected.length === 0;
+            bulkButton.dataset.confirm =
+                "Delete " + selected.length + " selected Reddit " +
+                (selected.length === 1 ? "post" : "posts") +
+                "? Their AI analyses, pain points, and business ideas will also be deleted. " +
+                "This action cannot be undone.";
+        }
+
+        if (selectedCount) {
+            selectedCount.textContent = "(" + selected.length + ")";
+        }
+
+        if (selectAll) {
+            selectAll.checked = checkboxes.length > 0 && selected.length === checkboxes.length;
+            selectAll.indeterminate = selected.length > 0 && selected.length < checkboxes.length;
+            selectAll.disabled = checkboxes.length === 0;
+        }
+    }
+
     var setPostsLoading = function (loading) {
         if (postsLoading) {
             postsLoading.classList.toggle("d-none", !loading);
@@ -384,6 +413,8 @@
         })
             .done(function (data) {
                 postsList.innerHTML = data.html;
+
+                updatePostsBulkSelection();
 
                 if (postsResultCount) {
                     postsResultCount.textContent = Number(data.count || 0).toLocaleString();
@@ -450,6 +481,20 @@
         $(document).on("click", "[data-posts-refresh]", function () {
             loadPosts(window.location.href, "Post list refreshed.");
         });
+
+        $(document).on("change", "[data-post-select]", updatePostsBulkSelection);
+
+        $(document).on("change", "[data-posts-select-all]", function () {
+            var checked = this.checked;
+
+            document.querySelectorAll("[data-post-select]").forEach(function (checkbox) {
+                checkbox.checked = checked;
+            });
+
+            updatePostsBulkSelection();
+        });
+
+        updatePostsBulkSelection();
     }
 
     var reanalyzeModalElement = document.getElementById("reanalyzeConfirmModal");

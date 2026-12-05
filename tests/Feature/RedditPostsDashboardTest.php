@@ -59,6 +59,75 @@ class RedditPostsDashboardTest extends TestCase
         });
     }
 
+    public function test_administrators_can_see_single_and_bulk_delete_controls(): void
+    {
+        $admin = $this->adminUser();
+        $post = $this->createPost(Subreddit::factory()->create(['name' => 'SaaS']), 'delete-controls');
+
+        $this->actingAs($admin)
+            ->get(route('admin.reddit-posts.index'))
+            ->assertOk()
+            ->assertSee('Delete selected')
+            ->assertSee('data-post-select', false)
+            ->assertSee('data-posts-select-all', false)
+            ->assertSee('id="bulkDeletePostsForm"', false)
+            ->assertSee(route('admin.reddit-posts.destroy', $post), false)
+            ->assertSee(route('admin.reddit-posts.bulk-destroy'), false);
+    }
+
+    public function test_administrators_can_delete_a_post_and_its_related_analysis(): void
+    {
+        $admin = $this->adminUser();
+        $post = $this->createPost(Subreddit::factory()->create(['name' => 'SaaS']), 'delete-one');
+        $analysis = $this->createAiAnalysis($post, 'completed');
+
+        $this->actingAs($admin)
+            ->from(route('admin.reddit-posts.index'))
+            ->delete(route('admin.reddit-posts.destroy', $post))
+            ->assertRedirect(route('admin.reddit-posts.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseMissing('reddit_posts', ['id' => $post->id]);
+        $this->assertDatabaseMissing('ai_analyses', ['id' => $analysis->id]);
+    }
+
+    public function test_administrators_can_bulk_delete_selected_posts(): void
+    {
+        $admin = $this->adminUser();
+        $subreddit = Subreddit::factory()->create(['name' => 'SaaS']);
+        $first = $this->createPost($subreddit, 'bulk-delete-one');
+        $second = $this->createPost($subreddit, 'bulk-delete-two');
+        $keep = $this->createPost($subreddit, 'bulk-delete-keep');
+        $analysis = $this->createAiAnalysis($first, 'completed');
+
+        $this->actingAs($admin)
+            ->from(route('admin.reddit-posts.index'))
+            ->delete(route('admin.reddit-posts.bulk-destroy'), [
+                'post_ids' => [$first->id, $second->id],
+            ])
+            ->assertRedirect(route('admin.reddit-posts.index'))
+            ->assertSessionHas('success', '2 Reddit posts deleted.');
+
+        $this->assertDatabaseMissing('reddit_posts', ['id' => $first->id]);
+        $this->assertDatabaseMissing('reddit_posts', ['id' => $second->id]);
+        $this->assertDatabaseHas('reddit_posts', ['id' => $keep->id]);
+        $this->assertDatabaseMissing('ai_analyses', ['id' => $analysis->id]);
+    }
+
+    public function test_bulk_delete_requires_at_least_one_post(): void
+    {
+        $admin = $this->adminUser();
+        $post = $this->createPost(Subreddit::factory()->create(['name' => 'SaaS']), 'bulk-delete-empty');
+
+        $this->actingAs($admin)
+            ->from(route('admin.reddit-posts.index'))
+            ->delete(route('admin.reddit-posts.bulk-destroy'), ['post_ids' => []])
+            ->assertRedirect(route('admin.reddit-posts.index'))
+            ->assertSessionHasErrors('post_ids');
+
+        $this->assertDatabaseHas('reddit_posts', ['id' => $post->id]);
+    }
+
     public function test_guests_and_non_admins_cannot_access_post_management(): void
     {
         $post = $this->createPost(Subreddit::factory()->create(), 'p1');
@@ -67,10 +136,16 @@ class RedditPostsDashboardTest extends TestCase
         $this->get(route('admin.reddit-posts.index'))->assertRedirect('/login');
         $this->get(route('admin.reddit-posts.show', $post))->assertRedirect('/login');
         $this->postJson(route('admin.reddit-posts.analyze', $post))->assertUnauthorized();
+        $this->delete(route('admin.reddit-posts.destroy', $post))->assertRedirect('/login');
+        $this->delete(route('admin.reddit-posts.bulk-destroy'), ['post_ids' => [$post->id]])->assertRedirect('/login');
 
         $this->actingAs($user)->get(route('admin.reddit-posts.index'))->assertForbidden();
         $this->actingAs($user)->get(route('admin.reddit-posts.show', $post))->assertForbidden();
         $this->actingAs($user)->postJson(route('admin.reddit-posts.analyze', $post))->assertForbidden();
+        $this->actingAs($user)->delete(route('admin.reddit-posts.destroy', $post))->assertForbidden();
+        $this->actingAs($user)->delete(route('admin.reddit-posts.bulk-destroy'), ['post_ids' => [$post->id]])->assertForbidden();
+
+        $this->assertDatabaseHas('reddit_posts', ['id' => $post->id]);
     }
 
     public function test_posts_can_be_filtered_by_search_subreddit_status_metrics_date_and_ai_status(): void

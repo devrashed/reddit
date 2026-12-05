@@ -41,10 +41,21 @@
             </button>
 
             <ul class="dropdown-menu dropdown-menu-end shadow">
-                <li><h6 class="dropdown-header text-truncate">{{ $user?->email }}</h6></li>
+                <li>
+                    <h6 class="dropdown-header text-truncate">
+                        {{ $user?->usertype ?? ($user?->is_admin ? 'Administrator' : 'User') }}
+                    </h6>
+                </li>
+                <li><div class="dropdown-item-text small text-muted text-truncate">{{ $user?->email }}</div></li>
+                <li><hr class="dropdown-divider"></li>
                 <li>
                     <a class="dropdown-item" href="{{ route('admin.settings.index') }}">
                         <i class="bi bi-gear me-2" aria-hidden="true"></i>Settings
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item" href="{{ route('admin.change-password.edit') }}">
+                        <i class="bi bi-key me-2" aria-hidden="true"></i>Change password
                     </a>
                 </li>
                 <li><hr class="dropdown-divider"></li>

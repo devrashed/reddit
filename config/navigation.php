@@ -78,6 +78,23 @@ return [
             ],
         ],
         [
+            'label' => 'Subscription Management',
+            'items' => [
+                [
+                    'label' => 'Users',
+                    'route' => 'admin.users.index',
+                    'icon' => 'bi-people',
+                    'active' => 'admin.users.*',
+                ],
+                [
+                    'label' => 'Subscriptions',
+                    'route' => 'admin.subscriptions.index',
+                    'icon' => 'bi-credit-card-2-front',
+                    'active' => 'admin.subscriptions.*',
+                ],
+            ],
+        ],
+        [
             'label' => 'System',
             'items' => [
                 [

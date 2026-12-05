@@ -780,12 +780,22 @@ a {
     min-width: 1050px;
 }
 
-.posts-table td:first-child {
+.posts-table td.posts-title-cell {
     min-width: 360px;
 }
 
 .posts-table td:last-child {
     min-width: 330px;
+}
+
+.posts-select-column {
+    width: 44px;
+    text-align: center;
+}
+
+.posts-select-column .form-check-input {
+    display: block;
+    margin: 0 auto;
 }
 
 .posts-filter-card .form-label {

@@ -12,6 +12,7 @@ Copy `.env.example` to `.env` and configure the application.
 | `APP_DEBUG` | Debug mode; `false` in production |
 | `APP_URL` | Application URL |
 | `APP_CA_BUNDLE` | Optional valid CA bundle path for PHP cURL |
+| `AUTH_EMAIL_VERIFICATION` | Require email verification for protected areas (`true`/`false`, default `false`) |
 
 ## Database
 

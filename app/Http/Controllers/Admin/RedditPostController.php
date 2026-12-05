@@ -12,6 +12,7 @@ use App\Models\Subreddit;
 use App\Services\Ai\RedditPostAnalysisService;
 use App\Services\Reddit\RedditPostQueryService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -66,6 +67,52 @@ class RedditPostController extends Controller
             'latestAiAnalysisStatus' => $redditPost->aiAnalyses()->latest('id')->value('analysis_status'),
             'latestCompletedAiVersion' => $latestCompletedVersion,
         ]);
+    }
+
+    /**
+     * Delete a Reddit post and its related records.
+     */
+    public function destroy(Request $request, RedditPost $redditPost): JsonResponse|RedirectResponse
+    {
+        $redditPost->delete();
+
+        $message = 'Reddit post deleted.';
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'deleted' => true,
+                'message' => $message,
+            ]);
+        }
+
+        return back()->with('success', $message);
+    }
+
+    /**
+     * Delete multiple Reddit posts and their related records.
+     */
+    public function bulkDestroy(Request $request): JsonResponse|RedirectResponse
+    {
+        $validated = $request->validate([
+            'post_ids' => ['required', 'array', 'min:1'],
+            'post_ids.*' => ['integer', 'distinct'],
+        ]);
+
+        $count = RedditPost::query()
+            ->whereIn('id', $validated['post_ids'])
+            ->delete();
+
+        $message = $count.' Reddit '.($count === 1 ? 'post' : 'posts').' deleted.';
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'deleted' => true,
+                'count' => $count,
+                'message' => $message,
+            ]);
+        }
+
+        return back()->with('success', $message);
     }
 
     /**
