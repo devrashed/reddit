@@ -77,7 +77,7 @@
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
-                            <div class="form-text">Use at least 8 characters.</div>
+                            <div class="form-text">At least 8 characters, with a letter and a number.</div>
                         </div>
 
                         <div class="mb-4">
@@ -118,10 +118,10 @@
                 <section class="member-detail-card">
                     <h2>Password safety</h2>
                     <ul class="member-bullet-list mb-0">
-                        <li>Use at least 8 characters.</li>
+                        <li>Use at least 8 characters, with at least one letter and one number.</li>
                         <li>Do not reuse a password from another website.</li>
                         <li>Do not share your password with anyone.</li>
-                        <li>Changing your password keeps your current session signed in.</li>
+                        <li>Changing your password keeps this session signed in and signs you out on your other devices.</li>
                     </ul>
                 </section>
             </div>

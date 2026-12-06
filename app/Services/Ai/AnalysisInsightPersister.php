@@ -52,7 +52,7 @@ class AnalysisInsightPersister
                     250
                 ),
                 'description' => $result['business_opportunity'] ?? null,
-                'product_type' => Str::limit((string) ($result['suggested_product_type'] ?? ''), 100) ?: null,
+                'product_type' => Str::limit((string) ($result['suggested_product_type'] ?? ''), 100, '') ?: null, // '' end: Str::limit's default "..." would exceed varchar(100)
                 'target_market' => Str::limit((string) ($result['target_audience'] ?? ''), 250) ?: null,
                 'proposed_solution' => $result['solution_gap'] ?? null,
                 'mvp_features' => $result['suggested_mvp_features'] ?? [],
