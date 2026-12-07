@@ -31,9 +31,12 @@ A cURL error about trust anchors usually means an invalid CA file path.
 Review the saved failed analysis version and Laravel log. Retry Analysis creates a new version. Re-analysis
 is explicit.
 
-## No scheduled tasks
+## Subscription emails or expiry not running
 
-Expected. Comment collection and its scheduler were removed.
+Only two tasks are scheduled (`subscriptions:expire-overdue`, `subscriptions:send-expiry-reminders`); Reddit comment
+collection and its scheduler were removed. If emails or expiry do not run, check the every-minute `schedule:run` cron
+entry, `php artisan schedule:list`, and `storage/logs` for `Subscription notification failed.` (see
+`docs/SCHEDULER.md`, `docs/EMAIL_NOTIFICATIONS.md`).
 
 ## Tests touch the wrong database
 

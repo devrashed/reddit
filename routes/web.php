@@ -1,8 +1,12 @@
 <?php
 
+use App\Http\Controllers\AccountDeletionController;
+use App\Http\Controllers\AccountExportController;
 use App\Http\Controllers\AccountPasswordController;
+use App\Http\Controllers\AccountProfileController;
 use App\Http\Controllers\AccountStatusController;
 use App\Http\Controllers\AccountSubscriptionController;
+use App\Http\Controllers\Admin\AccountDeletionRequestController;
 use App\Http\Controllers\Admin\AiAnalysisController;
 use App\Http\Controllers\Admin\BusinessIdeaController;
 use App\Http\Controllers\Admin\ChangePasswordController;
@@ -66,47 +70,92 @@ Route::get('verify-email', EmailVerificationPromptController::class)
     ->name('verification.notice');
 
 Route::get('verify-email/{id}/{hash}', VerifyEmailController::class)
-    ->middleware(['auth', 'signed', 'throttle:6,1'])
+    ->middleware(['auth', 'signed', 'throttle:6,1,verification-verify'])
     ->name('verification.verify');
 
 Route::post('email/verification-notification', [EmailVerificationNotificationController::class, 'store'])
-    ->middleware(['auth', 'throttle:6,1'])
+    ->middleware(['auth', 'throttle:3,1,verification-send'])
     ->name('verification.send');
 
 Route::get('dashboard', UserDashboardController::class)
-    ->middleware('auth')
+    ->middleware(['auth', 'member.verified'])
     ->name('dashboard');
 
 Route::get('dashboard/opportunities/{redditPost}', MemberOpportunityController::class)
-    ->middleware(['auth', 'subscription.active'])
+    ->middleware(['auth', 'member.verified', 'subscription.active'])
     ->name('member.opportunities.show');
 
 Route::get('billing', MemberBillingController::class)
-    ->middleware('auth')
+    ->middleware(['auth', 'member.verified'])
     ->name('billing');
 
 Route::get('account', AccountStatusController::class)
-    ->middleware('auth')
+    ->middleware(['auth', 'member.verified'])
     ->name('account.show');
 
 Route::get('account/change-password', [AccountPasswordController::class, 'edit'])
-    ->middleware('auth')
+    ->middleware(['auth', 'member.verified'])
     ->name('account.password.edit');
 
 Route::put('account/change-password', [AccountPasswordController::class, 'update'])
-    ->middleware('auth')
+    ->middleware(['auth', 'member.verified', 'throttle:5,1,password-change'])
     ->name('account.password.update');
 
+Route::get('account/profile', [AccountProfileController::class, 'edit'])
+    ->middleware('auth')
+    ->name('account.profile.edit');
+
+Route::put('account/profile', [AccountProfileController::class, 'updateName'])
+    ->middleware(['auth', 'throttle:10,1,profile-update'])
+    ->name('account.profile.update');
+
+Route::post('account/email', [AccountProfileController::class, 'requestEmail'])
+    ->middleware(['auth', 'throttle:5,1,email-change-request'])
+    ->name('account.email.request');
+
+Route::post('account/email/resend', [AccountProfileController::class, 'resendEmail'])
+    ->middleware(['auth', 'throttle:3,1,email-change-resend'])
+    ->name('account.email.resend');
+
+Route::get('account/email/confirm/{token}', [AccountProfileController::class, 'confirmEmail'])
+    ->middleware(['auth', 'throttle:6,1,email-change-confirm'])
+    ->where('token', '[A-Za-z0-9]{64}')
+    ->name('account.email.confirm');
+
+Route::get('account/deletion', [AccountDeletionController::class, 'show'])
+    ->middleware('auth')
+    ->name('account.deletion.show');
+
+Route::post('account/deletion', [AccountDeletionController::class, 'store'])
+    ->middleware(['auth', 'throttle:3,1,deletion-request'])
+    ->name('account.deletion.store');
+
+Route::post('account/deletion/{deletionRequest}/cancel', [AccountDeletionController::class, 'cancel'])
+    ->middleware(['auth', 'throttle:6,1,deletion-cancel'])
+    ->name('account.deletion.cancel');
+
+Route::get('account/export', [AccountExportController::class, 'show'])
+    ->middleware('auth')
+    ->name('account.export.show');
+
+Route::post('account/export', [AccountExportController::class, 'store'])
+    ->middleware(['auth', 'throttle:3,60,data-export-request'])
+    ->name('account.export.store');
+
+Route::get('account/export/{export}/download', [AccountExportController::class, 'download'])
+    ->middleware(['auth', 'throttle:20,1,data-export-download'])
+    ->name('account.export.download');
+
 Route::post('account/subscription', [AccountSubscriptionController::class, 'store'])
-    ->middleware(['auth', 'throttle:10,1'])
+    ->middleware(['auth', 'member.verified', 'throttle:10,1'])
     ->name('account.subscription.store');
 
 Route::post('account/subscription/{subscription}/cancel', [AccountSubscriptionController::class, 'cancel'])
-    ->middleware('auth')
+    ->middleware(['auth', 'member.verified'])
     ->name('account.subscription.cancel');
 
 Route::get('workspace', MemberWorkspaceController::class)
-    ->middleware(['auth', 'subscription.active'])
+    ->middleware(['auth', 'member.verified', 'subscription.active'])
     ->name('member.workspace');
 
 $adminMiddleware = ['auth', 'admin'];
@@ -152,6 +201,12 @@ Route::middleware($adminMiddleware)
 
         Route::get('users', [UserController::class, 'index'])->name('users.index');
         Route::patch('users/{user}/status', [UserController::class, 'updateStatus'])->name('users.status');
+
+        Route::get('account-deletions', [AccountDeletionRequestController::class, 'index'])->name('account-deletions.index');
+        Route::get('account-deletions/{deletionRequest}', [AccountDeletionRequestController::class, 'show'])->name('account-deletions.show');
+        Route::post('account-deletions/{deletionRequest}/approve', [AccountDeletionRequestController::class, 'approve'])->name('account-deletions.approve');
+        Route::post('account-deletions/{deletionRequest}/execute', [AccountDeletionRequestController::class, 'execute'])->name('account-deletions.execute');
+        Route::post('account-deletions/{deletionRequest}/reject', [AccountDeletionRequestController::class, 'reject'])->name('account-deletions.reject');
 
         Route::get('subscriptions', [SubscriptionController::class, 'index'])->name('subscriptions.index');
         Route::post('subscriptions/expire-overdue', [SubscriptionController::class, 'expire'])->name('subscriptions.expire');

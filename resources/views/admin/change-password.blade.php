@@ -67,7 +67,7 @@
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
-                            <div class="form-text">Use at least 8 characters.</div>
+                            <div class="form-text">At least 8 characters, with a letter and a number.</div>
                         </div>
 
                         <div class="mb-4">

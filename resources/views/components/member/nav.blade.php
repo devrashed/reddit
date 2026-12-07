@@ -25,6 +25,12 @@
         <span>My Account</span>
     </a>
 
+    <a href="{{ route('account.profile.edit') }}"
+       class="member-nav-link {{ request()->routeIs('account.profile.*') ? 'active' : '' }}">
+        <i class="bi bi-person-vcard" aria-hidden="true"></i>
+        <span>Profile</span>
+    </a>
+
     <a href="{{ route('billing') }}"
        class="member-nav-link {{ request()->routeIs('billing') ? 'active' : '' }}">
         <i class="bi bi-credit-card" aria-hidden="true"></i>
@@ -35,6 +41,18 @@
        class="member-nav-link {{ request()->routeIs('account.password.*') ? 'active' : '' }}">
         <i class="bi bi-key" aria-hidden="true"></i>
         <span>Change Password</span>
+    </a>
+
+    <a href="{{ route('account.export.show') }}"
+       class="member-nav-link {{ request()->routeIs('account.export.*') ? 'active' : '' }}">
+        <i class="bi bi-file-earmark-arrow-down" aria-hidden="true"></i>
+        <span>Data Export</span>
+    </a>
+
+    <a href="{{ route('account.deletion.show') }}"
+       class="member-nav-link {{ request()->routeIs('account.deletion.*') ? 'active' : '' }}">
+        <i class="bi bi-person-x" aria-hidden="true"></i>
+        <span>Delete Account</span>
     </a>
 
     @if ($access->display && $access->package)
