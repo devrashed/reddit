@@ -151,6 +151,7 @@ Route::middleware($adminMiddleware)
         Route::get('collection-logs', [CollectionLogController::class, 'index'])->name('collection-logs.index');
 
         Route::get('users', [UserController::class, 'index'])->name('users.index');
+        Route::patch('users/{user}/status', [UserController::class, 'updateStatus'])->name('users.status');
 
         Route::get('subscriptions', [SubscriptionController::class, 'index'])->name('subscriptions.index');
         Route::post('subscriptions/expire-overdue', [SubscriptionController::class, 'expire'])->name('subscriptions.expire');

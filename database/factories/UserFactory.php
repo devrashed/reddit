@@ -30,6 +30,7 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'usertype' => 'User',
+            'is_active' => true,
             'remember_token' => Str::random(10),
         ];
     }

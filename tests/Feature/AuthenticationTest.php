@@ -39,8 +39,7 @@ class AuthenticationTest extends TestCase
         $this->get('/login')
             ->assertOk()
             ->assertSee('Administrator sign in')
-            ->assertSee('Forgot password?')
-            ->assertSee('member access page');
+            ->assertSee('Forgot password?');
     }
 
     public function test_an_administrator_can_authenticate(): void

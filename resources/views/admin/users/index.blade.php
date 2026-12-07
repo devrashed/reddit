@@ -61,6 +61,7 @@
                             <th scope="col">User</th>
                             <th scope="col">Account</th>
                             <th scope="col">Email</th>
+                            <th scope="col">Status</th>
                             <th scope="col">Latest package</th>
                             <th scope="col">Subscription</th>
                             <th scope="col">Registered</th>
@@ -85,6 +86,13 @@
                                         <span class="badge rounded-pill badge-soft-success">Verified</span>
                                     @else
                                         <span class="badge rounded-pill badge-soft-warning">Unverified</span>
+                                    @endif
+                                </td>
+                                <td>
+                                    @if ($user->is_active)
+                                        <span class="badge rounded-pill badge-soft-success">Active</span>
+                                    @else
+                                        <span class="badge rounded-pill badge-soft-danger">Deactivated</span>
                                     @endif
                                 </td>
                                 <td class="small">
@@ -117,10 +125,32 @@
                                     {{ $user->created_at?->format('d M Y') ?? '—' }}
                                 </td>
                                 <td class="text-end">
-                                    <a href="{{ route('admin.subscriptions.index', ['search' => $user->email]) }}"
-                                       class="btn btn-sm btn-outline-secondary">
-                                        View subscriptions
-                                    </a>
+                                    <div class="d-flex justify-content-end align-items-center gap-1 flex-wrap">
+                                        @if (! $user->isAdministrator())
+                                            <form method="POST" action="{{ route('admin.users.status', $user) }}">
+                                                @csrf
+                                                @method('PATCH')
+                                                <input type="hidden" name="is_active" value="{{ $user->is_active ? 0 : 1 }}">
+
+                                                <button type="submit"
+                                                        class="btn btn-sm {{ $user->is_active ? 'btn-outline-danger' : 'btn-outline-success' }}"
+                                                        data-confirm="{{ $user->is_active
+                                                            ? 'Deactivate this user account? The user will receive an email and will not be able to sign in.'
+                                                            : 'Activate this user account? The user will receive an email and can sign in again.' }}"
+                                                        data-confirm-button="{{ $user->is_active ? 'Deactivate account' : 'Activate account' }}"
+                                                        data-confirm-variant="{{ $user->is_active ? 'danger' : 'success' }}">
+                                                    <i class="bi {{ $user->is_active ? 'bi-person-slash' : 'bi-person-check' }} me-1"
+                                                       aria-hidden="true"></i>
+                                                    {{ $user->is_active ? 'Deactivate' : 'Activate' }}
+                                                </button>
+                                            </form>
+                                        @endif
+
+                                        <a href="{{ route('admin.subscriptions.index', ['search' => $user->email]) }}"
+                                           class="btn btn-sm btn-outline-secondary">
+                                            View subscriptions
+                                        </a>
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach

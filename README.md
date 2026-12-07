@@ -48,6 +48,11 @@ Subscription activation is manual and does not use a payment gateway:
 subscription state, with search and account-role filters. The Subscriptions page filters records by
 status and links back to the matching user account.
 
+Administrators can activate or deactivate a member account from the Users page. The member receives an
+email notification about the status change. Deactivated members cannot sign in and existing sessions are
+ended on the next request; reactivating the account restores login access. Administrator accounts are
+protected from deactivation.
+
 Statuses are `pending`, `active`, `expired`, `cancelled`, and `rejected`. A member can have only one
 pending or active subscription at a time. Admins can renew a monthly subscription; renewal extends an
 active period from its current expiry or starts a new 30-day period from today when expired. Overdue

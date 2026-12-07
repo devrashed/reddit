@@ -97,6 +97,11 @@ Pending accounts see an awaiting-approval message. Expired accounts see a renewa
 new request. Active accounts can open `/workspace`. Access decisions are centralized in the subscription
 access service and enforced by middleware; the admin area is unchanged.
 
+Administrators can activate or deactivate member accounts from **Subscription Management → Users**. A
+status change sends the member an email notification. Deactivated members cannot sign in, and any existing
+session is ended on the next request. Reactivating the account restores access. Administrator accounts
+cannot be deactivated.
+
 Members can change their password from the **Change Password** item in the member sidebar or from My
 Account. Password reset is available from the login screen. Email verification is optional and controlled
 by `AUTH_EMAIL_VERIFICATION`; when enabled, registration sends a verification link and unverified users

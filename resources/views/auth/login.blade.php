@@ -70,9 +70,5 @@
             </button>
         </form>
 
-        <p class="auth-footer-note">
-            Members should use the
-            <a href="{{ route('register', ['tab' => 'login']) }}" class="fw-semibold">member access page</a>.
-        </p>
     </div>
 </x-layouts.auth>
