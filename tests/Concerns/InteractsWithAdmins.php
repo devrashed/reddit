@@ -15,7 +15,7 @@ trait InteractsWithAdmins
     {
         $user = User::factory()->create($attributes);
 
-        $user->forceFill(['is_admin' => true])->save();
+        $user->forceFill(['is_admin' => true, 'usertype' => 'Administrator'])->save();
 
         return $user;
     }

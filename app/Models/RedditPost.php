@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\PostQualificationStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,14 +21,21 @@ class RedditPost extends Model
         'subreddit_id',
         'reddit_id',
         'title',
-        'body',
+        'selftext',
         'author',
-        'url',
-        'permalink',
         'score',
-        'comments_count',
-        'posted_at',
-        'collected_at',
+        'num_comments',
+        'upvote_ratio',
+        'permalink',
+        'post_url',
+        'is_self',
+        'reddit_created_at',
+        'first_fetched_at',
+        'last_fetched_at',
+        'qualification_status',
+        'qualified_at',
+        'pending_rechecked_at',
+        'raw_data',
     ];
 
     /**
@@ -39,9 +47,16 @@ class RedditPost extends Model
     {
         return [
             'score' => 'integer',
-            'comments_count' => 'integer',
-            'posted_at' => 'datetime',
-            'collected_at' => 'datetime',
+            'num_comments' => 'integer',
+            'is_self' => 'boolean',
+            'upvote_ratio' => 'decimal:4',
+            'raw_data' => 'array',
+            'qualification_status' => PostQualificationStatus::class,
+            'reddit_created_at' => 'datetime',
+            'first_fetched_at' => 'datetime',
+            'last_fetched_at' => 'datetime',
+            'qualified_at' => 'datetime',
+            'pending_rechecked_at' => 'datetime',
         ];
     }
 
@@ -54,18 +69,26 @@ class RedditPost extends Model
     }
 
     /**
-     * @return HasMany<PainPoint, $this>
-     */
-    public function painPoints(): HasMany
-    {
-        return $this->hasMany(PainPoint::class);
-    }
-
-    /**
      * @return HasMany<AiAnalysis, $this>
      */
     public function aiAnalyses(): HasMany
     {
-        return $this->hasMany(AiAnalysis::class);
+        return $this->hasMany(AiAnalysis::class, 'post_id');
+    }
+
+    /**
+     * @return HasMany<PainPoint, $this>
+     */
+    public function painPoints(): HasMany
+    {
+        return $this->hasMany(PainPoint::class, 'source_post_id');
+    }
+
+    /**
+     * @return HasMany<BusinessIdea, $this>
+     */
+    public function businessIdeas(): HasMany
+    {
+        return $this->hasMany(BusinessIdea::class, 'source_post_id');
     }
 }

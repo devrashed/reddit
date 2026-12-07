@@ -15,6 +15,8 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    'ca_bundle' => env('APP_CA_BUNDLE'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

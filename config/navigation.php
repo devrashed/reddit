@@ -52,6 +52,12 @@ return [
                     'icon' => 'bi-collection',
                     'active' => 'admin.subreddits.*',
                 ],
+                [
+                    'label' => 'JSON Import',
+                    'route' => 'admin.reddit-import.index',
+                    'icon' => 'bi-filetype-json',
+                    'active' => 'admin.reddit-import.*',
+                ],
             ],
         ],
         [
@@ -68,6 +74,23 @@ return [
                     'route' => 'admin.collection-logs.index',
                     'icon' => 'bi-clock-history',
                     'active' => 'admin.collection-logs.*',
+                ],
+            ],
+        ],
+        [
+            'label' => 'Subscription Management',
+            'items' => [
+                [
+                    'label' => 'Users',
+                    'route' => 'admin.users.index',
+                    'icon' => 'bi-people',
+                    'active' => 'admin.users.*',
+                ],
+                [
+                    'label' => 'Subscriptions',
+                    'route' => 'admin.subscriptions.index',
+                    'icon' => 'bi-credit-card-2-front',
+                    'active' => 'admin.subscriptions.*',
                 ],
             ],
         ],

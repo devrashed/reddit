@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\SubredditStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -20,7 +21,7 @@ class Subreddit extends Model
         'display_name',
         'description',
         'subscribers_count',
-        'is_active',
+        'status',
         'last_collected_at',
     ];
 
@@ -32,10 +33,21 @@ class Subreddit extends Model
     protected function casts(): array
     {
         return [
-            'is_active' => 'boolean',
+            'status' => SubredditStatus::class,
             'subscribers_count' => 'integer',
             'last_collected_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Normalize a user supplied subreddit name.
+     */
+    public static function normalizeName(string $name): string
+    {
+        $name = trim($name);
+        $name = preg_replace('#^/?r/#i', '', $name) ?? $name;
+
+        return trim($name, "/ \t\n\r\0\x0B");
     }
 
     /**

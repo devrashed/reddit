@@ -1,12 +1,13 @@
-<x-layouts.auth title="Sign in">
+<x-layouts.auth title="Administrator sign in">
     <div class="auth-card">
         <a href="{{ url('/') }}" class="auth-brand">
             <span class="brand-mark"><i class="bi bi-radar" aria-hidden="true"></i></span>
             <span>{{ config('app.name') }}</span>
         </a>
 
-        <h1 class="h4 fw-bold mb-1">Welcome back</h1>
-        <p class="text-muted small mb-4">Sign in to manage Reddit sources, pain points, and business ideas.</p>
+        <span class="badge text-bg-dark mb-2">Administrator</span>
+        <h1 class="h4 fw-bold mb-1">Administrator sign in</h1>
+        <p class="text-muted small mb-4">Sign in to the Opportunity Radar admin dashboard.</p>
 
         <x-alert :show-errors="false" />
 
@@ -33,7 +34,10 @@
             </div>
 
             <div class="mb-3">
-                <label for="password" class="form-label fw-semibold small">Password</label>
+                <div class="d-flex justify-content-between align-items-center">
+                    <label for="password" class="form-label fw-semibold small">Password</label>
+                    <a href="{{ route('password.request') }}" class="small fw-semibold">Forgot password?</a>
+                </div>
                 <div class="input-group has-validation">
                     <span class="input-group-text"><i class="bi bi-lock" aria-hidden="true"></i></span>
                     <input type="password"
@@ -66,6 +70,5 @@
             </button>
         </form>
 
-        <p class="auth-footer-note">Admin access is restricted. Contact the project owner if you need an account.</p>
     </div>
 </x-layouts.auth>

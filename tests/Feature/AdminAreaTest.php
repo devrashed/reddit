@@ -12,9 +12,11 @@ class AdminAreaTest extends TestCase
     use InteractsWithAdmins;
     use RefreshDatabase;
 
-    public function test_the_root_url_redirects_to_the_admin_area(): void
+    public function test_the_public_homepage_is_accessible(): void
     {
-        $this->get('/')->assertRedirect('/admin');
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Find Real Problems. Discover Your Next SaaS Opportunity.');
     }
 
     public function test_an_administrator_can_visit_every_admin_page(): void
@@ -22,13 +24,17 @@ class AdminAreaTest extends TestCase
         $admin = $this->adminUser();
 
         $pages = [
-            '/admin' => 'Business discovery overview',
+            '/admin' => 'Application overview',
             '/admin/reddit-posts' => 'Reddit Posts',
             '/admin/pain-points' => 'Pain Points',
             '/admin/business-ideas' => 'Business Ideas',
             '/admin/subreddits' => 'Subreddits',
+            '/admin/reddit-import' => 'Import Reddit JSON',
             '/admin/ai-analysis' => 'AI Analysis',
             '/admin/collection-logs' => 'Collection Logs',
+            '/admin/users' => 'Registered users',
+            '/admin/subscriptions' => 'Subscription records',
+            '/admin/change-password' => 'Change Password',
             '/admin/settings' => 'Settings',
         ];
 
@@ -53,8 +59,11 @@ class AdminAreaTest extends TestCase
                 'Pain Points',
                 'Business Ideas',
                 'Subreddits',
+                'JSON Import',
                 'AI Analysis',
                 'Collection Logs',
+                'Users',
+                'Subscriptions',
                 'Settings',
             ]);
     }

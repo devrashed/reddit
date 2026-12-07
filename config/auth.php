@@ -20,6 +20,12 @@ return [
         'passwords' => env('AUTH_PASSWORD_BROKER', 'users'),
     ],
 
+    'email_verification' => env('AUTH_EMAIL_VERIFICATION', false),
+
+    'verification' => [
+        'expire' => 60,
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Authentication Guards
