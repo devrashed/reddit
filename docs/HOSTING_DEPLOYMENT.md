@@ -54,4 +54,5 @@ php artisan schedule:list
 php artisan test
 ```
 
-`schedule:list` should report no scheduled tasks.
+`schedule:list` should show `subscriptions:expire-overdue` and `subscriptions:send-expiry-reminders` (see
+`docs/SCHEDULER.md` and `docs/EMAIL_NOTIFICATIONS.md`).

@@ -92,6 +92,12 @@ return [
                     'icon' => 'bi-credit-card-2-front',
                     'active' => 'admin.subscriptions.*',
                 ],
+                [
+                    'label' => 'Deletion Requests',
+                    'route' => 'admin.account-deletions.index',
+                    'icon' => 'bi-person-x',
+                    'active' => 'admin.account-deletions.*',
+                ],
             ],
         ],
         [

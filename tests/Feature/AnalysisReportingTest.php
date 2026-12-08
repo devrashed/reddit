@@ -161,6 +161,18 @@ class AnalysisReportingTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_long_suggested_product_type_is_truncated_to_fit_the_column(): void
+    {
+        $post = $this->createPost(Subreddit::factory()->create(['name' => 'SaaS']), 'longtype');
+        $analysis = $this->createAnalysis($post, 'completed', 1, [
+            'analysis_result' => $this->validResult(['suggested_product_type' => str_repeat('A productized service ', 20)]),
+        ]);
+
+        app(AnalysisInsightPersister::class)->persist($analysis);
+
+        $this->assertSame(100, mb_strlen(BusinessIdea::query()->sole()->product_type));
+    }
+
     public function test_business_ideas_are_searchable_filterable_and_source_linked(): void
     {
         Http::fake();

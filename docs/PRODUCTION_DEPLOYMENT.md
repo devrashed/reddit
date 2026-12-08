@@ -24,14 +24,17 @@ the API key is encrypted at rest.
 
 ## Scheduler and queue
 
-No scheduled tasks or application jobs are required for the current workflow. Verify:
+Two scheduled tasks are required (subscription expiry and expiry reminders). Add the cron entry from
+`docs/SCHEDULER.md` and verify:
 
 ```bash
 php artisan schedule:list
 php artisan queue:failed
 ```
 
-`schedule:list` should report no scheduled tasks. Queue infrastructure is retained but unused.
+`schedule:list` should show `subscriptions:expire-overdue` and `subscriptions:send-expiry-reminders`. No queue
+worker is needed: emails are sent synchronously. Production email setup and the full deployment checklist are in
+`docs/EMAIL_NOTIFICATIONS.md`.
 
 ## Verification
 

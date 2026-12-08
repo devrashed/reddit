@@ -8,6 +8,17 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
+// Both are safe to run repeatedly (state transitions are guarded; emails are de-duplicated by
+// subscription_notifications). A 10 minute overlap lock means a killed run cannot block the next ones for a day.
 Schedule::command('subscriptions:expire-overdue')
     ->hourly()
-    ->withoutOverlapping();
+    ->withoutOverlapping(10);
+
+Schedule::command('subscriptions:send-expiry-reminders')
+    ->hourlyAt(5)
+    ->withoutOverlapping(10);
+
+// Deletes expired/failed member data export files and fails crashed exports. Safe to run repeatedly.
+Schedule::command('member-exports:cleanup')
+    ->hourlyAt(15)
+    ->withoutOverlapping(10);

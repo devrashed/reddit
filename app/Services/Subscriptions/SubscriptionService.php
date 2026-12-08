@@ -6,6 +6,7 @@ use App\Enums\SubscriptionStatus;
 use App\Models\Subscription;
 use App\Models\SubscriptionPackage;
 use App\Models\User;
+use App\Notifications\SubscriptionStatusNotification;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -16,7 +17,7 @@ class SubscriptionService
 {
     public function request(User $user, SubscriptionPackage $package): Subscription
     {
-        return DB::transaction(function () use ($user, $package): Subscription {
+        $result = DB::transaction(function () use ($user, $package): Subscription {
             $lockedUser = User::query()->lockForUpdate()->findOrFail($user->getKey());
 
             $this->expireOverdueForUser($lockedUser);
@@ -43,6 +44,10 @@ class SubscriptionService
                 'status' => SubscriptionStatus::Pending,
             ]);
         });
+
+        app(SubscriptionNotifier::class)->requestSubmitted($result);
+
+        return $result;
     }
 
     public function activate(
@@ -55,7 +60,7 @@ class SubscriptionService
             throw new AuthorizationException('Administrator access is required.');
         }
 
-        return DB::transaction(function () use ($subscription, $admin, $note, $startsAt): Subscription {
+        $result = DB::transaction(function () use ($subscription, $admin, $note, $startsAt): Subscription {
             $locked = Subscription::query()->lockForUpdate()->findOrFail($subscription->getKey());
             $user = User::query()->lockForUpdate()->findOrFail($locked->user_id);
 
@@ -90,11 +95,15 @@ class SubscriptionService
 
             return $locked->refresh();
         });
+
+        app(SubscriptionNotifier::class)->statusChanged($result, SubscriptionStatusNotification::APPROVED);
+
+        return $result;
     }
 
     public function reject(Subscription $subscription, ?string $note = null): Subscription
     {
-        return DB::transaction(function () use ($subscription, $note): Subscription {
+        $result = DB::transaction(function () use ($subscription, $note): Subscription {
             $locked = Subscription::query()->lockForUpdate()->findOrFail($subscription->getKey());
 
             if ($locked->status !== SubscriptionStatus::Pending) {
@@ -110,11 +119,15 @@ class SubscriptionService
 
             return $locked->refresh();
         });
+
+        app(SubscriptionNotifier::class)->statusChanged($result, SubscriptionStatusNotification::REJECTED);
+
+        return $result;
     }
 
     public function cancel(Subscription $subscription, ?string $note = null): Subscription
     {
-        return DB::transaction(function () use ($subscription, $note): Subscription {
+        $result = DB::transaction(function () use ($subscription, $note): Subscription {
             $locked = Subscription::query()->lockForUpdate()->findOrFail($subscription->getKey());
 
             if (! in_array($locked->status, [SubscriptionStatus::Pending, SubscriptionStatus::Active], true)) {
@@ -130,6 +143,10 @@ class SubscriptionService
 
             return $locked->refresh();
         });
+
+        app(SubscriptionNotifier::class)->statusChanged($result, SubscriptionStatusNotification::CANCELLED);
+
+        return $result;
     }
 
     public function renew(Subscription $subscription, User $admin, ?string $note = null): Subscription
@@ -138,7 +155,7 @@ class SubscriptionService
             throw new AuthorizationException('Administrator access is required.');
         }
 
-        return DB::transaction(function () use ($subscription, $admin, $note): Subscription {
+        $result = DB::transaction(function () use ($subscription, $admin, $note): Subscription {
             $locked = Subscription::query()->lockForUpdate()->findOrFail($subscription->getKey());
             $user = User::query()->lockForUpdate()->findOrFail($locked->user_id);
 
@@ -186,6 +203,10 @@ class SubscriptionService
 
             return $locked->refresh();
         });
+
+        app(SubscriptionNotifier::class)->statusChanged($result, SubscriptionStatusNotification::RENEWED);
+
+        return $result;
     }
 
     public function expireOverdue(): int
@@ -200,13 +221,50 @@ class SubscriptionService
 
     private function expireOverdueUsing(?User $user = null): int
     {
-        return Subscription::query()
+        $overdue = fn () => Subscription::query()
             ->overdue()
-            ->when($user !== null, fn ($query) => $query->where('user_id', $user->id))
-            ->update([
-                'status' => SubscriptionStatus::Expired->value,
-                'updated_at' => now(),
-            ]);
+            ->when($user !== null, fn ($query) => $query->where('user_id', $user->id));
+
+        // Hot path (runs on page loads and logins): skip the transaction and row locks when nothing is overdue.
+        if (! $overdue()->exists()) {
+            return 0;
+        }
+
+        $ids = [];
+
+        // Lock the overdue rows first so we know exactly which ones this call transitions.
+        $count = DB::transaction(function () use ($overdue, &$ids): int {
+            $ids = $overdue()
+                ->lockForUpdate()
+                ->pluck('id')
+                ->all();
+
+            if ($ids === []) {
+                return 0;
+            }
+
+            return Subscription::query()
+                ->whereIn('id', $ids)
+                ->where('status', SubscriptionStatus::Active->value)
+                ->update([
+                    'status' => SubscriptionStatus::Expired->value,
+                    'updated_at' => now(),
+                ]);
+        });
+
+        if ($ids !== []) {
+            // Runs now, or after the outermost transaction commits when called inside one.
+            DB::afterCommit(function () use ($ids): void {
+                $notifier = app(SubscriptionNotifier::class);
+
+                // Still-expired only: renew() expires first and then reactivates in the same transaction.
+                Subscription::query()->with('user', 'package')->whereIn('id', $ids)
+                    ->where('status', SubscriptionStatus::Expired->value)->get()
+                    ->each(fn (Subscription $subscription) => $notifier->expired($subscription));
+            });
+        }
+
+        return $count;
     }
 
     public function currentActiveFor(User $user): ?Subscription

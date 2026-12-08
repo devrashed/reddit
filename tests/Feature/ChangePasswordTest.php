@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Concerns\InteractsWithAdmins;
 use Tests\TestCase;
 
@@ -97,6 +98,57 @@ class ChangePasswordTest extends TestCase
                 'current_password' => 'password',
                 'password' => 'short',
                 'password_confirmation' => 'short',
+            ])
+            ->assertSessionHasErrors('password');
+    }
+
+    /** @return array<string, array{0: string}> */
+    public static function weakPasswords(): array
+    {
+        return ['too short' => ['abc123'], 'letters only' => ['onlyletters'], 'numbers only' => ['123456789']];
+    }
+
+    #[DataProvider('weakPasswords')]
+    public function test_admin_password_must_follow_the_shared_policy(string $weak): void
+    {
+        $admin = $this->adminUser();
+
+        $this->actingAs($admin)
+            ->put(route('admin.change-password.update'), [
+                'current_password' => 'password',
+                'password' => $weak,
+                'password_confirmation' => $weak,
+            ])
+            ->assertSessionHasErrors('password');
+
+        $this->assertTrue(Hash::check('password', $admin->fresh()->password));
+    }
+
+    public function test_admin_password_with_letters_and_numbers_is_accepted(): void
+    {
+        $admin = $this->adminUser();
+
+        $this->actingAs($admin)
+            ->put(route('admin.change-password.update'), [
+                'current_password' => 'password',
+                'password' => 'abcdefg1',
+                'password_confirmation' => 'abcdefg1',
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('success');
+
+        $this->assertTrue(Hash::check('abcdefg1', $admin->fresh()->password));
+    }
+
+    public function test_admin_new_password_must_differ_from_the_current_one(): void
+    {
+        $admin = $this->adminUser();
+
+        $this->actingAs($admin)
+            ->put(route('admin.change-password.update'), [
+                'current_password' => 'password',
+                'password' => 'password',
+                'password_confirmation' => 'password',
             ])
             ->assertSessionHasErrors('password');
     }

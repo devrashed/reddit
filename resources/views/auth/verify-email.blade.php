@@ -21,7 +21,11 @@
         </form>
 
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <a href="{{ route('dashboard') }}" class="small fw-semibold">Continue to your dashboard</a>
+            @if (config('auth.email_verification'))
+                <a href="{{ route('account.profile.edit') }}" class="small fw-semibold">Update your email address</a>
+            @else
+                <a href="{{ route('dashboard') }}" class="small fw-semibold">Continue to your dashboard</a>
+            @endif
 
             <form method="POST" action="{{ route('logout') }}">
                 @csrf

@@ -282,8 +282,9 @@ Detailed guides live in [`docs/`](docs/):
   the available subscription plans.
 - Login redirects administrators to the admin dashboard and members to `/dashboard`.
 - Members can change their password from **My Account → Change Password** or the member sidebar.
+- Members can update their name and email at **Profile** (`/account/profile`). A new email is stored in `users.pending_email` and the old email stays the sign-in address until the member opens the link sent to the new address (signed-in, single-use, 60 minutes; only a SHA-256 hash of the token is stored). Verification is required even when `AUTH_EMAIL_VERIFICATION=false`. The old address is notified when the change completes.
 - Password reset is available at `/forgot-password` using Laravel's password broker.
-- Email verification is configurable with `AUTH_EMAIL_VERIFICATION` (default `false`). When enabled,
+- Email verification is configurable with `AUTH_EMAIL_VERIFICATION` (default `false`). When enabled, When enabled, unverified members are redirected to the verification notice from member features (dashboard, billing, account, workspace, subscriptions); the profile page, email-change routes, resend and logout stay reachable, and administrators are unaffected. The profile page always shows the verification status with a resend button.
   verification links are sent on registration and unverified users are directed to a verification notice.
 - CSRF protection, login throttling, registration throttling, and password-reset throttling are enabled.
 - Admin routes require authentication and administrator access, plus a verified email when email
