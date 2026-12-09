@@ -37,7 +37,7 @@ class DashboardController extends Controller
 
         $metrics = [
             [
-                'label' => 'Total Subreddits',
+                'label' => 'Total Communities',
                 'value' => (int) $stats->total_subreddits,
                 'icon' => 'bi-collection',
                 'tone' => 'primary',
@@ -45,7 +45,7 @@ class DashboardController extends Controller
                 'permission' => 'subreddits.view',
             ],
             [
-                'label' => 'Active Subreddits',
+                'label' => 'Active Communities',
                 'value' => (int) $stats->active_subreddits,
                 'icon' => 'bi-broadcast',
                 'tone' => 'success',
@@ -53,7 +53,7 @@ class DashboardController extends Controller
                 'permission' => 'subreddits.view',
             ],
             [
-                'label' => 'Total Reddit Posts',
+                'label' => 'Total Community Posts',
                 'value' => (int) $stats->total_posts,
                 'icon' => 'bi-file-earmark-text',
                 'tone' => 'primary',

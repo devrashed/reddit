@@ -72,7 +72,7 @@ class SubredditRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'name' => 'subreddit name',
+            'name' => 'community name',
             'display_name' => 'display name',
         ];
     }

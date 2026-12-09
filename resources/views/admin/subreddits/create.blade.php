@@ -1,13 +1,13 @@
-<x-layouts.admin title="Add Subreddit">
+<x-layouts.admin title="Add Community">
     <x-breadcrumb :items="[
         ['label' => 'Overview', 'url' => route('admin.dashboard')],
-        ['label' => 'Subreddits', 'url' => route('admin.subreddits.index')],
-        ['label' => 'Add Subreddit'],
+        ['label' => 'Communities', 'url' => route('admin.subreddits.index')],
+        ['label' => 'Add Community'],
     ]" />
 
     <x-page-header
-        title="Add Subreddit"
-        subtitle="Track a new Reddit community for discovery."
+        title="Add Community"
+        subtitle="Track a new community for discovery."
     />
 
     @include('admin.subreddits._form', ['subreddit' => null])

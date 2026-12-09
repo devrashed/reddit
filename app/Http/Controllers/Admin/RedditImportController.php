@@ -42,7 +42,7 @@ class RedditImportController extends Controller
         } catch (Throwable $exception) {
             report($exception);
 
-            $message = 'The Reddit JSON could not be imported. Please verify the payload and try again.';
+            $message = 'The community JSON could not be imported. Please verify the payload and try again.';
 
             if ($request->expectsJson()) {
                 return response()->json(['message' => $message], 500);

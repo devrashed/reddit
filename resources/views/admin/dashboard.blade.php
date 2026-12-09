@@ -44,7 +44,7 @@
                     <table class="table admin-table align-middle mb-0">
                         <thead class="table-light">
                             <tr>
-                                <th scope="col">Subreddit</th>
+                                <th scope="col">Community</th>
                                 <th scope="col">Type</th>
                                 <th scope="col">Status</th>
                                 <th scope="col" class="text-end">Fetched</th>
@@ -196,7 +196,7 @@
                         <div class="list-group list-group-flush">
                             @can('posts.view')
                                 <a href="{{ route('admin.reddit-posts.index') }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-                                    Reddit posts
+                                    community posts
                                     <i class="bi bi-chevron-right" aria-hidden="true"></i>
                                 </a>
                             @endcan
@@ -218,7 +218,7 @@
                         <div class="list-group list-group-flush">
                             @can('subreddits.view')
                                 <a href="{{ route('admin.subreddits.index') }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-                                    Subreddits
+                                    Communities
                                     <i class="bi bi-chevron-right" aria-hidden="true"></i>
                                 </a>
                             @endcan
@@ -245,7 +245,7 @@
         <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
         <div>
             <strong>Post qualification and manual DeepSeek analysis are active.</strong>
-            Stored posts are qualified at score >= {{ $qualification['min_upvotes'] }} and comments >= {{ $qualification['min_comments'] }}; comments are original Reddit engagement data.
+            Stored posts are qualified at score >= {{ $qualification['min_upvotes'] }} and comments >= {{ $qualification['min_comments'] }}; comments are original community engagement data.
             AI-generated pain points and business ideas are hypotheses, not validated market research.
         </div>
     </div>

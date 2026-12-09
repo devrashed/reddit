@@ -1,11 +1,11 @@
-<x-layouts.public title="Terms & Conditions" description="Terms and conditions for Opportunity Radar.">
+<x-layouts.public title="Terms & Conditions" description="Terms and conditions for Unique Biz Idea.">
     <section class="legal-page">
         <div class="container">
             <div class="legal-card">
                 <div class="section-label">Legal</div>
                 <h1>Terms &amp; Conditions</h1>
                 <p class="mt-3">
-                    Opportunity Radar is a research tool. AI-generated reports are decision support, not
+                    Unique Biz Idea is a research tool. AI-generated reports are decision support, not
                     guarantees of market demand, revenue, or business success.
                 </p>
 

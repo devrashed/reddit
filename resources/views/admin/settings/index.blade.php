@@ -27,7 +27,7 @@
                     <div class="card-heading">
                         <div>
                             <h2>Post qualification</h2>
-                            <small>Thresholds applied to imported and stored Reddit posts</small>
+                            <small>Thresholds applied to imported and stored community posts</small>
                         </div>
                     </div>
 

@@ -10,7 +10,7 @@
         ['label' => \Illuminate\Support\Str::limit($painPoint->title, 60)],
     ]" />
 
-    <x-page-header :title="$painPoint->title" subtitle="AI-generated finding linked to its Reddit source and saved analysis.">
+    <x-page-header :title="$painPoint->title" subtitle="AI-generated finding linked to its source and saved analysis.">
         <x-slot:actions>
             <x-ai-generated-badge :is-ai-generated="$painPoint->is_ai_generated" />
 
@@ -32,7 +32,7 @@
     <div class="alert alert-info admin-alert d-flex gap-2" role="alert">
         <i class="bi bi-stars" aria-hidden="true"></i>
         <div>
-            This pain point was extracted from an AI analysis version. It is an interpretation of Reddit
+            This pain point was extracted from an AI analysis version. It is an interpretation of source
             evidence, not independently validated market research.
         </div>
     </div>
@@ -84,7 +84,7 @@
                         <dt class="col-5">Severity</dt>
                         <dd class="col-7 text-end text-capitalize">{{ $painPoint->severity ?? 'Not assessed' }}</dd>
 
-                        <dt class="col-5">Subreddit</dt>
+                        <dt class="col-5">Community</dt>
                         <dd class="col-7 text-end">{{ $source?->subreddit?->name ? 'r/'.$source->subreddit->name : 'Unavailable' }}</dd>
 
                         <dt class="col-5">Analysis</dt>
@@ -109,7 +109,7 @@
 
                     @if ($redditUrl)
                         <a href="{{ $redditUrl }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary w-100 mt-2">
-                            <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i> Original Reddit discussion
+                            <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i> Original community discussion
                         </a>
                     @endif
                 </div>

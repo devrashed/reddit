@@ -15,7 +15,7 @@ class EnsureRedditImportPayloadSizeIsAllowed
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (! $request->is('admin/reddit-import') || ! $request->isMethod('post')) {
+        if (! $request->is('admin/community-import') || ! $request->isMethod('post')) {
             return $next($request);
         }
 

@@ -20,14 +20,14 @@
         <section class="auth-panel">
             <div>
                 <span class="brand-mark mb-4"><i class="bi bi-radar" aria-hidden="true"></i></span>
-                <h1>Turn Reddit conversations into product opportunities.</h1>
+                <h1>Turn community conversations into product opportunities.</h1>
                 <p class="mt-3">
                     Collect real discussions, surface recurring pain points, and rank business ideas backed by
                     evidence instead of guesswork.
                 </p>
 
                 <ul class="auth-feature-list">
-                    <li><i class="bi bi-collection" aria-hidden="true"></i>Organized subreddit sources</li>
+                    <li><i class="bi bi-collection" aria-hidden="true"></i>Organized community sources</li>
                     <li><i class="bi bi-chat-square-text" aria-hidden="true"></i>Pain point extraction from real posts</li>
                     <li><i class="bi bi-graph-up-arrow" aria-hidden="true"></i>Scored, prioritized business ideas</li>
                 </ul>

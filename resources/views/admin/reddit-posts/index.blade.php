@@ -16,11 +16,11 @@
         ->contains(fn ($value): bool => $value !== null && $value !== '');
 @endphp
 
-<x-layouts.admin title="Reddit Posts">
-    <x-breadcrumb :items="[['label' => 'Overview', 'url' => route('admin.dashboard')], ['label' => 'Reddit Posts']]" />
+<x-layouts.admin title="Community Posts">
+    <x-breadcrumb :items="[['label' => 'Overview', 'url' => route('admin.dashboard')], ['label' => 'Community Posts']]" />
 
     <x-page-header
-        title="Reddit Posts"
+        title="Community Posts"
         subtitle="Browse collected posts, review engagement, and prepare AI analysis."
     >
         <x-slot:actions>
@@ -48,12 +48,12 @@
                 </div>
 
                 <div class="col-xl-2 col-lg-3 col-md-6">
-                    <label for="postSubreddit" class="form-label fw-semibold">Subreddit</label>
+                    <label for="postSubreddit" class="form-label fw-semibold">Community</label>
                     <select id="postSubreddit"
                             name="subreddit_id"
                             class="form-select"
                             data-posts-auto-submit>
-                        <option value="">All subreddits</option>
+                        <option value="">All communities</option>
                         @foreach ($subreddits as $subreddit)
                             <option value="{{ $subreddit->id }}" @selected((string) $subredditId === (string) $subreddit->id)>
                                 r/{{ $subreddit->name }}
@@ -172,7 +172,7 @@
                         <button type="submit"
                                 id="bulkDeletePostsButton"
                                 class="btn btn-sm btn-outline-danger"
-                                data-confirm="Delete the selected Reddit posts? This action cannot be undone."
+                                data-confirm="Delete the selected community posts? This action cannot be undone."
                                 data-confirm-button="Delete selected posts"
                                 data-confirm-variant="danger"
                                 disabled>

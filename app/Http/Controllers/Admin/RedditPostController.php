@@ -78,7 +78,7 @@ class RedditPostController extends Controller
 
         $redditPost->delete();
 
-        $message = 'Reddit post deleted.';
+        $message = 'Community post deleted.';
 
         if ($request->expectsJson()) {
             return response()->json([
@@ -106,7 +106,7 @@ class RedditPostController extends Controller
             ->whereIn('id', $validated['post_ids'])
             ->delete();
 
-        $message = $count.' Reddit '.($count === 1 ? 'post' : 'posts').' deleted.';
+        $message = $count.' community '.($count === 1 ? 'post' : 'posts').' deleted.';
 
         if ($request->expectsJson()) {
             return response()->json([

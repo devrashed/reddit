@@ -18,7 +18,7 @@
         <a href="{{ route('admin.dashboard') }}" class="brand-link" id="adminSidebarLabel">
             <span class="brand-mark"><i class="bi bi-radar" aria-hidden="true"></i></span>
             <span class="brand-text">
-                <strong>Reddit Lab</strong>
+                <strong>Unique Biz Idea</strong>
                 <small>Business Intelligence</small>
             </span>
         </a>

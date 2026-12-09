@@ -30,7 +30,7 @@ return [
             'label' => 'Discovery',
             'items' => [
                 [
-                    'label' => 'Reddit Posts',
+                    'label' => 'Community Posts',
                     'route' => 'admin.reddit-posts.index',
                     'permission' => 'posts.view',
                     'icon' => 'bi-file-earmark-text',
@@ -51,7 +51,7 @@ return [
                     'active' => 'admin.business-ideas.*',
                 ],
                 [
-                    'label' => 'Subreddits',
+                    'label' => 'Communities',
                     'route' => 'admin.subreddits.index',
                     'permission' => 'subreddits.view',
                     'icon' => 'bi-collection',

@@ -8,7 +8,7 @@ return [
     |--------------------------------------------------------------------------
     |
     | Bounds the number of stored pending posts re-evaluated per run. This is
-    | local database work only and never calls Reddit.
+    | local database work only and never calls the source platform.
     |
     */
 

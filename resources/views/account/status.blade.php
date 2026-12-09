@@ -111,7 +111,7 @@
 
                         @if ($user->isAdministrator())
                             <p class="mb-3">
-                                Your administrator account can manage subreddits, imported posts, AI analysis,
+                                Your administrator account can manage communities, imported posts, AI analysis,
                                 subscriptions, and application settings.
                             </p>
                             <a href="{{ route('admin.dashboard') }}" class="btn btn-primary w-100">

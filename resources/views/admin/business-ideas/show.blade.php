@@ -147,7 +147,7 @@
                         <dt class="col-5">Status</dt>
                         <dd class="col-7 text-end text-capitalize">{{ $businessIdea->status }}</dd>
 
-                        <dt class="col-5">Subreddit</dt>
+                        <dt class="col-5">Community</dt>
                         <dd class="col-7 text-end">{{ $source?->subreddit?->name ? 'r/'.$source->subreddit->name : 'Unavailable' }}</dd>
 
                         <dt class="col-5">Analysis</dt>
@@ -165,7 +165,7 @@
 
                     @if ($redditUrl)
                         <a href="{{ $redditUrl }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary w-100 mt-2">
-                            <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i> Original Reddit discussion
+                            <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i> Original community discussion
                         </a>
                     @endif
                 </div>

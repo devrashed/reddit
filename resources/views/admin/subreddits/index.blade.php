@@ -1,14 +1,14 @@
-<x-layouts.admin title="Subreddits">
-    <x-breadcrumb :items="[['label' => 'Overview', 'url' => route('admin.dashboard')], ['label' => 'Subreddits']]" />
+<x-layouts.admin title="Communities">
+    <x-breadcrumb :items="[['label' => 'Overview', 'url' => route('admin.dashboard')], ['label' => 'Communities']]" />
 
     <x-page-header
-        title="Subreddits"
-        subtitle="Manage the Reddit communities used for discovery."
+        title="Communities"
+        subtitle="Manage the communities used for discovery."
     >
         <x-slot:actions>
             @can('subreddits.manage')
                 <a href="{{ route('admin.subreddits.create') }}" class="btn btn-primary">
-                    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Add Subreddit
+                    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Add Community
                 </a>
             @endcan
         </x-slot:actions>
@@ -31,8 +31,8 @@
                            name="search"
                            value="{{ $filters['search'] }}"
                            class="form-control"
-                           placeholder="Search subreddits..."
-                           aria-label="Search subreddits">
+                           placeholder="Search communities..."
+                           aria-label="Search communities">
                 </div>
 
                 <select name="status" class="form-select form-select-sm" aria-label="Filter by status">
@@ -57,18 +57,18 @@
                 <i class="bi bi-collection" aria-hidden="true"></i>
 
                 @if ($filters['search'] !== '' || $filters['status'] !== '')
-                    No subreddits match the current filters.
+                    No communities match the current filters.
                     <div class="mt-3">
                         <a href="{{ route('admin.subreddits.index') }}" class="btn btn-sm btn-outline-secondary">
                             Clear filters
                         </a>
                     </div>
                 @else
-                    No subreddits have been added yet.
+                    No communities have been added yet.
                     @can('subreddits.manage')
                         <div class="mt-3">
                             <a href="{{ route('admin.subreddits.create') }}" class="btn btn-sm btn-primary">
-                                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Add your first subreddit
+                                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Add your first community
                             </a>
                         </div>
                     @endcan
@@ -79,7 +79,7 @@
                 <table class="table admin-table subreddit-table align-middle mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th scope="col">Subreddit</th>
+                            <th scope="col">Community</th>
                             <th scope="col">Status</th>
                             <th scope="col">Created Date</th>
                             <th scope="col" class="text-end">Actions</th>
@@ -152,7 +152,7 @@
                                             <button type="button"
                                                     class="btn btn-sm btn-outline-danger"
                                                     data-confirm="{{ $deleteConfirmation }}"
-                                                    data-confirm-button="Delete subreddit"
+                                                    data-confirm-button="Delete community"
                                                     data-confirm-ajax="{{ route('admin.subreddits.destroy', $subreddit) }}"
                                                     data-confirm-method="DELETE"
                                                     data-confirm-remove="#subreddit-row-{{ $subreddit->id }}"

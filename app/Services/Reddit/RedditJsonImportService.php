@@ -28,7 +28,7 @@ class RedditJsonImportService
 
         if ($received === 0) {
             throw ValidationException::withMessages([
-                'json' => 'The Reddit JSON response does not contain any posts. Paste a listing response that includes data.children.',
+                'json' => 'The community JSON response does not contain any posts. Paste a listing response that includes data.children.',
             ]);
         }
 
@@ -39,7 +39,7 @@ class RedditJsonImportService
 
             if ($result['fetched'] === 0) {
                 throw ValidationException::withMessages([
-                    'json' => 'No valid Reddit posts were found. Each post needs an id, title, and created_utc value.',
+                    'json' => 'No valid community posts were found. Each post needs an id, title, and created_utc value.',
                 ]);
             }
 

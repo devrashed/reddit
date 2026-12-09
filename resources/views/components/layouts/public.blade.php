@@ -12,7 +12,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="description" content="{{ $description }}">
 
-    <title>{{ $title ? $title.' · Opportunity Radar' : 'Opportunity Radar' }}</title>
+    <title>{{ $title ? $title.' · Unique Biz Idea' : 'Unique Biz Idea' }}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,7 +28,7 @@
         <div class="container">
             <a class="navbar-brand site-brand" href="{{ url('/') }}">
                 <span class="site-brand-mark"><i class="bi bi-radar" aria-hidden="true"></i></span>
-                <span>Opportunity Radar</span>
+                <span>Unique Biz Idea</span>
             </a>
 
             <button class="navbar-toggler"
@@ -97,7 +97,7 @@
                 <div class="col-lg-5">
                     <a class="site-brand site-brand-footer" href="{{ url('/') }}">
                         <span class="site-brand-mark"><i class="bi bi-radar" aria-hidden="true"></i></span>
-                        <span>Opportunity Radar</span>
+                        <span>Unique Biz Idea</span>
                     </a>
                     <p class="small text-muted mt-3 mb-0">
                         AI-powered research for founders who want to solve real problems.
@@ -131,13 +131,12 @@
                     @else
                         <a href="{{ route('register', ['tab' => 'login']) }}">Member login</a>
                         <a href="{{ route('register') }}">Create account</a>
-                        <a href="{{ route('login') }}">Admin login</a>
                     @endauth
                 </div>
             </div>
 
             <div class="site-footer-bottom d-flex flex-column flex-md-row justify-content-between gap-2">
-                <span>&copy; {{ now()->year }} Opportunity Radar. All rights reserved.</span>
+                <span>&copy; {{ now()->year }} Unique Biz Idea. All rights reserved.</span>
                 <span>Subscriptions are activated manually by an administrator.</span>
             </div>
         </div>

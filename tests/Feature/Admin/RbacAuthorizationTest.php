@@ -463,7 +463,7 @@ class RbacAuthorizationTest extends TestCase
             ->assertOk()
             ->assertSee('Overview')
             ->assertSee(route('admin.dashboard'), false)
-            ->assertDontSee('Reddit Posts')
+            ->assertDontSee('Community Posts')
             ->assertDontSee(route('admin.reddit-posts.index'), false)
             ->assertDontSee('Subscription Management')
             ->assertDontSee(route('admin.packages.index'), false);

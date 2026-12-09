@@ -1,11 +1,11 @@
-<x-layouts.public title="Privacy Policy" description="Privacy policy for Opportunity Radar.">
+<x-layouts.public title="Privacy Policy" description="Privacy policy for Unique Biz Idea.">
     <section class="legal-page">
         <div class="container">
             <div class="legal-card">
                 <div class="section-label">Legal</div>
                 <h1>Privacy Policy</h1>
                 <p class="mt-3">
-                    Opportunity Radar stores account details and research data required to provide the
+                    Unique Biz Idea stores account details and research data required to provide the
                     service. Account passwords are hashed. AI provider credentials, when saved through the
                     admin settings page, are encrypted at rest.
                 </p>
@@ -13,7 +13,7 @@
                 <h2>Information we store</h2>
                 <p>
                     We store the name and email address supplied during registration, subscription status
-                    managed by the administrator, imported Reddit post data, and generated AI reports.
+                    managed by the administrator, imported community post data, and generated AI reports.
                 </p>
 
                 <h2>Payment information</h2>

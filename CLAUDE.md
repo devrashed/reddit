@@ -1,13 +1,13 @@
 নিচের content-টা project root-এ CLAUDE.md নামে save করুন। Claude Code এই file project শুরুতেই পড়ে পুরো application, architecture, limitations এবং remaining tasks বুঝতে পারবে।
 
-# CLAUDE.md — Opportunity Radar / Reddit Business Lab
+# CLAUDE.md — Unique Biz Idea
 
 ## 1. Project Mission
 
 Build and maintain a professional, simple, scalable Laravel SaaS application called
-**Opportunity Radar** (internal/legacy name: **Reddit Business Lab**).
+**Unique Biz Idea** (rebranded from **Opportunity Radar** / **Reddit Business Lab**).
 
-The product turns Reddit discussions into:
+The product turns community discussions into:
 - validated customer pain points
 - product/business ideas
 - subscription-based member opportunities
@@ -22,12 +22,12 @@ existing functionality.
 
 1. Inspect the existing code before editing.
 2. Do not rewrite unrelated code or architecture.
-3. Do not break the existing Reddit/Admin dashboard.
+3. Do not break the existing Community/Admin dashboard.
 4. Do not integrate Stripe, PayPal, SSLCommerz, or any payment gateway.
 5. Manual subscription activation must remain manual.
 6. Do not automatically mark a subscription as paid.
-7. Do not reintroduce automatic Reddit URL collection or comment collection.
-   Reddit posts are imported through the manual JSON Import flow.
+7. Do not reintroduce automatic URL collection or comment collection.
+   Community posts are imported through the manual JSON Import flow.
 8. Keep the application simple; avoid overengineering and unnecessary packages.
 9. Use database-driven configuration where appropriate; do not hardcode prices.
 10. Preserve the usertype-based admin rule:
@@ -109,8 +109,8 @@ Local environment:
   - Administrator accounts cannot be deactivated
 
 ### Admin
-- `/admin` dashboard with Reddit/AI metrics.
-- Reddit Posts:
+- `/admin` dashboard with Community/AI metrics.
+- Community Posts:
   - search/filter/sort/pagination
   - view details
   - analyze / re-analyze
@@ -118,7 +118,7 @@ Local environment:
   - bulk delete with checkboxes
 - Pain Points and Business Ideas admin views.
 - Subreddits CRUD and status management.
-- Manual Reddit JSON Import.
+- Manual Community JSON Import.
 - AI Analyses and Collection Logs.
 - Registered Users page:
   - search/role filter
@@ -182,7 +182,7 @@ Local environment:
 - admin_note
 - timestamps
 
-### Reddit / AI tables
+### Community / AI tables
 - `subreddits`
 - `reddit_posts`
 - `reddit_comments` (legacy; comments collection removed)
@@ -238,7 +238,7 @@ Relationships:
 - `app/Notifications/AccountStatusChangedNotification.php`
 - `app/Console/Commands/ExpireOverdueSubscriptions.php`
 
-### Reddit / AI
+### Community / AI
 - `app/Http/Controllers/Admin/RedditPostController.php`
 - `app/Http/Controllers/Admin/RedditImportController.php`
 - `app/Services/Reddit/PostQualificationService.php`
@@ -293,11 +293,11 @@ Relationships:
 
 ### Admin
 - `/admin`
-- `/admin/reddit-posts`
+- `/admin/community-posts`
 - `/admin/pain-points`
 - `/admin/business-ideas`
-- `/admin/subreddits`
-- `/admin/reddit-import`
+- `/admin/communities`
+- `/admin/community-import`
 - `/admin/ai-analysis`
 - `/admin/collection-logs`
 - `/admin/users`
@@ -331,7 +331,7 @@ subscription selection, pending request, activation, rejection, cancellation
 Starter expiry, Lifetime no expiry, renewal, expiration
 deactivated account login block, session revocation, status notifications
 bulk/subscription access, user data isolation
-Reddit import, qualification, AI analysis workflow, admin pages
+Community import, qualification, AI analysis workflow, admin pages
 Do not reduce coverage. Add feature tests for every new task. Use Notification::fake() for email tests. Use RefreshDatabase. Do not test with production data.
 
 9. Current Remaining Work — Prioritized
@@ -383,7 +383,7 @@ Update prompt, schema, validation, persistence, UI
 Add migrations if storing new columns
 Keep facts vs interpretations vs hypotheses separate
 Opportunity Feed Source Decision
-Current member feed uses qualified Reddit posts.
+Current member feed uses qualified community posts.
 Decide whether it should use AI BusinessIdea records instead.
 If changed, align:
 dashboard feed
@@ -420,7 +420,7 @@ Invoice/receipt PDFs
 Opportunity search/bookmarking
 Out of Scope — Do Not Implement Unless Asked
 Payment gateway integration
-Automatic Reddit URL collection
+Automatic URL collection
 Comment collection
 Complex microservices or unnecessary abstractions
 10. Working Process for Every Task
@@ -477,7 +477,7 @@ wait for approval before implementation
 12. Definition of Done per Task
 A task is complete only when:
 
-Existing admin/Reddit/AI functionality is not broken.
+Existing admin/community/AI functionality is not broken.
 New behavior has feature tests.
 Full test suite passes.
 Pint passes.

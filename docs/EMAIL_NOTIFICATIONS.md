@@ -30,7 +30,7 @@ MAIL_SCHEME=null
 MAIL_USERNAME=your-smtp-username
 MAIL_PASSWORD=your-smtp-password
 MAIL_FROM_ADDRESS="no-reply@your-domain.example"
-MAIL_FROM_NAME="Opportunity Radar"
+MAIL_FROM_NAME="Unique Biz Idea"
 
 ADMIN_EMAIL=support@your-domain.example
 ```

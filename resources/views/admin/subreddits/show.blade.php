@@ -9,7 +9,7 @@
 <x-layouts.admin :title="'r/'.$subreddit->name">
     <x-breadcrumb :items="[
         ['label' => 'Overview', 'url' => route('admin.dashboard')],
-        ['label' => 'Subreddits', 'url' => route('admin.subreddits.index')],
+        ['label' => 'Communities', 'url' => route('admin.subreddits.index')],
         ['label' => 'r/'.$subreddit->name],
     ]" />
 
@@ -51,7 +51,7 @@
                         <button type="submit"
                                 class="btn btn-sm btn-outline-danger"
                                 data-confirm="{{ $deleteConfirmation }}"
-                                data-confirm-button="Delete subreddit">
+                                data-confirm-button="Delete community">
                             <i class="bi bi-trash me-1" aria-hidden="true"></i> Delete
                         </button>
                     </form>
@@ -64,14 +64,14 @@
                 <div class="card mb-3">
                     <div class="card-heading">
                         <div>
-                            <h2>Subreddit details</h2>
+                            <h2>Community details</h2>
                             <small>Source, state, and timestamps</small>
                         </div>
                     </div>
 
                     <div class="card-body">
                         <dl class="system-list row mb-0">
-                            <dt class="col-sm-4">Subreddit</dt>
+                            <dt class="col-sm-4">Community</dt>
                             <dd class="col-sm-8">r/{{ $subreddit->name }}</dd>
 
                             <dt class="col-sm-4">Display name</dt>
@@ -107,7 +107,7 @@
                     @if ($recentLogs->isEmpty())
                         <div class="empty-state">
                             <i class="bi bi-clock-history" aria-hidden="true"></i>
-                            No collection runs have been recorded for this subreddit yet.
+                            No collection runs have been recorded for this community yet.
                         </div>
                     @else
                         <div class="table-responsive">

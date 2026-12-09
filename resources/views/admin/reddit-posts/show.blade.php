@@ -9,7 +9,7 @@
 <x-layouts.admin :title="$post->title">
     <x-breadcrumb :items="[
         ['label' => 'Overview', 'url' => route('admin.dashboard')],
-        ['label' => 'Reddit Posts', 'url' => route('admin.reddit-posts.index')],
+        ['label' => 'Community Posts', 'url' => route('admin.reddit-posts.index')],
         ['label' => \Illuminate\Support\Str::limit($post->title, 60)],
     ]" />
 
@@ -20,7 +20,7 @@
 
             @if ($redditUrl)
                 <a href="{{ $redditUrl }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary">
-                    <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i> Reddit
+                    <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i> Original post
                 </a>
             @endif
 
@@ -44,7 +44,7 @@
                 <div class="card-heading">
                     <div>
                         <h2>Post content</h2>
-                        <small>Original Reddit self-text</small>
+                        <small>Original post self-text</small>
                     </div>
                     <span class="badge text-bg-light border">{{ $post->is_self ? 'Self post' : 'Link post' }}</span>
                 </div>
@@ -77,7 +77,7 @@
                         <dt class="col-6">Score</dt>
                         <dd class="col-6 text-end">{{ number_format($post->score) }}</dd>
 
-                        <dt class="col-6">Reddit comments</dt>
+                        <dt class="col-6">Comments</dt>
                         <dd class="col-6 text-end">{{ number_format($post->num_comments) }}</dd>
 
                         <dt class="col-6">Upvote ratio</dt>
@@ -125,7 +125,7 @@
                 </div>
                 <div class="card-body">
                     <dl class="system-list row mb-0">
-                        <dt class="col-5">Subreddit</dt>
+                        <dt class="col-5">Community</dt>
                         <dd class="col-7 text-end">
                             @if ($post->subreddit)
                                 <a href="{{ route('admin.subreddits.show', $post->subreddit) }}" class="fw-semibold">
@@ -143,7 +143,7 @@
                     @if ($redditUrl)
                         <a href="{{ $redditUrl }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary w-100 mt-3">
                             <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>
-                            Open Reddit discussion
+                            Open community discussion
                         </a>
                     @endif
 

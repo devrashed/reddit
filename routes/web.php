@@ -175,26 +175,26 @@ Route::middleware($adminMiddleware)
             ->middleware('permission:dashboard.view')
             ->name('dashboard');
 
-        Route::get('reddit-posts', [RedditPostController::class, 'index'])
+        Route::get('community-posts', [RedditPostController::class, 'index'])
             ->middleware('permission:posts.view')
             ->name('reddit-posts.index');
-        Route::get('reddit-posts/{redditPost}', [RedditPostController::class, 'show'])
+        Route::get('community-posts/{redditPost}', [RedditPostController::class, 'show'])
             ->middleware('permission:posts.view')
             ->name('reddit-posts.show');
-        Route::get('reddit-posts/{redditPost}/analysis', [RedditPostController::class, 'analysis'])
+        Route::get('community-posts/{redditPost}/analysis', [RedditPostController::class, 'analysis'])
             ->middleware('permission:posts.view')
             ->name('reddit-posts.analysis');
-        Route::post('reddit-posts/{redditPost}/analyze', [RedditPostController::class, 'analyze'])
+        Route::post('community-posts/{redditPost}/analyze', [RedditPostController::class, 'analyze'])
             ->middleware('permission:posts.analyze')
             ->name('reddit-posts.analyze');
-        Route::post('reddit-posts/{redditPost}/reanalyze', [RedditPostController::class, 'reanalyze'])
+        Route::post('community-posts/{redditPost}/reanalyze', [RedditPostController::class, 'reanalyze'])
             ->middleware('permission:posts.analyze')
             ->name('reddit-posts.reanalyze');
 
-        Route::delete('reddit-posts/bulk', [RedditPostController::class, 'bulkDestroy'])
+        Route::delete('community-posts/bulk', [RedditPostController::class, 'bulkDestroy'])
             ->middleware('permission:posts.delete')
             ->name('reddit-posts.bulk-destroy');
-        Route::delete('reddit-posts/{redditPost}', [RedditPostController::class, 'destroy'])
+        Route::delete('community-posts/{redditPost}', [RedditPostController::class, 'destroy'])
             ->middleware('permission:posts.delete')
             ->name('reddit-posts.destroy');
 
@@ -211,35 +211,35 @@ Route::middleware($adminMiddleware)
             ->middleware('permission:business_ideas.view')
             ->name('business-ideas.show');
 
-        Route::get('subreddits', [SubredditController::class, 'index'])
+        Route::get('communities', [SubredditController::class, 'index'])
             ->middleware('permission:subreddits.view')
             ->name('subreddits.index');
-        Route::get('subreddits/create', [SubredditController::class, 'create'])
+        Route::get('communities/create', [SubredditController::class, 'create'])
             ->middleware('permission:subreddits.manage')
             ->name('subreddits.create');
-        Route::post('subreddits', [SubredditController::class, 'store'])
+        Route::post('communities', [SubredditController::class, 'store'])
             ->middleware('permission:subreddits.manage')
             ->name('subreddits.store');
-        Route::get('subreddits/{subreddit}', [SubredditController::class, 'show'])
+        Route::get('communities/{subreddit}', [SubredditController::class, 'show'])
             ->middleware('permission:subreddits.view')
             ->name('subreddits.show');
-        Route::get('subreddits/{subreddit}/edit', [SubredditController::class, 'edit'])
+        Route::get('communities/{subreddit}/edit', [SubredditController::class, 'edit'])
             ->middleware('permission:subreddits.manage')
             ->name('subreddits.edit');
-        Route::put('subreddits/{subreddit}', [SubredditController::class, 'update'])
+        Route::put('communities/{subreddit}', [SubredditController::class, 'update'])
             ->middleware('permission:subreddits.manage')
             ->name('subreddits.update');
-        Route::patch('subreddits/{subreddit}/status', [SubredditController::class, 'updateStatus'])
+        Route::patch('communities/{subreddit}/status', [SubredditController::class, 'updateStatus'])
             ->middleware('permission:subreddits.manage')
             ->name('subreddits.status');
-        Route::delete('subreddits/{subreddit}', [SubredditController::class, 'destroy'])
+        Route::delete('communities/{subreddit}', [SubredditController::class, 'destroy'])
             ->middleware('permission:subreddits.delete')
             ->name('subreddits.destroy');
 
-        Route::get('reddit-import', [RedditImportController::class, 'index'])
+        Route::get('community-import', [RedditImportController::class, 'index'])
             ->middleware('permission:imports.view')
             ->name('reddit-import.index');
-        Route::post('reddit-import', [RedditImportController::class, 'store'])
+        Route::post('community-import', [RedditImportController::class, 'store'])
             ->middleware('permission:imports.run')
             ->name('reddit-import.store');
 

@@ -153,7 +153,7 @@ class AnalysisReportingTest extends TestCase
             ->assertSee($painPoint->title)
             ->assertSee('AI-generated')
             ->assertSee($painPoint->root_cause)
-            ->assertSee('Evidence from the Reddit post')
+            ->assertSee('Evidence from the community post')
             ->assertSee('Directly Supported Facts')
             ->assertSee('Onboarding pain source')
             ->assertSee(BusinessIdea::query()->sole()->title);
@@ -258,9 +258,9 @@ class AnalysisReportingTest extends TestCase
             ->assertViewHas('metrics', function (array $metrics): bool {
                 $values = collect($metrics)->pluck('value', 'label');
 
-                return $values['Total Subreddits'] === 2
-                    && $values['Active Subreddits'] === 1
-                    && $values['Total Reddit Posts'] === 3
+                return $values['Total Communities'] === 2
+                    && $values['Active Communities'] === 1
+                    && $values['Total Community Posts'] === 3
                     && $values['Qualified Posts'] === 2
                     && $values['AI Analyses'] === 2
                     && $values['Pain Points'] === 1

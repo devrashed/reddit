@@ -25,7 +25,7 @@ class RedditJsonParser
             $decoded = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
         } catch (JsonException) {
             throw ValidationException::withMessages([
-                'json' => 'The pasted content is not valid JSON. Paste the complete Reddit JSON response.',
+                'json' => 'The pasted content is not valid JSON. Paste the complete community JSON response.',
             ]);
         }
 
@@ -35,7 +35,7 @@ class RedditJsonParser
             || ! is_array($decoded['data']['children'] ?? null)
         ) {
             throw ValidationException::withMessages([
-                'json' => 'The Reddit JSON response must include a data.children array.',
+                'json' => 'The community JSON response must include a data.children array.',
             ]);
         }
 

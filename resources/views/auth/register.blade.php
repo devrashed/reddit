@@ -50,7 +50,7 @@
                          aria-labelledby="signup-tab"
                          tabindex="0">
                         <h2 class="h5 fw-bold mb-1">Create your account</h2>
-                        <p class="text-muted small mb-4">Register to request access to Opportunity Radar.</p>
+                        <p class="text-muted small mb-4">Register to request access to Unique Biz Idea.</p>
 
                         <form method="POST" action="{{ route('register.store') }}" novalidate>
                             @csrf
@@ -153,7 +153,7 @@
                          aria-labelledby="login-tab"
                          tabindex="0">
                         <h2 class="h5 fw-bold mb-1">Welcome back</h2>
-                        <p class="text-muted small mb-4">Sign in to your Opportunity Radar member dashboard.</p>
+                        <p class="text-muted small mb-4">Sign in to your Unique Biz Idea member dashboard.</p>
 
                         <form method="POST" action="{{ route('member.login.store') }}" novalidate>
                             @csrf

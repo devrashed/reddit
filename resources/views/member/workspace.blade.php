@@ -13,7 +13,7 @@
             <h1 class="section-heading">Welcome, {{ $user->name }}</h1>
             <p class="section-copy mb-4">
                 Your {{ $workspaceName }} subscription is active. You have access to the
-                Opportunity Radar member workspace.
+                Unique Biz Idea member workspace.
             </p>
 
             <div class="row g-4">

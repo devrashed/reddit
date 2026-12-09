@@ -106,7 +106,7 @@ class RedditPostsDashboardTest extends TestCase
                 'post_ids' => [$first->id, $second->id],
             ])
             ->assertRedirect(route('admin.reddit-posts.index'))
-            ->assertSessionHas('success', '2 Reddit posts deleted.');
+            ->assertSessionHas('success', '2 community posts deleted.');
 
         $this->assertDatabaseMissing('reddit_posts', ['id' => $first->id]);
         $this->assertDatabaseMissing('reddit_posts', ['id' => $second->id]);
@@ -369,7 +369,7 @@ class RedditPostsDashboardTest extends TestCase
 
         $this->actingAs($admin)
             ->get(route('admin.reddit-posts.index'))
-            ->assertSee('No Reddit posts are stored yet.');
+            ->assertSee('No community posts are stored yet.');
 
         $withPosts = Subreddit::factory()->create(['name' => 'SaaS']);
         $emptySubreddit = Subreddit::factory()->create(['name' => 'Startups']);
@@ -381,7 +381,7 @@ class RedditPostsDashboardTest extends TestCase
 
         $this->actingAs($admin)
             ->get(route('admin.reddit-posts.index', ['subreddit_id' => $emptySubreddit->id]))
-            ->assertSee('No posts exist for the selected subreddit.');
+            ->assertSee('No posts exist for the selected community.');
 
         $this->actingAs($admin)
             ->get(route('admin.reddit-posts.index', ['qualification_status' => 'qualified']))

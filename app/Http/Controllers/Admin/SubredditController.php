@@ -51,7 +51,7 @@ class SubredditController extends Controller
 
         return redirect()
             ->route('admin.subreddits.show', $subreddit)
-            ->with('success', "r/{$subreddit->name} has been added.");
+            ->with('success', "{$subreddit->name} community has been added.");
     }
 
     /**
@@ -84,7 +84,7 @@ class SubredditController extends Controller
 
         return redirect()
             ->route('admin.subreddits.show', $subreddit)
-            ->with('success', "r/{$subreddit->name} has been updated.");
+            ->with('success', "{$subreddit->name} community has been updated.");
     }
 
     /**
@@ -97,7 +97,7 @@ class SubredditController extends Controller
             SubredditStatus::from($request->validated('status'))
         );
 
-        $message = "r/{$subreddit->name} is now ".strtolower($subreddit->status->label()).'.';
+        $message = "{$subreddit->name} community is now ".strtolower($subreddit->status->label()).'.';
 
         if ($request->expectsJson()) {
             return response()->json([
@@ -124,7 +124,7 @@ class SubredditController extends Controller
 
         $this->subreddits->delete($subreddit);
 
-        $message = "r/{$name} has been deleted.";
+        $message = "{$name} community has been deleted.";
 
         if ($request->expectsJson()) {
             return response()->json([

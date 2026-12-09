@@ -289,7 +289,7 @@
 
     /*
      |--------------------------------------------------------------------------
-     | Subreddit status toggle (AJAX)
+     | Community status toggle (AJAX)
      |--------------------------------------------------------------------------
      */
     $(document).on("submit", "form[data-subreddit-status-form]", function (event) {
@@ -305,7 +305,7 @@
         var statusInput = form.find('input[name="status"]');
         var icon = button.find("[data-subreddit-toggle-icon]");
         var label = button.find("[data-subreddit-toggle-label]");
-        var subredditName = button.data("name") || "subreddit";
+        var subredditName = button.data("name") || "community";
         var originalIconClass = icon.attr("class");
         var originalLabel = label.text();
 
@@ -337,19 +337,19 @@
                 });
 
                 button.prop("disabled", false);
-                showToast(data.message || "Subreddit status updated.", "success");
+                showToast(data.message || "Community status updated.", "success");
             })
             .fail(function (xhr) {
                 icon.attr("class", originalIconClass);
                 label.text(originalLabel);
                 button.prop("disabled", false);
-                showToast(ajaxErrorMessage(xhr, "Unable to update the subreddit status."), "danger");
+                showToast(ajaxErrorMessage(xhr, "Unable to update the community status."), "danger");
             });
     });
 
     /*
      |--------------------------------------------------------------------------
-     | Reddit posts dashboard
+     | Community posts dashboard
      |--------------------------------------------------------------------------
      */
     var postsFilterForm = document.getElementById("postsFilterForm");
@@ -371,7 +371,7 @@
         if (bulkButton) {
             bulkButton.disabled = selected.length === 0;
             bulkButton.dataset.confirm =
-                "Delete " + selected.length + " selected Reddit " +
+                "Delete " + selected.length + " selected community " +
                 (selected.length === 1 ? "post" : "posts") +
                 "? Their AI analyses, pain points, and business ideas will also be deleted. " +
                 "This action cannot be undone.";
@@ -429,7 +429,7 @@
                 }
             })
             .fail(function (xhr) {
-                showToast(ajaxErrorMessage(xhr, "Unable to load Reddit posts."), "danger");
+                showToast(ajaxErrorMessage(xhr, "Unable to load community posts."), "danger");
             })
             .always(function () {
                 postsList.removeAttribute("aria-busy");

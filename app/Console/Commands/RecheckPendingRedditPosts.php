@@ -12,7 +12,7 @@ class RecheckPendingRedditPosts extends Command
     protected $signature = 'reddit:recheck-pending-posts
                             {--subreddit= : Recheck only the given subreddit ID}';
 
-    protected $description = 'Re-evaluate stored pending Reddit posts against the qualification rules';
+    protected $description = 'Re-evaluate stored pending posts against the qualification rules';
 
     public function handle(PostQualificationService $qualification): int
     {

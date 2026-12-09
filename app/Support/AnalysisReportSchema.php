@@ -20,7 +20,7 @@ class AnalysisReportSchema
         'suggested_mvp_features' => 'Suggested MVP Features',
         'monetization_ideas' => 'Monetization Ideas',
         'risks_and_limitations' => 'Risks and Limitations',
-        'evidence_from_post' => 'Evidence from the Reddit Post',
+        'evidence_from_post' => 'Evidence from the Source Post',
     ];
 
     /**

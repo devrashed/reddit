@@ -30,10 +30,10 @@
 
                 <div class="col-lg-5">
                     <div class="hero-visual">
-                        <div class="dashboard-preview" aria-label="Opportunity Radar dashboard preview">
+                        <div class="dashboard-preview" aria-label="Unique Biz Idea dashboard preview">
                             <div class="preview-topbar">
                                 <div class="preview-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-                                <span class="preview-app-label">Opportunity Radar</span>
+                                <span class="preview-app-label">Unique Biz Idea</span>
                             </div>
                             <div class="preview-body">
                                 <div class="preview-heading">
@@ -78,18 +78,18 @@
         <div class="container">
             <div class="row g-4 align-items-end mb-4">
                 <div class="col-lg-7">
-                    <div class="section-label">Why Opportunity Radar</div>
+                    <div class="section-label">Why Unique Biz Idea</div>
                     <h2 class="section-heading">Spend less time searching. Spend more time building.</h2>
                 </div>
                 <div class="col-lg-5">
                     <p class="section-copy mb-0">
-                        Opportunity Radar turns scattered Reddit discussions into a structured research
+                        Unique Biz Idea turns scattered community discussions into a structured research
                         workflow for founders, indie hackers, and product teams.
                     </p>
                 </div>
             </div>
             <div class="row g-3">
-                <div class="col-md-6 col-xl-4"><div class="value-card"><span class="value-icon"><i class="bi bi-search" aria-hidden="true"></i></span><div><h3>Discover real customer problems</h3><p>Keep relevant Reddit discussions organized in one research workspace.</p></div></div></div>
+                <div class="col-md-6 col-xl-4"><div class="value-card"><span class="value-icon"><i class="bi bi-search" aria-hidden="true"></i></span><div><h3>Discover real customer problems</h3><p>Keep relevant community discussions organized in one research workspace.</p></div></div></div>
                 <div class="col-md-6 col-xl-4"><div class="value-card"><span class="value-icon"><i class="bi bi-bullseye" aria-hidden="true"></i></span><div><h3>Identify market opportunities</h3><p>Spot recurring themes that point to underserved needs and clear solution gaps.</p></div></div></div>
                 <div class="col-md-6 col-xl-4"><div class="value-card"><span class="value-icon"><i class="bi bi-emoji-frown" aria-hidden="true"></i></span><div><h3>Find recurring frustrations</h3><p>Separate genuine workflow pain from general discussion and low-signal comments.</p></div></div></div>
                 <div class="col-md-6 col-xl-4"><div class="value-card"><span class="value-icon"><i class="bi bi-lightbulb" aria-hidden="true"></i></span><div><h3>Discover SaaS product ideas</h3><p>Turn pain points into scoped product concepts with target audiences and MVP ideas.</p></div></div></div>
@@ -104,10 +104,10 @@
             <div class="text-center mx-auto mb-5" style="max-width: 760px;">
                 <div class="section-label">Features</div>
                 <h2 class="section-heading mx-auto">A focused research stack for opportunity discovery.</h2>
-                <p class="section-copy mx-auto">Built around the workflows that already exist in Opportunity Radar, with a clear path for future expansion.</p>
+                <p class="section-copy mx-auto">Built around the workflows that already exist in Unique Biz Idea, with a clear path for future expansion.</p>
             </div>
             <div class="row g-3">
-                <div class="col-md-6 col-lg-4"><div class="feature-card"><span class="feature-icon"><i class="bi bi-reddit" aria-hidden="true"></i></span><h3>Reddit Data Discovery</h3><p>Bring Reddit discussions into a structured research library through manual JSON import.</p></div></div>
+                <div class="col-md-6 col-lg-4"><div class="feature-card"><span class="feature-icon"><i class="bi bi-people" aria-hidden="true"></i></span><h3>Community Data Discovery</h3><p>Bring community discussions into a structured research library through manual JSON import.</p></div></div>
                 <div class="col-md-6 col-lg-4"><div class="feature-card"><span class="feature-icon"><i class="bi bi-activity" aria-hidden="true"></i></span><h3>Pain Point Detection</h3><p>Use AI analysis to surface recurring frustrations, unmet needs, and feature requests.</p></div></div>
                 <div class="col-md-6 col-lg-4"><div class="feature-card"><span class="feature-icon"><i class="bi bi-cpu" aria-hidden="true"></i></span><h3>AI-Powered Analysis</h3><p>Run manual DeepSeek analysis on selected posts and keep versioned research reports.</p></div></div>
                 <div class="col-md-6 col-lg-4"><div class="feature-card"><span class="feature-icon"><i class="bi bi-compass" aria-hidden="true"></i></span><h3>Business Opportunity Discovery</h3><p>Identify opportunity signals, solution gaps, and target audiences from stored evidence.</p></div></div>
@@ -124,7 +124,7 @@
                 <h2 class="section-heading mx-auto">From discussion to validated opportunity.</h2>
             </div>
             <div class="row g-3">
-                <div class="col-md-4"><div class="step-card"><span class="step-number">01</span><h3>Discover Discussions</h3><p>Import Reddit posts into the platform and organize them under the right community.</p></div></div>
+                <div class="col-md-4"><div class="step-card"><span class="step-number">01</span><h3>Discover Discussions</h3><p>Import community posts into the platform and organize them under the right community.</p></div></div>
                 <div class="col-md-4"><div class="step-card"><span class="step-number">02</span><h3>Analyze Customer Problems</h3><p>Qualify relevant posts and run manual AI analysis to extract pain points and context.</p></div></div>
                 <div class="col-md-4"><div class="step-card"><span class="step-number">03</span><h3>Discover Business Opportunities</h3><p>Review structured reports, compare versions, and turn evidence into product ideas.</p></div></div>
             </div>
@@ -202,8 +202,8 @@
                 <div class="col-lg-8">
                     <div class="accordion" id="homeFaq">
                         <div class="accordion-item">
-                            <h3 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faqOne" aria-expanded="true" aria-controls="faqOne">What is Reddit Opportunity Radar?</button></h3>
-                            <div id="faqOne" class="accordion-collapse collapse show" data-bs-parent="#homeFaq"><div class="accordion-body">Opportunity Radar is a research workspace that helps founders review Reddit discussions, qualify relevant posts, and turn customer pain points into structured business opportunity reports.</div></div>
+                            <h3 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faqOne" aria-expanded="true" aria-controls="faqOne">What is Unique Biz Idea?</button></h3>
+                            <div id="faqOne" class="accordion-collapse collapse show" data-bs-parent="#homeFaq"><div class="accordion-body">Unique Biz Idea is a research workspace that helps founders review community discussions, qualify relevant posts, and turn customer pain points into structured business opportunity reports.</div></div>
                         </div>
                         <div class="accordion-item">
                             <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqTwo" aria-expanded="false" aria-controls="faqTwo">How does AI Pain Point Analysis work?</button></h3>
