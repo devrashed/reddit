@@ -20,6 +20,7 @@
                 :icon="$metric['icon']"
                 :tone="$metric['tone']"
                 :route="$metric['route']"
+                :permission="$metric['permission'] ?? null"
             />
         @endforeach
     </div>
@@ -32,9 +33,11 @@
                         <h2>Recent collection history</h2>
                         <small>The five most recent archived runs</small>
                     </div>
-                    <a href="{{ route('admin.collection-logs.index') }}" class="btn btn-sm btn-outline-secondary">
-                        View logs
-                    </a>
+                    @can('collection_logs.view')
+                        <a href="{{ route('admin.collection-logs.index') }}" class="btn btn-sm btn-outline-secondary">
+                            View logs
+                        </a>
+                    @endcan
                 </div>
 
                 <div class="table-responsive">
@@ -53,9 +56,13 @@
                                 <tr>
                                     <td>
                                         @if ($log->subreddit)
-                                            <a href="{{ route('admin.subreddits.show', $log->subreddit) }}" class="text-decoration-none">
-                                                r/{{ $log->subreddit->name }}
-                                            </a>
+                                            @can('subreddits.view')
+                                                <a href="{{ route('admin.subreddits.show', $log->subreddit) }}" class="text-decoration-none">
+                                                    r/{{ $log->subreddit->name }}
+                                                </a>
+                                            @else
+                                                <span>r/{{ $log->subreddit->name }}</span>
+                                            @endcan
                                         @else
                                             <span class="text-muted">Unassigned</span>
                                         @endif
@@ -95,9 +102,11 @@
                         <h2>Recent AI analyses</h2>
                         <small>Latest saved analysis versions</small>
                     </div>
-                    <a href="{{ route('admin.ai-analysis.index') }}" class="btn btn-sm btn-outline-secondary">
-                        All analyses
-                    </a>
+                    @can('ai_analysis.view')
+                        <a href="{{ route('admin.ai-analysis.index') }}" class="btn btn-sm btn-outline-secondary">
+                            All analyses
+                        </a>
+                    @endcan
                 </div>
 
                 <div class="table-responsive">
@@ -114,9 +123,13 @@
                                 <tr>
                                     <td>
                                         @if ($analysis->redditPost)
-                                            <a href="{{ route('admin.reddit-posts.show', $analysis->redditPost) }}" class="text-decoration-none">
-                                                {{ \Illuminate\Support\Str::limit($analysis->redditPost->title, 45) }}
-                                            </a>
+                                            @can('posts.view')
+                                                <a href="{{ route('admin.reddit-posts.show', $analysis->redditPost) }}" class="text-decoration-none">
+                                                    {{ \Illuminate\Support\Str::limit($analysis->redditPost->title, 45) }}
+                                                </a>
+                                            @else
+                                                <span>{{ \Illuminate\Support\Str::limit($analysis->redditPost->title, 45) }}</span>
+                                            @endcan
                                         @else
                                             <span class="text-muted">Deleted post</span>
                                         @endif
@@ -181,34 +194,46 @@
                 <div class="row g-0">
                     <div class="col-md-6">
                         <div class="list-group list-group-flush">
-                            <a href="{{ route('admin.reddit-posts.index') }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-                                Reddit posts
-                                <i class="bi bi-chevron-right" aria-hidden="true"></i>
-                            </a>
-                            <a href="{{ route('admin.pain-points.index') }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-                                Pain points
-                                <i class="bi bi-chevron-right" aria-hidden="true"></i>
-                            </a>
-                            <a href="{{ route('admin.business-ideas.index') }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-                                Business ideas
-                                <i class="bi bi-chevron-right" aria-hidden="true"></i>
-                            </a>
+                            @can('posts.view')
+                                <a href="{{ route('admin.reddit-posts.index') }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                                    Reddit posts
+                                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                                </a>
+                            @endcan
+                            @can('pain_points.view')
+                                <a href="{{ route('admin.pain-points.index') }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                                    Pain points
+                                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                                </a>
+                            @endcan
+                            @can('business_ideas.view')
+                                <a href="{{ route('admin.business-ideas.index') }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                                    Business ideas
+                                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                                </a>
+                            @endcan
                         </div>
                     </div>
                     <div class="col-md-6">
                         <div class="list-group list-group-flush">
-                            <a href="{{ route('admin.subreddits.index') }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-                                Subreddits
-                                <i class="bi bi-chevron-right" aria-hidden="true"></i>
-                            </a>
-                            <a href="{{ route('admin.ai-analysis.index') }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-                                AI analysis reports
-                                <i class="bi bi-chevron-right" aria-hidden="true"></i>
-                            </a>
-                            <a href="{{ route('admin.settings.index') }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-                                Application settings
-                                <i class="bi bi-chevron-right" aria-hidden="true"></i>
-                            </a>
+                            @can('subreddits.view')
+                                <a href="{{ route('admin.subreddits.index') }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                                    Subreddits
+                                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                                </a>
+                            @endcan
+                            @can('ai_analysis.view')
+                                <a href="{{ route('admin.ai-analysis.index') }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                                    AI analysis reports
+                                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                                </a>
+                            @endcan
+                            @can('settings.view')
+                                <a href="{{ route('admin.settings.index') }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                                    Application settings
+                                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                                </a>
+                            @endcan
                         </div>
                     </div>
                 </div>

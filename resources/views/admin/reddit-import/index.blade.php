@@ -15,7 +15,9 @@
             <div>
                 <strong>No subreddits are available.</strong>
                 Add a subreddit before importing Reddit JSON.
-                <a href="{{ route('admin.subreddits.create') }}" class="alert-link">Add a subreddit</a>
+                @can('subreddits.manage')
+                    <a href="{{ route('admin.subreddits.create') }}" class="alert-link">Add a subreddit</a>
+                @endcan
             </div>
         </div>
     @endif
@@ -31,6 +33,7 @@
                 </div>
 
                 <div class="card-body">
+                    @can('imports.run')
                     <form method="POST"
                           action="{{ route('admin.reddit-import.store') }}"
                           id="redditImportForm"
@@ -99,6 +102,17 @@
                             </button>
                         </div>
                     </form>
+                    @else
+                        <div class="alert alert-light border mb-0">
+                            <div class="d-flex gap-2">
+                                <i class="bi bi-info-circle" aria-hidden="true"></i>
+                                <div class="small">
+                                    You have view-only access to imports. An administrator with the
+                                    <strong>imports.run</strong> permission can start an import.
+                                </div>
+                            </div>
+                        </div>
+                    @endcan
                 </div>
             </div>
 

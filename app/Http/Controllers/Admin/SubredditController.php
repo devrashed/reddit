@@ -118,6 +118,8 @@ class SubredditController extends Controller
      */
     public function destroy(Request $request, Subreddit $subreddit): JsonResponse|RedirectResponse
     {
+        abort_unless($request->user()?->can('subreddits.delete'), 403);
+
         $name = $subreddit->name;
 
         $this->subreddits->delete($subreddit);

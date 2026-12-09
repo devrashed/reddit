@@ -24,11 +24,13 @@
                 </a>
             @endif
 
-            <x-analyze-button
-                :post="$post"
-                :status="$latestAiAnalysisStatus"
-                :completed-version="$latestCompletedAiVersion"
-            />
+            @can('posts.analyze')
+                <x-analyze-button
+                    :post="$post"
+                    :status="$latestAiAnalysisStatus"
+                    :completed-version="$latestCompletedAiVersion"
+                />
+            @endcan
 
             <a href="{{ route('admin.reddit-posts.index') }}" class="btn btn-sm btn-light">
                 All posts

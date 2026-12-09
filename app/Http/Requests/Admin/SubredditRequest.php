@@ -13,7 +13,7 @@ class SubredditRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->user()?->isAdministrator() === true;
+        return $this->user()?->can('subreddits.manage') === true;
     }
 
     /**

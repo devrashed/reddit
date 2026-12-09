@@ -49,6 +49,8 @@ class AccountDeletionRequestController extends Controller
 
     public function approve(Request $request, AccountDeletionRequest $deletionRequest, AccountDeletionService $service): RedirectResponse
     {
+        abort_unless($request->user()?->can('account_deletions.approve'), 403);
+
         $service->approve($deletionRequest, $request->user());
 
         return redirect()->route('admin.account-deletions.show', $deletionRequest)
@@ -57,6 +59,8 @@ class AccountDeletionRequestController extends Controller
 
     public function execute(Request $request, AccountDeletionRequest $deletionRequest, AccountDeletionService $service): RedirectResponse
     {
+        abort_unless($request->user()?->can('account_deletions.execute'), 403);
+
         $service->execute($deletionRequest, $request->user());
 
         return redirect()->route('admin.account-deletions.show', $deletionRequest)

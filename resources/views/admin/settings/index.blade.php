@@ -158,13 +158,15 @@
                                     @enderror
                                 </div>
                                 @if ($apiKeyConfigured)
-                                    <button type="button"
-                                            class="btn btn-sm btn-outline-secondary mt-2"
-                                            data-reveal-ai-key
-                                            data-url="{{ route('admin.settings.reveal-api-key') }}">
-                                        <i class="bi bi-key me-1" aria-hidden="true"></i>
-                                        Show saved key
-                                    </button>
+                                    @can('settings.reveal_api_key')
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-secondary mt-2"
+                                                data-reveal-ai-key
+                                                data-url="{{ route('admin.settings.reveal-api-key') }}">
+                                            <i class="bi bi-key me-1" aria-hidden="true"></i>
+                                            Show saved key
+                                        </button>
+                                    @endcan
                                 @endif
                                 <div class="form-text">
                                     Leave blank to keep the current saved key. If no encrypted key is saved, the server
@@ -251,12 +253,20 @@
                 </div>
 
                 <div class="d-flex flex-wrap gap-2 mt-4">
-                    <button type="submit" class="btn btn-primary" data-submit-once>
-                        <i class="bi bi-check2 me-1" aria-hidden="true"></i> Save settings
-                    </button>
-                    <a href="{{ route('admin.collection-logs.index') }}" class="btn btn-light">
-                        View collection logs
-                    </a>
+                    @can('settings.update')
+                        <button type="submit" class="btn btn-primary" data-submit-once>
+                            <i class="bi bi-check2 me-1" aria-hidden="true"></i> Save settings
+                        </button>
+                    @else
+                        <span class="badge rounded-pill badge-soft-secondary align-self-center">
+                            Read-only access
+                        </span>
+                    @endcan
+                    @can('collection_logs.view')
+                        <a href="{{ route('admin.collection-logs.index') }}" class="btn btn-light">
+                            View collection logs
+                        </a>
+                    @endcan
                 </div>
             </div>
         </div>

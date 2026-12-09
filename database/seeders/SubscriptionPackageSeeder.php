@@ -55,7 +55,7 @@ class SubscriptionPackageSeeder extends Seeder
         ];
 
         foreach ($packages as $package) {
-            SubscriptionPackage::query()->updateOrCreate(
+            SubscriptionPackage::query()->firstOrCreate(
                 ['slug' => $package['slug']],
                 $package
             );

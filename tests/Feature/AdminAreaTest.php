@@ -33,6 +33,7 @@ class AdminAreaTest extends TestCase
             '/admin/ai-analysis' => 'AI Analysis',
             '/admin/collection-logs' => 'Collection Logs',
             '/admin/users' => 'Registered users',
+            '/admin/packages' => 'Subscription packages',
             '/admin/subscriptions' => 'Subscription records',
             '/admin/change-password' => 'Change Password',
             '/admin/settings' => 'Settings',
@@ -63,6 +64,7 @@ class AdminAreaTest extends TestCase
                 'AI Analysis',
                 'Collection Logs',
                 'Users',
+                'Packages',
                 'Subscriptions',
                 'Settings',
             ]);

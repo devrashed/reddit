@@ -60,8 +60,7 @@ class HomePageTest extends TestCase
             ->assertSee('href="'.route('privacy-policy').'"', false)
             ->assertSee('href="'.route('terms-and-conditions').'"', false)
             ->assertSee('href="'.url('/#features').'"', false)
-            ->assertSee('href="'.url('/#pricing').'"', false)
-            ->assertSee('mailto:', false);
+            ->assertSee('href="'.url('/#pricing').'"', false);
     }
 
     public function test_homepage_includes_desktop_and_mobile_responsive_markers(): void

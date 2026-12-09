@@ -1,7 +1,3 @@
-@php
-    $contactEmail = config('admin.email', 'admin@example.com');
-@endphp
-
 <x-layouts.public title="Find real problems. Discover your next SaaS opportunity.">
     <section class="hero" id="home">
         <div class="container">
@@ -140,7 +136,7 @@
             <div class="text-center mx-auto mb-5" style="max-width: 720px;">
                 <div class="section-label">Pricing</div>
                 <h2 class="section-heading mx-auto">Simple access. Manual activation.</h2>
-                <p class="section-copy mx-auto">Both plans currently include the same platform features. Choose the billing option that fits your timeline.</p>
+                <p class="section-copy mx-auto">Each package includes the platform features listed on its card. Choose the billing option that fits your timeline.</p>
             </div>
             <div class="row g-4 justify-content-center">
                 @forelse ($packages as $package)
@@ -166,10 +162,17 @@
                                     <li><i class="bi bi-check-circle-fill" aria-hidden="true"></i><span>{{ $feature }}</span></li>
                                 @endforeach
                             </ul>
-                            <a href="mailto:{{ $contactEmail }}?subject={{ rawurlencode($package->name.' subscription request') }}"
-                               class="btn {{ $package->is_featured ? 'btn-primary' : 'btn-outline-primary' }} w-100">
-                                {{ $package->ctaLabel() }}
-                            </a>
+                            @auth
+                                <a href="{{ route('account.show') }}#plans"
+                                   class="btn {{ $package->is_featured ? 'btn-primary' : 'btn-outline-primary' }} w-100">
+                                    {{ $package->ctaLabel() }}
+                                </a>
+                            @else
+                                <a href="{{ route('register') }}"
+                                   class="btn {{ $package->is_featured ? 'btn-primary' : 'btn-outline-primary' }} w-100">
+                                    {{ $package->ctaLabel() }}
+                                </a>
+                            @endauth
                         </div>
                     </div>
                 @empty
@@ -207,16 +210,16 @@
                             <div id="faqTwo" class="accordion-collapse collapse" data-bs-parent="#homeFaq"><div class="accordion-body">An administrator manually selects a qualified post and runs DeepSeek analysis. The AI report identifies pain points, frustrations, solution gaps, target audiences, and potential product ideas. Reports are saved and versioned.</div></div>
                         </div>
                         <div class="accordion-item">
-                            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqThree" aria-expanded="false" aria-controls="faqThree">What is included in the Starter Package?</button></h3>
-                            <div id="faqThree" class="accordion-collapse collapse" data-bs-parent="#homeFaq"><div class="accordion-body">Starter is a monthly plan with access to the platform, Reddit opportunity discovery, AI pain point analysis, business opportunity reports, and the standard dashboard.</div></div>
+                            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqThree" aria-expanded="false" aria-controls="faqThree">What is included in a package?</button></h3>
+                            <div id="faqThree" class="accordion-collapse collapse" data-bs-parent="#homeFaq"><div class="accordion-body">Each package card lists the features included with that plan. Package features are managed by the administrator and may differ between packages.</div></div>
                         </div>
                         <div class="accordion-item">
-                            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqFour" aria-expanded="false" aria-controls="faqFour">What is included in the Lifetime Package?</button></h3>
-                            <div id="faqFour" class="accordion-collapse collapse" data-bs-parent="#homeFaq"><div class="accordion-body">Lifetime is a one-time plan with lifetime platform access, Reddit opportunity discovery, AI pain point analysis, business opportunity reports, and the standard dashboard.</div></div>
+                            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqFour" aria-expanded="false" aria-controls="faqFour">Can packages change?</button></h3>
+                            <div id="faqFour" class="accordion-collapse collapse" data-bs-parent="#homeFaq"><div class="accordion-body">Yes. Administrators can update package names, prices, descriptions, and features. The currently active packages are always shown on this page and in your account.</div></div>
                         </div>
                         <div class="accordion-item">
                             <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqFive" aria-expanded="false" aria-controls="faqFive">How do I activate my subscription?</button></h3>
-                            <div id="faqFive" class="accordion-collapse collapse" data-bs-parent="#homeFaq"><div class="accordion-body">Contact the administrator and request the Starter or Lifetime plan. The administrator activates the subscription manually from the admin dashboard. Once activated, your account can access the platform.</div></div>
+                            <div id="faqFive" class="accordion-collapse collapse" data-bs-parent="#homeFaq"><div class="accordion-body">Create an account, choose an available package from your account page, and the administrator will review and activate the subscription manually.</div></div>
                         </div>
                         <div class="accordion-item">
                             <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqSix" aria-expanded="false" aria-controls="faqSix">Is payment processed automatically?</button></h3>

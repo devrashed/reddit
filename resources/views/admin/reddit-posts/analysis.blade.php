@@ -24,14 +24,16 @@
         <x-slot:actions>
             <x-ai-analysis-badge :status="$analysis->analysis_status" />
 
-            <button type="button"
-                    class="btn btn-sm btn-outline-secondary"
-                    data-reanalyze-post
-                    data-url="{{ route('admin.reddit-posts.reanalyze', $post) }}"
-                    data-post-title="{{ $post->title }}">
-                <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>
-                Re-analyze
-            </button>
+            @can('posts.analyze')
+                <button type="button"
+                        class="btn btn-sm btn-outline-secondary"
+                        data-reanalyze-post
+                        data-url="{{ route('admin.reddit-posts.reanalyze', $post) }}"
+                        data-post-title="{{ $post->title }}">
+                    <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>
+                    Re-analyze
+                </button>
+            @endcan
 
             <a href="{{ route('admin.reddit-posts.show', $post) }}" class="btn btn-sm btn-light">
                 Back to post

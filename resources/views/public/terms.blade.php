@@ -17,9 +17,9 @@
 
                 <h2>Subscriptions</h2>
                 <p>
-                    Starter and Lifetime access are activated manually by the administrator. Feature access
-                    follows the active subscription recorded on your account. This version does not process
-                    automatic payments.
+                    Subscription access is activated manually by the administrator. Feature access follows
+                    the active package recorded on your account. This version does not process automatic
+                    payments.
                 </p>
 
                 <h2>AI content</h2>

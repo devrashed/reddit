@@ -18,40 +18,44 @@
             <x-slot:actions>
                 <x-subreddit-status-badge :status="$subreddit->status" />
 
-                <a href="{{ route('admin.subreddits.edit', $subreddit) }}" class="btn btn-sm btn-outline-secondary">
-                    <i class="bi bi-pencil me-1" aria-hidden="true"></i> Edit
-                </a>
+                @can('subreddits.manage')
+                    <a href="{{ route('admin.subreddits.edit', $subreddit) }}" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-pencil me-1" aria-hidden="true"></i> Edit
+                    </a>
 
-                <form method="POST"
-                      action="{{ route('admin.subreddits.status', $subreddit) }}"
-                      class="d-inline-flex"
-                      data-subreddit-status-form>
-                    @csrf
-                    @method('PATCH')
-                    <input type="hidden" name="status" value="{{ $subreddit->status->toggle()->value }}">
+                    <form method="POST"
+                          action="{{ route('admin.subreddits.status', $subreddit) }}"
+                          class="d-inline-flex"
+                          data-subreddit-status-form>
+                        @csrf
+                        @method('PATCH')
+                        <input type="hidden" name="status" value="{{ $subreddit->status->toggle()->value }}">
 
-                    <button type="submit"
-                            class="btn btn-sm btn-outline-secondary"
-                            data-subreddit-toggle
-                            data-url="{{ route('admin.subreddits.status', $subreddit) }}"
-                            data-name="{{ $subreddit->name }}"
-                            title="{{ $subreddit->status->toggleLabel() }} r/{{ $subreddit->name }}"
-                            aria-label="{{ $subreddit->status->toggleLabel() }} r/{{ $subreddit->name }}">
-                        <i class="bi {{ $subreddit->status->toggleIcon() }}" data-subreddit-toggle-icon aria-hidden="true"></i>
-                        <span class="ms-1" data-subreddit-toggle-label>{{ $subreddit->status->toggleLabel() }}</span>
-                    </button>
-                </form>
+                        <button type="submit"
+                                class="btn btn-sm btn-outline-secondary"
+                                data-subreddit-toggle
+                                data-url="{{ route('admin.subreddits.status', $subreddit) }}"
+                                data-name="{{ $subreddit->name }}"
+                                title="{{ $subreddit->status->toggleLabel() }} r/{{ $subreddit->name }}"
+                                aria-label="{{ $subreddit->status->toggleLabel() }} r/{{ $subreddit->name }}">
+                            <i class="bi {{ $subreddit->status->toggleIcon() }}" data-subreddit-toggle-icon aria-hidden="true"></i>
+                            <span class="ms-1" data-subreddit-toggle-label>{{ $subreddit->status->toggleLabel() }}</span>
+                        </button>
+                    </form>
+                @endcan
 
-                <form method="POST" action="{{ route('admin.subreddits.destroy', $subreddit) }}" class="d-inline-flex">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit"
-                            class="btn btn-sm btn-outline-danger"
-                            data-confirm="{{ $deleteConfirmation }}"
-                            data-confirm-button="Delete subreddit">
-                        <i class="bi bi-trash me-1" aria-hidden="true"></i> Delete
-                    </button>
-                </form>
+                @can('subreddits.delete')
+                    <form method="POST" action="{{ route('admin.subreddits.destroy', $subreddit) }}" class="d-inline-flex">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit"
+                                class="btn btn-sm btn-outline-danger"
+                                data-confirm="{{ $deleteConfirmation }}"
+                                data-confirm-button="Delete subreddit">
+                            <i class="bi bi-trash me-1" aria-hidden="true"></i> Delete
+                        </button>
+                    </form>
+                @endcan
             </x-slot:actions>
         </x-page-header>
 

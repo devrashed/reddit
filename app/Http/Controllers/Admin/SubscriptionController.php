@@ -19,7 +19,9 @@ class SubscriptionController extends Controller
 {
     public function index(Request $request, SubscriptionService $service): View
     {
-        $service->expireOverdue();
+        if ($request->user()?->can('subscriptions.expire')) {
+            $service->expireOverdue();
+        }
 
         $filters = $request->validate([
             'status' => ['nullable', Rule::in(array_column(SubscriptionStatus::cases(), 'value'))],
@@ -51,9 +53,9 @@ class SubscriptionController extends Controller
         ]);
     }
 
-    public function show(Subscription $subscription, SubscriptionService $service): View
+    public function show(Request $request, Subscription $subscription, SubscriptionService $service): View
     {
-        if ($subscription->user) {
+        if ($request->user()?->can('subscriptions.expire') && $subscription->user) {
             $service->expireOverdueForUser($subscription->user);
         }
 
@@ -120,8 +122,10 @@ class SubscriptionController extends Controller
             ->with('success', 'Subscription renewed successfully.');
     }
 
-    public function expire(SubscriptionService $service): RedirectResponse
+    public function expire(Request $request, SubscriptionService $service): RedirectResponse
     {
+        abort_unless($request->user()?->can('subscriptions.expire'), 403);
+
         $count = $service->expireOverdue();
 
         return back()->with('success', "{$count} overdue subscription(s) marked as expired.");

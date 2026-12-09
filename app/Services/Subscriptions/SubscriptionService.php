@@ -91,6 +91,7 @@ class SubscriptionService
                 'activated_at' => $activatedAt,
                 'activated_by' => $admin->id,
                 'admin_note' => $note,
+                'package_snapshot' => $locked->package->toSnapshot(),
             ])->save();
 
             return $locked->refresh();

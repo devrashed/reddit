@@ -36,6 +36,21 @@ class UserFactory extends Factory
     }
 
     /**
+     * Build the model without applying mass-assignment guards.
+     *
+     * Factory states intentionally include server-managed attributes such as
+     * usertype; explicit guard bypass keeps test fixtures faithful.
+     */
+    public function newModel(array $attributes = [])
+    {
+        $user = new User;
+
+        $user->forceFill($attributes);
+
+        return $user;
+    }
+
+    /**
      * Indicate that the model's email address should be unverified.
      */
     public function unverified(): static

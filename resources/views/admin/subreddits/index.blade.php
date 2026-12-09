@@ -6,9 +6,11 @@
         subtitle="Manage the Reddit communities used for discovery."
     >
         <x-slot:actions>
-            <a href="{{ route('admin.subreddits.create') }}" class="btn btn-primary">
-                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Add Subreddit
-            </a>
+            @can('subreddits.manage')
+                <a href="{{ route('admin.subreddits.create') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Add Subreddit
+                </a>
+            @endcan
         </x-slot:actions>
     </x-page-header>
 
@@ -63,11 +65,13 @@
                     </div>
                 @else
                     No subreddits have been added yet.
-                    <div class="mt-3">
-                        <a href="{{ route('admin.subreddits.create') }}" class="btn btn-sm btn-primary">
-                            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Add your first subreddit
-                        </a>
-                    </div>
+                    @can('subreddits.manage')
+                        <div class="mt-3">
+                            <a href="{{ route('admin.subreddits.create') }}" class="btn btn-sm btn-primary">
+                                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Add your first subreddit
+                            </a>
+                        </div>
+                    @endcan
                 @endif
             </div>
         @else
@@ -117,43 +121,47 @@
                                             <i class="bi bi-eye" aria-hidden="true"></i>
                                         </a>
 
-                                        <a href="{{ route('admin.subreddits.edit', $subreddit) }}"
-                                           class="btn btn-sm btn-outline-secondary"
-                                           title="Edit r/{{ $subreddit->name }}"
-                                           aria-label="Edit r/{{ $subreddit->name }}">
-                                            <i class="bi bi-pencil" aria-hidden="true"></i>
-                                        </a>
+                                        @can('subreddits.manage')
+                                            <a href="{{ route('admin.subreddits.edit', $subreddit) }}"
+                                               class="btn btn-sm btn-outline-secondary"
+                                               title="Edit r/{{ $subreddit->name }}"
+                                               aria-label="Edit r/{{ $subreddit->name }}">
+                                                <i class="bi bi-pencil" aria-hidden="true"></i>
+                                            </a>
 
-                                        <form method="POST"
-                                              action="{{ route('admin.subreddits.status', $subreddit) }}"
-                                              data-subreddit-status-form>
-                                            @csrf
-                                            @method('PATCH')
-                                            <input type="hidden" name="status" value="{{ $subreddit->status->toggle()->value }}">
+                                            <form method="POST"
+                                                  action="{{ route('admin.subreddits.status', $subreddit) }}"
+                                                  data-subreddit-status-form>
+                                                @csrf
+                                                @method('PATCH')
+                                                <input type="hidden" name="status" value="{{ $subreddit->status->toggle()->value }}">
 
-                                            <button type="submit"
-                                                    class="btn btn-sm btn-outline-secondary"
-                                                    data-subreddit-toggle
-                                                    data-url="{{ route('admin.subreddits.status', $subreddit) }}"
-                                                    data-name="{{ $subreddit->name }}"
-                                                    title="{{ $subreddit->status->toggleLabel() }} r/{{ $subreddit->name }}"
-                                                    aria-label="{{ $subreddit->status->toggleLabel() }} r/{{ $subreddit->name }}">
-                                                <i class="bi {{ $subreddit->status->toggleIcon() }}" data-subreddit-toggle-icon aria-hidden="true"></i>
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-outline-secondary"
+                                                        data-subreddit-toggle
+                                                        data-url="{{ route('admin.subreddits.status', $subreddit) }}"
+                                                        data-name="{{ $subreddit->name }}"
+                                                        title="{{ $subreddit->status->toggleLabel() }} r/{{ $subreddit->name }}"
+                                                        aria-label="{{ $subreddit->status->toggleLabel() }} r/{{ $subreddit->name }}">
+                                                    <i class="bi {{ $subreddit->status->toggleIcon() }}" data-subreddit-toggle-icon aria-hidden="true"></i>
+                                                </button>
+                                            </form>
+                                        @endcan
+
+                                        @can('subreddits.delete')
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-danger"
+                                                    data-confirm="{{ $deleteConfirmation }}"
+                                                    data-confirm-button="Delete subreddit"
+                                                    data-confirm-ajax="{{ route('admin.subreddits.destroy', $subreddit) }}"
+                                                    data-confirm-method="DELETE"
+                                                    data-confirm-remove="#subreddit-row-{{ $subreddit->id }}"
+                                                    data-confirm-count="#subredditTotalCount"
+                                                    title="Delete r/{{ $subreddit->name }}"
+                                                    aria-label="Delete r/{{ $subreddit->name }}">
+                                                <i class="bi bi-trash" aria-hidden="true"></i>
                                             </button>
-                                        </form>
-
-                                        <button type="button"
-                                                class="btn btn-sm btn-outline-danger"
-                                                data-confirm="{{ $deleteConfirmation }}"
-                                                data-confirm-button="Delete subreddit"
-                                                data-confirm-ajax="{{ route('admin.subreddits.destroy', $subreddit) }}"
-                                                data-confirm-method="DELETE"
-                                                data-confirm-remove="#subreddit-row-{{ $subreddit->id }}"
-                                                data-confirm-count="#subredditTotalCount"
-                                                title="Delete r/{{ $subreddit->name }}"
-                                                aria-label="Delete r/{{ $subreddit->name }}">
-                                            <i class="bi bi-trash" aria-hidden="true"></i>
-                                        </button>
+                                        @endcan
                                     </div>
                                 </td>
                             </tr>

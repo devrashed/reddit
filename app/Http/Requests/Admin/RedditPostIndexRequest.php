@@ -12,7 +12,7 @@ class RedditPostIndexRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->isAdministrator() === true;
+        return $this->user()?->can('posts.view') === true;
     }
 
     protected function prepareForValidation(): void

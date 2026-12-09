@@ -12,11 +12,12 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Concerns\FakesFailingMail;
+use Tests\Concerns\InteractsWithAdmins;
 use Tests\TestCase;
 
 class MemberEmailVerificationEnforcementTest extends TestCase
 {
-    use FakesFailingMail, RefreshDatabase;
+    use FakesFailingMail, InteractsWithAdmins, RefreshDatabase;
 
     protected function setUp(): void
     {
@@ -101,7 +102,7 @@ class MemberEmailVerificationEnforcementTest extends TestCase
     public function test_administrators_are_not_affected_by_member_enforcement(): void
     {
         config(['auth.email_verification' => true]);
-        $admin = User::factory()->create(['usertype' => 'Administrator']);
+        $admin = $this->adminUser();
 
         $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk();
         $this->actingAs($admin)->get(route('billing'))->assertRedirect(route('admin.dashboard'));

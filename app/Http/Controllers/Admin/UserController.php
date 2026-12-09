@@ -18,7 +18,9 @@ class UserController extends Controller
 {
     public function index(Request $request, SubscriptionService $service): View
     {
-        $service->expireOverdue();
+        if ($request->user()?->can('subscriptions.expire')) {
+            $service->expireOverdue();
+        }
 
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:255'],

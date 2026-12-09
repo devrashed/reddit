@@ -162,24 +162,26 @@
             <div class="d-flex align-items-center gap-2">
                 <small class="text-muted d-none d-sm-inline">Qualified and pending posts</small>
 
-                <form method="POST"
-                      action="{{ route('admin.reddit-posts.bulk-destroy') }}"
-                      id="bulkDeletePostsForm">
-                    @csrf
-                    @method('DELETE')
+                @can('posts.delete')
+                    <form method="POST"
+                          action="{{ route('admin.reddit-posts.bulk-destroy') }}"
+                          id="bulkDeletePostsForm">
+                        @csrf
+                        @method('DELETE')
 
-                    <button type="submit"
-                            id="bulkDeletePostsButton"
-                            class="btn btn-sm btn-outline-danger"
-                            data-confirm="Delete the selected Reddit posts? This action cannot be undone."
-                            data-confirm-button="Delete selected posts"
-                            data-confirm-variant="danger"
-                            disabled>
-                        <i class="bi bi-trash me-1" aria-hidden="true"></i>
-                        Delete selected
-                        <span data-selected-count>(0)</span>
-                    </button>
-                </form>
+                        <button type="submit"
+                                id="bulkDeletePostsButton"
+                                class="btn btn-sm btn-outline-danger"
+                                data-confirm="Delete the selected Reddit posts? This action cannot be undone."
+                                data-confirm-button="Delete selected posts"
+                                data-confirm-variant="danger"
+                                disabled>
+                            <i class="bi bi-trash me-1" aria-hidden="true"></i>
+                            Delete selected
+                            <span data-selected-count>(0)</span>
+                        </button>
+                    </form>
+                @endcan
             </div>
         </div>
 

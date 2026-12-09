@@ -8,7 +8,7 @@ class RejectAccountDeletionRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->isAdministrator() === true;
+        return $this->user()?->can('account_deletions.reject') === true;
     }
 
     /**

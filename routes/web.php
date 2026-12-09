@@ -7,6 +7,7 @@ use App\Http\Controllers\AccountProfileController;
 use App\Http\Controllers\AccountStatusController;
 use App\Http\Controllers\AccountSubscriptionController;
 use App\Http\Controllers\Admin\AccountDeletionRequestController;
+use App\Http\Controllers\Admin\AdministratorController;
 use App\Http\Controllers\Admin\AiAnalysisController;
 use App\Http\Controllers\Admin\BusinessIdeaController;
 use App\Http\Controllers\Admin\ChangePasswordController;
@@ -15,9 +16,11 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PainPointController;
 use App\Http\Controllers\Admin\RedditImportController;
 use App\Http\Controllers\Admin\RedditPostController;
+use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\SubredditController;
 use App\Http\Controllers\Admin\SubscriptionController;
+use App\Http\Controllers\Admin\SubscriptionPackageController;
 use App\Http\Controllers\Admin\SystemStatusController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
@@ -168,60 +171,201 @@ Route::middleware($adminMiddleware)
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
-        Route::get('/', DashboardController::class)->name('dashboard');
+        Route::get('/', DashboardController::class)
+            ->middleware('permission:dashboard.view')
+            ->name('dashboard');
 
-        Route::get('reddit-posts', [RedditPostController::class, 'index'])->name('reddit-posts.index');
-        Route::get('reddit-posts/{redditPost}', [RedditPostController::class, 'show'])->name('reddit-posts.show');
-        Route::get('reddit-posts/{redditPost}/analysis', [RedditPostController::class, 'analysis'])->name('reddit-posts.analysis');
-        Route::post('reddit-posts/{redditPost}/analyze', [RedditPostController::class, 'analyze'])->name('reddit-posts.analyze');
-        Route::post('reddit-posts/{redditPost}/reanalyze', [RedditPostController::class, 'reanalyze'])->name('reddit-posts.reanalyze');
+        Route::get('reddit-posts', [RedditPostController::class, 'index'])
+            ->middleware('permission:posts.view')
+            ->name('reddit-posts.index');
+        Route::get('reddit-posts/{redditPost}', [RedditPostController::class, 'show'])
+            ->middleware('permission:posts.view')
+            ->name('reddit-posts.show');
+        Route::get('reddit-posts/{redditPost}/analysis', [RedditPostController::class, 'analysis'])
+            ->middleware('permission:posts.view')
+            ->name('reddit-posts.analysis');
+        Route::post('reddit-posts/{redditPost}/analyze', [RedditPostController::class, 'analyze'])
+            ->middleware('permission:posts.analyze')
+            ->name('reddit-posts.analyze');
+        Route::post('reddit-posts/{redditPost}/reanalyze', [RedditPostController::class, 'reanalyze'])
+            ->middleware('permission:posts.analyze')
+            ->name('reddit-posts.reanalyze');
 
-        Route::delete('reddit-posts/bulk', [RedditPostController::class, 'bulkDestroy'])->name('reddit-posts.bulk-destroy');
-        Route::delete('reddit-posts/{redditPost}', [RedditPostController::class, 'destroy'])->name('reddit-posts.destroy');
+        Route::delete('reddit-posts/bulk', [RedditPostController::class, 'bulkDestroy'])
+            ->middleware('permission:posts.delete')
+            ->name('reddit-posts.bulk-destroy');
+        Route::delete('reddit-posts/{redditPost}', [RedditPostController::class, 'destroy'])
+            ->middleware('permission:posts.delete')
+            ->name('reddit-posts.destroy');
 
-        Route::get('pain-points', [PainPointController::class, 'index'])->name('pain-points.index');
-        Route::get('pain-points/{painPoint}', [PainPointController::class, 'show'])->name('pain-points.show');
-        Route::get('business-ideas', [BusinessIdeaController::class, 'index'])->name('business-ideas.index');
-        Route::get('business-ideas/{businessIdea}', [BusinessIdeaController::class, 'show'])->name('business-ideas.show');
+        Route::get('pain-points', [PainPointController::class, 'index'])
+            ->middleware('permission:pain_points.view')
+            ->name('pain-points.index');
+        Route::get('pain-points/{painPoint}', [PainPointController::class, 'show'])
+            ->middleware('permission:pain_points.view')
+            ->name('pain-points.show');
+        Route::get('business-ideas', [BusinessIdeaController::class, 'index'])
+            ->middleware('permission:business_ideas.view')
+            ->name('business-ideas.index');
+        Route::get('business-ideas/{businessIdea}', [BusinessIdeaController::class, 'show'])
+            ->middleware('permission:business_ideas.view')
+            ->name('business-ideas.show');
 
-        Route::get('subreddits', [SubredditController::class, 'index'])->name('subreddits.index');
-        Route::get('subreddits/create', [SubredditController::class, 'create'])->name('subreddits.create');
-        Route::post('subreddits', [SubredditController::class, 'store'])->name('subreddits.store');
-        Route::get('subreddits/{subreddit}', [SubredditController::class, 'show'])->name('subreddits.show');
-        Route::get('subreddits/{subreddit}/edit', [SubredditController::class, 'edit'])->name('subreddits.edit');
-        Route::put('subreddits/{subreddit}', [SubredditController::class, 'update'])->name('subreddits.update');
-        Route::patch('subreddits/{subreddit}/status', [SubredditController::class, 'updateStatus'])->name('subreddits.status');
-        Route::delete('subreddits/{subreddit}', [SubredditController::class, 'destroy'])->name('subreddits.destroy');
+        Route::get('subreddits', [SubredditController::class, 'index'])
+            ->middleware('permission:subreddits.view')
+            ->name('subreddits.index');
+        Route::get('subreddits/create', [SubredditController::class, 'create'])
+            ->middleware('permission:subreddits.manage')
+            ->name('subreddits.create');
+        Route::post('subreddits', [SubredditController::class, 'store'])
+            ->middleware('permission:subreddits.manage')
+            ->name('subreddits.store');
+        Route::get('subreddits/{subreddit}', [SubredditController::class, 'show'])
+            ->middleware('permission:subreddits.view')
+            ->name('subreddits.show');
+        Route::get('subreddits/{subreddit}/edit', [SubredditController::class, 'edit'])
+            ->middleware('permission:subreddits.manage')
+            ->name('subreddits.edit');
+        Route::put('subreddits/{subreddit}', [SubredditController::class, 'update'])
+            ->middleware('permission:subreddits.manage')
+            ->name('subreddits.update');
+        Route::patch('subreddits/{subreddit}/status', [SubredditController::class, 'updateStatus'])
+            ->middleware('permission:subreddits.manage')
+            ->name('subreddits.status');
+        Route::delete('subreddits/{subreddit}', [SubredditController::class, 'destroy'])
+            ->middleware('permission:subreddits.delete')
+            ->name('subreddits.destroy');
 
-        Route::get('reddit-import', [RedditImportController::class, 'index'])->name('reddit-import.index');
-        Route::post('reddit-import', [RedditImportController::class, 'store'])->name('reddit-import.store');
+        Route::get('reddit-import', [RedditImportController::class, 'index'])
+            ->middleware('permission:imports.view')
+            ->name('reddit-import.index');
+        Route::post('reddit-import', [RedditImportController::class, 'store'])
+            ->middleware('permission:imports.run')
+            ->name('reddit-import.store');
 
-        Route::get('ai-analysis', [AiAnalysisController::class, 'index'])->name('ai-analysis.index');
-        Route::get('collection-logs', [CollectionLogController::class, 'index'])->name('collection-logs.index');
+        Route::get('ai-analysis', [AiAnalysisController::class, 'index'])
+            ->middleware('permission:ai_analysis.view')
+            ->name('ai-analysis.index');
+        Route::get('collection-logs', [CollectionLogController::class, 'index'])
+            ->middleware('permission:collection_logs.view')
+            ->name('collection-logs.index');
 
-        Route::get('users', [UserController::class, 'index'])->name('users.index');
-        Route::patch('users/{user}/status', [UserController::class, 'updateStatus'])->name('users.status');
+        Route::get('users', [UserController::class, 'index'])
+            ->middleware('permission:users.view')
+            ->name('users.index');
+        Route::patch('users/{user}/status', [UserController::class, 'updateStatus'])
+            ->middleware('permission:users.status')
+            ->name('users.status');
 
-        Route::get('account-deletions', [AccountDeletionRequestController::class, 'index'])->name('account-deletions.index');
-        Route::get('account-deletions/{deletionRequest}', [AccountDeletionRequestController::class, 'show'])->name('account-deletions.show');
-        Route::post('account-deletions/{deletionRequest}/approve', [AccountDeletionRequestController::class, 'approve'])->name('account-deletions.approve');
-        Route::post('account-deletions/{deletionRequest}/execute', [AccountDeletionRequestController::class, 'execute'])->name('account-deletions.execute');
-        Route::post('account-deletions/{deletionRequest}/reject', [AccountDeletionRequestController::class, 'reject'])->name('account-deletions.reject');
+        Route::get('administrators', [AdministratorController::class, 'index'])
+            ->middleware('permission:admins.manage')
+            ->name('administrators.index');
+        Route::get('administrators/create', [AdministratorController::class, 'create'])
+            ->middleware('permission:admins.manage')
+            ->name('administrators.create');
+        Route::post('administrators', [AdministratorController::class, 'store'])
+            ->middleware('permission:admins.manage')
+            ->name('administrators.store');
+        Route::get('administrators/{user}/edit', [AdministratorController::class, 'edit'])
+            ->middleware('permission:admins.manage')
+            ->name('administrators.edit');
+        Route::put('administrators/{user}', [AdministratorController::class, 'update'])
+            ->middleware('permission:admins.manage')
+            ->name('administrators.update');
+        Route::patch('administrators/{user}/status', [AdministratorController::class, 'updateStatus'])
+            ->middleware('permission:admins.manage')
+            ->name('administrators.status');
 
-        Route::get('subscriptions', [SubscriptionController::class, 'index'])->name('subscriptions.index');
-        Route::post('subscriptions/expire-overdue', [SubscriptionController::class, 'expire'])->name('subscriptions.expire');
-        Route::get('subscriptions/{subscription}', [SubscriptionController::class, 'show'])->name('subscriptions.show');
-        Route::post('subscriptions/{subscription}/activate', [SubscriptionController::class, 'activate'])->name('subscriptions.activate');
-        Route::post('subscriptions/{subscription}/reject', [SubscriptionController::class, 'reject'])->name('subscriptions.reject');
-        Route::post('subscriptions/{subscription}/cancel', [SubscriptionController::class, 'cancel'])->name('subscriptions.cancel');
-        Route::post('subscriptions/{subscription}/renew', [SubscriptionController::class, 'renew'])->name('subscriptions.renew');
+        Route::get('roles', [RoleController::class, 'index'])
+            ->middleware('permission:roles.view')
+            ->name('roles.index');
+        Route::get('roles/create', [RoleController::class, 'create'])
+            ->middleware('permission:roles.manage')
+            ->name('roles.create');
+        Route::post('roles', [RoleController::class, 'store'])
+            ->middleware('permission:roles.manage')
+            ->name('roles.store');
+        Route::get('roles/{role}/edit', [RoleController::class, 'edit'])
+            ->middleware('permission:roles.view')
+            ->name('roles.edit');
+        Route::put('roles/{role}', [RoleController::class, 'update'])
+            ->middleware('permission:roles.manage')
+            ->name('roles.update');
+        Route::delete('roles/{role}', [RoleController::class, 'destroy'])
+            ->middleware('permission:roles.manage')
+            ->name('roles.destroy');
+
+        Route::get('packages', [SubscriptionPackageController::class, 'index'])
+            ->middleware('permission:packages.view')
+            ->name('packages.index');
+        Route::get('packages/create', [SubscriptionPackageController::class, 'create'])
+            ->middleware('permission:packages.manage')
+            ->name('packages.create');
+        Route::post('packages', [SubscriptionPackageController::class, 'store'])
+            ->middleware('permission:packages.manage')
+            ->name('packages.store');
+        Route::get('packages/{package}/edit', [SubscriptionPackageController::class, 'edit'])
+            ->middleware('permission:packages.manage')
+            ->name('packages.edit');
+        Route::put('packages/{package}', [SubscriptionPackageController::class, 'update'])
+            ->middleware('permission:packages.manage')
+            ->name('packages.update');
+        Route::patch('packages/{package}/status', [SubscriptionPackageController::class, 'updateStatus'])
+            ->middleware('permission:packages.status')
+            ->name('packages.status');
+
+        Route::get('account-deletions', [AccountDeletionRequestController::class, 'index'])
+            ->middleware('permission:account_deletions.view')
+            ->name('account-deletions.index');
+        Route::get('account-deletions/{deletionRequest}', [AccountDeletionRequestController::class, 'show'])
+            ->middleware('permission:account_deletions.view')
+            ->name('account-deletions.show');
+        Route::post('account-deletions/{deletionRequest}/approve', [AccountDeletionRequestController::class, 'approve'])
+            ->middleware('permission:account_deletions.approve')
+            ->name('account-deletions.approve');
+        Route::post('account-deletions/{deletionRequest}/execute', [AccountDeletionRequestController::class, 'execute'])
+            ->middleware('permission:account_deletions.execute')
+            ->name('account-deletions.execute');
+        Route::post('account-deletions/{deletionRequest}/reject', [AccountDeletionRequestController::class, 'reject'])
+            ->middleware('permission:account_deletions.reject')
+            ->name('account-deletions.reject');
+
+        Route::get('subscriptions', [SubscriptionController::class, 'index'])
+            ->middleware('permission:subscriptions.view')
+            ->name('subscriptions.index');
+        Route::post('subscriptions/expire-overdue', [SubscriptionController::class, 'expire'])
+            ->middleware('permission:subscriptions.expire')
+            ->name('subscriptions.expire');
+        Route::get('subscriptions/{subscription}', [SubscriptionController::class, 'show'])
+            ->middleware('permission:subscriptions.view')
+            ->name('subscriptions.show');
+        Route::post('subscriptions/{subscription}/activate', [SubscriptionController::class, 'activate'])
+            ->middleware('permission:subscriptions.approve')
+            ->name('subscriptions.activate');
+        Route::post('subscriptions/{subscription}/reject', [SubscriptionController::class, 'reject'])
+            ->middleware('permission:subscriptions.reject')
+            ->name('subscriptions.reject');
+        Route::post('subscriptions/{subscription}/cancel', [SubscriptionController::class, 'cancel'])
+            ->middleware('permission:subscriptions.cancel')
+            ->name('subscriptions.cancel');
+        Route::post('subscriptions/{subscription}/renew', [SubscriptionController::class, 'renew'])
+            ->middleware('permission:subscriptions.renew')
+            ->name('subscriptions.renew');
 
         Route::get('change-password', [ChangePasswordController::class, 'edit'])->name('change-password.edit');
         Route::put('change-password', [ChangePasswordController::class, 'update'])->name('change-password.update');
 
-        Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
-        Route::post('settings/reveal-api-key', [SettingController::class, 'revealApiKey'])->name('settings.reveal-api-key');
-        Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
+        Route::get('settings', [SettingController::class, 'index'])
+            ->middleware('permission:settings.view')
+            ->name('settings.index');
+        Route::post('settings/reveal-api-key', [SettingController::class, 'revealApiKey'])
+            ->middleware('permission:settings.reveal_api_key')
+            ->name('settings.reveal-api-key');
+        Route::put('settings', [SettingController::class, 'update'])
+            ->middleware('permission:settings.update')
+            ->name('settings.update');
 
-        Route::get('system/status', SystemStatusController::class)->name('system.status');
+        Route::get('system/status', SystemStatusController::class)
+            ->middleware('permission:system_status.view')
+            ->name('system.status');
     });

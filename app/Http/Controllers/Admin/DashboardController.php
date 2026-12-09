@@ -42,6 +42,7 @@ class DashboardController extends Controller
                 'icon' => 'bi-collection',
                 'tone' => 'primary',
                 'route' => 'admin.subreddits.index',
+                'permission' => 'subreddits.view',
             ],
             [
                 'label' => 'Active Subreddits',
@@ -49,6 +50,7 @@ class DashboardController extends Controller
                 'icon' => 'bi-broadcast',
                 'tone' => 'success',
                 'route' => 'admin.subreddits.index',
+                'permission' => 'subreddits.view',
             ],
             [
                 'label' => 'Total Reddit Posts',
@@ -56,6 +58,7 @@ class DashboardController extends Controller
                 'icon' => 'bi-file-earmark-text',
                 'tone' => 'primary',
                 'route' => 'admin.reddit-posts.index',
+                'permission' => 'posts.view',
             ],
             [
                 'label' => 'Qualified Posts',
@@ -63,6 +66,7 @@ class DashboardController extends Controller
                 'icon' => 'bi-patch-check',
                 'tone' => 'success',
                 'route' => 'admin.reddit-posts.index',
+                'permission' => 'posts.view',
             ],
             [
                 'label' => 'AI Analyses',
@@ -70,6 +74,7 @@ class DashboardController extends Controller
                 'icon' => 'bi-cpu',
                 'tone' => 'primary',
                 'route' => 'admin.ai-analysis.index',
+                'permission' => 'ai_analysis.view',
             ],
             [
                 'label' => 'Pain Points',
@@ -77,6 +82,7 @@ class DashboardController extends Controller
                 'icon' => 'bi-bandaid',
                 'tone' => 'danger',
                 'route' => 'admin.pain-points.index',
+                'permission' => 'pain_points.view',
             ],
             [
                 'label' => 'Business Ideas',
@@ -84,6 +90,7 @@ class DashboardController extends Controller
                 'icon' => 'bi-lightbulb',
                 'tone' => 'warning',
                 'route' => 'admin.business-ideas.index',
+                'permission' => 'business_ideas.view',
             ],
             [
                 'label' => 'DeepSeek Tokens',
@@ -91,8 +98,16 @@ class DashboardController extends Controller
                 'icon' => 'bi-activity',
                 'tone' => 'info',
                 'route' => 'admin.ai-analysis.index',
+                'permission' => 'ai_analysis.view',
             ],
         ];
+
+        $user = request()->user();
+
+        $metrics = array_values(array_filter(
+            $metrics,
+            fn (array $metric): bool => empty($metric['permission']) || $user?->can($metric['permission'])
+        ));
 
         $recentLogs = CollectionLog::query()
             ->with('subreddit:id,name,display_name')

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\SubscriptionBillingType;
 use App\Enums\SubscriptionStatus;
 use Database\Factories\SubscriptionFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -42,6 +43,7 @@ class Subscription extends Model
             'starts_at' => 'datetime',
             'expires_at' => 'datetime',
             'activated_at' => 'datetime',
+            'package_snapshot' => 'array',
         ];
     }
 
@@ -189,5 +191,106 @@ class Subscription extends Model
         return $this->hasExpiredByTime()
             ? SubscriptionStatus::Expired
             : $this->status;
+    }
+
+    public function hasPackageSnapshot(): bool
+    {
+        return is_array($this->package_snapshot);
+    }
+
+    /**
+     * Return historical package information from the activation snapshot,
+     * or a read-only fallback to the current package for legacy records.
+     *
+     * @return array{
+     *     package_name: string|null,
+     *     package_slug: string|null,
+     *     price: string|null,
+     *     currency: string,
+     *     billing_type: string|null,
+     *     duration_days: int|null,
+     *     features: list<string>
+     * }
+     */
+    public function historicalPackage(): array
+    {
+        $snapshot = $this->package_snapshot;
+        $package = $this->package;
+
+        if (is_array($snapshot)) {
+            $features = $snapshot['features'] ?? $package?->features ?? [];
+
+            return [
+                'package_name' => $snapshot['package_name'] ?? $package?->name,
+                'package_slug' => $snapshot['package_slug'] ?? $package?->slug,
+                'price' => isset($snapshot['price'])
+                    ? number_format((float) $snapshot['price'], 2, '.', '')
+                    : ($package ? number_format((float) $package->price, 2, '.', '') : null),
+                'currency' => $snapshot['currency'] ?? 'USD',
+                'billing_type' => $snapshot['billing_type'] ?? $package?->billing_type?->value,
+                'duration_days' => array_key_exists('duration_days', $snapshot)
+                    ? $snapshot['duration_days']
+                    : $package?->duration_days,
+                'features' => is_array($features) ? array_values($features) : [],
+            ];
+        }
+
+        return [
+            'package_name' => $package?->name,
+            'package_slug' => $package?->slug,
+            'price' => $package ? number_format((float) $package->price, 2, '.', '') : null,
+            'currency' => 'USD',
+            'billing_type' => $package?->billing_type?->value,
+            'duration_days' => $package?->duration_days,
+            'features' => array_values($package?->features ?? []),
+        ];
+    }
+
+    public function historicalPackageName(): ?string
+    {
+        return $this->historicalPackage()['package_name'];
+    }
+
+    public function historicalPriceLabel(): ?string
+    {
+        $price = $this->historicalPackage()['price'];
+
+        if ($price === null) {
+            return null;
+        }
+
+        $amount = (float) $price;
+        $decimals = floor($amount) === $amount ? 0 : 2;
+
+        return '$'.number_format($amount, $decimals, '.', ',');
+    }
+
+    public function historicalBillingLabel(): ?string
+    {
+        $billing = $this->historicalPackage()['billing_type'];
+
+        return $billing !== null
+            ? SubscriptionBillingType::tryFrom((string) $billing)?->label()
+            : null;
+    }
+
+    public function historicalDurationLabel(): string
+    {
+        $duration = $this->historicalPackage()['duration_days'];
+
+        return $duration === null ? 'Lifetime' : ((int) $duration).' days';
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function historicalFeatures(): array
+    {
+        return $this->historicalPackage()['features'];
+    }
+
+    public function historicalIsLifetime(): bool
+    {
+        return $this->historicalPackage()['duration_days'] === null;
     }
 }

@@ -50,6 +50,57 @@ class SubscriptionPackageTest extends TestCase
         $this->assertSame(2, SubscriptionPackage::query()->count());
     }
 
+    public function test_the_seeder_preserves_administrator_edited_packages(): void
+    {
+        $starter = SubscriptionPackage::query()->where('slug', 'starter')->firstOrFail();
+
+        $starter->update([
+            'name' => 'Custom Starter',
+            'price' => 39.50,
+            'description' => 'Custom package description.',
+            'features' => ['Custom feature one', 'Custom feature two'],
+            'is_active' => false,
+            'sort_order' => 99,
+            'badge' => 'Custom badge',
+        ]);
+
+        $this->seed(SubscriptionPackageSeeder::class);
+
+        $starter->refresh();
+
+        $this->assertSame('Custom Starter', $starter->name);
+        $this->assertEquals(39.50, (float) $starter->price);
+        $this->assertSame('Custom package description.', $starter->description);
+        $this->assertSame(['Custom feature one', 'Custom feature two'], $starter->features);
+        $this->assertFalse($starter->is_active);
+        $this->assertSame(99, $starter->sort_order);
+        $this->assertSame('Custom badge', $starter->badge);
+
+        $this->assertSame(2, SubscriptionPackage::query()->count());
+        $this->assertSame(
+            'Lifetime',
+            SubscriptionPackage::query()->where('slug', 'lifetime')->value('name')
+        );
+    }
+
+    public function test_the_seeder_restores_a_missing_default_package_without_duplicates(): void
+    {
+        SubscriptionPackage::query()->where('slug', 'starter')->delete();
+
+        $this->seed(SubscriptionPackageSeeder::class);
+
+        $starter = SubscriptionPackage::query()->where('slug', 'starter')->firstOrFail();
+
+        $this->assertEquals(29.00, (float) $starter->price);
+        $this->assertSame(SubscriptionBillingType::Monthly, $starter->billing_type);
+        $this->assertSame(30, $starter->duration_days);
+        $this->assertSame(2, SubscriptionPackage::query()->count());
+
+        $this->seed(SubscriptionPackageSeeder::class);
+
+        $this->assertSame(2, SubscriptionPackage::query()->count());
+    }
+
     public function test_the_active_scope_returns_only_active_packages_in_display_order(): void
     {
         SubscriptionPackage::factory()->inactive()->create([
@@ -68,6 +119,15 @@ class SubscriptionPackageTest extends TestCase
 
         $this->assertSame(['starter', 'lifetime', 'pro'], $slugs);
         $this->assertNotContains('hidden-package', $slugs);
+    }
+
+    public function test_prices_are_formatted_in_usd_with_cents_when_needed(): void
+    {
+        $whole = SubscriptionPackage::factory()->create(['price' => 29]);
+        $cents = SubscriptionPackage::factory()->create(['price' => 149.50]);
+
+        $this->assertSame('$29', $whole->formattedPrice());
+        $this->assertSame('$149.50', $cents->formattedPrice());
     }
 
     public function test_monthly_and_lifetime_expiry_are_calculated_consistently(): void

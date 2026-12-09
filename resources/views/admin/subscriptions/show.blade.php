@@ -1,3 +1,17 @@
+@php
+    $historicalPackage = $subscription->historicalPackage();
+    $hasSnapshot = $subscription->hasPackageSnapshot();
+    $historicalIsLifetime = $subscription->historicalIsLifetime();
+    $currentPackage = $subscription->package;
+    $packageChanged = $hasSnapshot && $currentPackage !== null && (
+        $currentPackage->name !== ($historicalPackage['package_name'] ?? null)
+        || (float) $currentPackage->price !== (float) ($historicalPackage['price'] ?? 0)
+        || $currentPackage->billing_type->value !== ($historicalPackage['billing_type'] ?? null)
+        || $currentPackage->duration_days !== ($historicalPackage['duration_days'] ?? null)
+        || array_values($currentPackage->features ?? []) !== ($historicalPackage['features'] ?? [])
+    );
+@endphp
+
 <x-layouts.admin title="Subscription Review">
     <x-breadcrumb :items="[
         ['label' => 'Overview', 'url' => route('admin.dashboard')],
@@ -37,19 +51,51 @@
                             <div class="text-muted">{{ $subscription->user?->email }}</div>
                         </dd>
 
-                        <dt class="col-sm-4 text-muted">Package</dt>
+                        <dt class="col-sm-4 text-muted">
+                            {{ $hasSnapshot ? 'Package at activation' : 'Package' }}
+                        </dt>
                         <dd class="col-sm-8">
-                            <div class="fw-semibold">{{ $subscription->package?->name ?? 'Deleted package' }}</div>
-                            <div class="text-muted">
-                                {{ $subscription->package?->formattedPrice() }}
-                                · {{ $subscription->package?->billingLabel() }}
-                                @if ($subscription->package?->isLifetime())
-                                    · No expiration
-                                @else
-                                    · {{ $subscription->package?->duration_days }} days
-                                @endif
+                            <div class="fw-semibold">
+                                {{ $historicalPackage['package_name'] ?? 'Deleted package' }}
                             </div>
+                            <div class="text-muted">
+                                {{ $subscription->historicalPriceLabel() ?? '—' }}
+                                · {{ $subscription->historicalBillingLabel() ?? 'Billing unavailable' }}
+                                · {{ $subscription->historicalDurationLabel() }}
+                            </div>
+                            @unless ($hasSnapshot)
+                                <div class="small text-muted mt-1">
+                                    Legacy subscription — no activation snapshot was captured.
+                                </div>
+                            @endunless
                         </dd>
+
+                        @if ($packageChanged)
+                            <dt class="col-sm-4 text-muted">Current package record</dt>
+                            <dd class="col-sm-8">
+                                <div class="fw-semibold">{{ $currentPackage->name }}</div>
+                                <div class="text-muted">
+                                    {{ $currentPackage->formattedPrice() }}
+                                    · {{ $currentPackage->billingLabel() }}
+                                    · {{ $currentPackage->isLifetime() ? 'Lifetime' : $currentPackage->duration_days.' days' }}
+                                </div>
+                                <div class="small text-muted mt-1">
+                                    Historical details above come from the activation snapshot. Current package
+                                    data applies to future renewals and requests.
+                                </div>
+                            </dd>
+                        @endif
+
+                        @if ($hasSnapshot && ! empty($historicalPackage['features']))
+                            <dt class="col-sm-4 text-muted">Snapshot features</dt>
+                            <dd class="col-sm-8">
+                                <ul class="mb-0 ps-3">
+                                    @foreach ($historicalPackage['features'] as $feature)
+                                        <li>{{ $feature }}</li>
+                                    @endforeach
+                                </ul>
+                            </dd>
+                        @endif
 
                         <dt class="col-sm-4 text-muted">Requested</dt>
                         <dd class="col-sm-8">{{ $subscription->created_at?->format('d M Y, H:i') ?? '—' }}</dd>
@@ -59,7 +105,7 @@
 
                         <dt class="col-sm-4 text-muted">Expires</dt>
                         <dd class="col-sm-8">
-                            {{ $subscription->expires_at?->format('d M Y, H:i') ?? ($subscription->package?->isLifetime() ? 'Lifetime — no expiry' : 'Not activated') }}
+                            {{ $subscription->expires_at?->format('d M Y, H:i') ?? ($historicalIsLifetime ? 'Lifetime — no expiry' : 'Not activated') }}
                         </dd>
 
                         <dt class="col-sm-4 text-muted">Activated at</dt>
@@ -87,6 +133,7 @@
 
         <div class="col-lg-5">
             @if ($subscription->status->isPending())
+                @can('subscriptions.approve')
                 <div class="card mb-4">
                     <div class="card-heading">
                         <div>
@@ -150,7 +197,9 @@
                         </form>
                     </div>
                 </div>
+                @endcan
 
+                @can('subscriptions.reject')
                 <div class="card">
                     <div class="card-heading">
                         <div>
@@ -182,8 +231,10 @@
                         </form>
                     </div>
                 </div>
+                @endcan
             @elseif ($subscription->status->isActive())
                 @if ($canRenew)
+                    @can('subscriptions.renew')
                     <div class="card mb-4">
                         <div class="card-heading">
                             <div>
@@ -229,8 +280,10 @@
                             </form>
                         </div>
                     </div>
+                    @endcan
                 @endif
 
+                @can('subscriptions.cancel')
                 <div class="card">
                     <div class="card-heading">
                         <div>
@@ -262,7 +315,9 @@
                         </form>
                     </div>
                 </div>
+                @endcan
             @elseif ($subscription->status->isExpired() && $canRenew)
+                @can('subscriptions.renew')
                 <div class="card">
                     <div class="card-heading">
                         <div>
@@ -308,6 +363,7 @@
                         </form>
                     </div>
                 </div>
+                @endcan
             @else
                 <div class="card">
                     <div class="card-body">

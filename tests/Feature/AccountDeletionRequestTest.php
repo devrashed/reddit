@@ -18,15 +18,16 @@ use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 use Tests\Concerns\FakesFailingMail;
+use Tests\Concerns\InteractsWithAdmins;
 use Tests\TestCase;
 
 class AccountDeletionRequestTest extends TestCase
 {
-    use FakesFailingMail, RefreshDatabase;
+    use FakesFailingMail, InteractsWithAdmins, RefreshDatabase;
 
     private function admin(): User
     {
-        return User::factory()->create(['usertype' => 'Administrator']);
+        return $this->adminUser();
     }
 
     private function submit(User $user, array $overrides = [])

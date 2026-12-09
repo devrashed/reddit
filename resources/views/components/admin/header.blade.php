@@ -23,13 +23,15 @@
     </div>
 
     <div class="d-flex align-items-center gap-2 gap-md-3">
-        <div class="system-status d-none d-md-flex align-items-center gap-2"
-             id="systemStatus"
-             data-status-url="{{ route('admin.system.status') }}"
-             title="Checking system status...">
-            <span class="status-dot" aria-hidden="true"></span>
-            <span class="status-label">Checking...</span>
-        </div>
+        @can('system_status.view')
+            <div class="system-status d-none d-md-flex align-items-center gap-2"
+                 id="systemStatus"
+                 data-status-url="{{ route('admin.system.status') }}"
+                 title="Checking system status...">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span class="status-label">Checking...</span>
+            </div>
+        @endcan
 
         <div class="dropdown">
             <button class="btn btn-light user-menu dropdown-toggle"
@@ -48,11 +50,13 @@
                 </li>
                 <li><div class="dropdown-item-text small text-muted text-truncate">{{ $user?->email }}</div></li>
                 <li><hr class="dropdown-divider"></li>
-                <li>
-                    <a class="dropdown-item" href="{{ route('admin.settings.index') }}">
-                        <i class="bi bi-gear me-2" aria-hidden="true"></i>Settings
-                    </a>
-                </li>
+                @can('settings.view')
+                    <li>
+                        <a class="dropdown-item" href="{{ route('admin.settings.index') }}">
+                            <i class="bi bi-gear me-2" aria-hidden="true"></i>Settings
+                        </a>
+                    </li>
+                @endcan
                 <li>
                     <a class="dropdown-item" href="{{ route('admin.change-password.edit') }}">
                         <i class="bi bi-key me-2" aria-hidden="true"></i>Change password
