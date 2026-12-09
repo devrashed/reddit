@@ -127,7 +127,8 @@
                                 <td class="text-end">
                                     <div class="d-flex justify-content-end align-items-center gap-1 flex-wrap">
                                         @if (! $user->isAdministrator())
-                                            <form method="POST" action="{{ route('admin.users.status', $user) }}">
+                                            @can('users.status')
+                                                <form method="POST" action="{{ route('admin.users.status', $user) }}">
                                                 @csrf
                                                 @method('PATCH')
                                                 <input type="hidden" name="is_active" value="{{ $user->is_active ? 0 : 1 }}">
@@ -142,14 +143,17 @@
                                                     <i class="bi {{ $user->is_active ? 'bi-person-slash' : 'bi-person-check' }} me-1"
                                                        aria-hidden="true"></i>
                                                     {{ $user->is_active ? 'Deactivate' : 'Activate' }}
-                                                </button>
-                                            </form>
+                                                    </button>
+                                                </form>
+                                            @endcan
                                         @endif
 
-                                        <a href="{{ route('admin.subscriptions.index', ['search' => $user->email]) }}"
-                                           class="btn btn-sm btn-outline-secondary">
-                                            View subscriptions
-                                        </a>
+                                        @can('subscriptions.view')
+                                            <a href="{{ route('admin.subscriptions.index', ['search' => $user->email]) }}"
+                                               class="btn btn-sm btn-outline-secondary">
+                                                View subscriptions
+                                            </a>
+                                        @endcan
                                     </div>
                                 </td>
                             </tr>

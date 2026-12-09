@@ -6,6 +6,15 @@
         'cancelled' => 'is-cancelled',
         'rejected' => 'is-rejected',
     ];
+
+    $displaySubscription = $access->display;
+    $historicalPackage = $displaySubscription?->historicalPackage() ?? [];
+    $historicalName = $historicalPackage['package_name'] ?? $access->package?->name;
+    $historicalPrice = $displaySubscription?->historicalPriceLabel() ?? $access->package?->formattedPrice();
+    $historicalBilling = $displaySubscription?->historicalBillingLabel() ?? $access->package?->billingLabel();
+    $historicalIsLifetime = $displaySubscription?->historicalIsLifetime()
+        ?? $access->package?->isLifetime()
+        ?? false;
 @endphp
 
 <x-layouts.public title="Billing">
@@ -27,7 +36,7 @@
                     <div>
                         <span class="billing-eyebrow">Current plan</span>
                         <div class="d-flex align-items-center gap-2 flex-wrap">
-                            <h2>{{ $access->package->name }}</h2>
+                            <h2>{{ $historicalName }}</h2>
                             @if ($access->status)
                                 <span class="billing-status {{ $statusClasses[$access->status->value] ?? '' }}">
                                     {{ $access->statusLabel() }}
@@ -35,9 +44,9 @@
                             @endif
                         </div>
                         <p class="billing-current-price">
-                            {{ $access->package->formattedPrice() }}
+                            {{ $historicalPrice }}
                             <span aria-hidden="true">&middot;</span>
-                            {{ $access->package->billingLabel() }}
+                            {{ $historicalBilling }}
                         </p>
                     </div>
 
@@ -54,7 +63,7 @@
                         <strong>
                             @if ($access->display->expires_at)
                                 {{ $access->display->expires_at->format('d M Y') }}
-                            @elseif ($access->package->isLifetime())
+                            @elseif ($historicalIsLifetime)
                                 Lifetime — no expiry
                             @else
                                 Not set
@@ -91,7 +100,7 @@
                 <div class="member-empty-state member-empty-state-compact">
                     <i class="bi bi-credit-card" aria-hidden="true"></i>
                     <h3>No plan selected</h3>
-                    <p>Choose Starter or Lifetime from your account page to request access.</p>
+                    <p>Choose an available subscription package from your account page to request access.</p>
                     <a href="{{ route('account.show') }}" class="btn btn-primary btn-sm">
                         Choose a subscription
                     </a>
@@ -127,11 +136,19 @@
                         </thead>
                         <tbody>
                             @foreach ($history as $subscription)
+                                @php
+                                    $historyPackage = $subscription->historicalPackage();
+                                    $historyName = $historyPackage['package_name'] ?? 'Deleted package';
+                                    $historyBilling = $subscription->historicalBillingLabel() ?? 'Billing unavailable';
+                                @endphp
                                 <tr>
                                     <td>
-                                        <strong>{{ $subscription->package?->name ?? 'Deleted package' }}</strong>
+                                        <strong>{{ $historyName }}</strong>
                                         <div class="billing-muted">
-                                            {{ $subscription->package?->billingLabel() ?? 'Billing unavailable' }}
+                                            {{ $historyBilling }}
+                                            @if ($subscription->hasPackageSnapshot())
+                                                &middot; Activation snapshot
+                                            @endif
                                         </div>
                                     </td>
                                     <td class="text-nowrap">
@@ -143,12 +160,12 @@
                                         </span>
                                     </td>
                                     <td class="text-end text-nowrap">
-                                        {{ $subscription->package?->formattedPrice() ?? '—' }}
+                                        {{ $subscription->historicalPriceLabel() ?? '—' }}
                                     </td>
                                     <td class="text-end">
                                         <a href="{{ route('account.show') }}"
                                            class="billing-row-link"
-                                           aria-label="View {{ $subscription->package?->name ?? 'subscription' }} details">
+                                           aria-label="View {{ $historyName }} details">
                                             <i class="bi bi-chevron-right" aria-hidden="true"></i>
                                         </a>
                                     </td>

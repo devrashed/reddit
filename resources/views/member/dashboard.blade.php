@@ -99,14 +99,14 @@
                         @if ($access->display && $access->package)
                             <p class="mb-0">
                                 Package:
-                                <strong>{{ $access->package->name }}</strong>
+                                <strong>{{ $access->display?->historicalPackageName() ?? $access->package?->name }}</strong>
                                 @if ($access->upcoming?->starts_at)
                                     · starts {{ $access->upcoming->starts_at->format('d M Y') }}
                                 @endif
                             </p>
                         @else
                             <p class="mb-0">
-                                Choose Starter or Lifetime to request access to the opportunity dashboard.
+                                Choose an available subscription package to request access to the opportunity dashboard.
                             </p>
                         @endif
                     </div>

@@ -19,8 +19,8 @@
                     <input type="search" name="search" value="{{ $filters['search'] }}" class="form-control" placeholder="Search post title..." aria-label="Search analysis reports">
                 </div>
 
-                <select name="subreddit_id" class="form-select form-select-sm" aria-label="Filter by subreddit">
-                    <option value="">All subreddits</option>
+                <select name="subreddit_id" class="form-select form-select-sm" aria-label="Filter by community">
+                    <option value="">All communities</option>
                     @foreach ($subreddits as $subreddit)
                         <option value="{{ $subreddit->id }}" @selected((string) $filters['subreddit_id'] === (string) $subreddit->id)>
                             r/{{ $subreddit->name }}

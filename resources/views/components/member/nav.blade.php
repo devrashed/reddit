@@ -8,6 +8,8 @@
         'rejected' => 'text-bg-danger',
         default => 'text-bg-secondary',
     };
+
+    $displayPlanName = $access->display?->historicalPackageName() ?? $access->package?->name;
 @endphp
 
 <nav class="member-nav" aria-label="Member navigation">
@@ -58,7 +60,7 @@
     @if ($access->display && $access->package)
         <div class="member-nav-plan">
             <span class="member-nav-plan-label">Current plan</span>
-            <strong>{{ $access->package->name }}</strong>
+            <strong>{{ $displayPlanName }}</strong>
             <span class="badge {{ $badgeClass }} align-self-start">{{ $access->statusLabel() }}</span>
 
             @if ($access->current)

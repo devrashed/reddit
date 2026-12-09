@@ -8,7 +8,13 @@ class SubscriptionNoteRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->isAdministrator() === true;
+        $routeName = (string) $this->route()?->getName();
+
+        $permission = str_ends_with($routeName, '.reject')
+            ? 'subscriptions.reject'
+            : 'subscriptions.cancel';
+
+        return $this->user()?->can($permission) === true;
     }
 
     /**

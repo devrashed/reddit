@@ -19,12 +19,13 @@ class RegisteredUserController extends Controller
 
     public function store(RegisterRequest $request): RedirectResponse
     {
-        $user = User::create([
+        $user = new User;
+        $user->forceFill([
             'name' => $request->validated('name'),
             'email' => $request->validated('email'),
             'password' => $request->validated('password'),
             'usertype' => 'User',
-        ]);
+        ])->save();
 
         if (! config('auth.email_verification')) {
             $user->markEmailAsVerified();

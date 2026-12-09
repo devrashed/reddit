@@ -21,15 +21,16 @@ use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Tests\Concerns\FakesFailingMail;
+use Tests\Concerns\InteractsWithAdmins;
 use Tests\TestCase;
 
 class AccountDeletionExecutionTest extends TestCase
 {
-    use FakesFailingMail, RefreshDatabase;
+    use FakesFailingMail, InteractsWithAdmins, RefreshDatabase;
 
     private function admin(): User
     {
-        return User::factory()->create(['usertype' => 'Administrator']);
+        return $this->adminUser();
     }
 
     private function member(array $attributes = []): User

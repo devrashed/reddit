@@ -39,7 +39,7 @@
                    target="_blank"
                    rel="noopener noreferrer"
                    class="btn btn-outline-secondary">
-                    View on Reddit <i class="bi bi-box-arrow-up-right ms-1" aria-hidden="true"></i>
+                    View original discussion <i class="bi bi-box-arrow-up-right ms-1" aria-hidden="true"></i>
                 </a>
             @endif
         </div>

@@ -14,7 +14,7 @@
             <div class="card">
                 <div class="card-heading">
                     <div>
-                        <h2>Subreddit details</h2>
+                        <h2>Community details</h2>
                         <small>The name is stored without the r/ prefix</small>
                     </div>
                 </div>
@@ -22,7 +22,7 @@
                 <div class="card-body">
                     <div class="mb-3">
                         <label for="name" class="form-label fw-semibold">
-                            Subreddit name <span class="text-danger">*</span>
+                            Community name <span class="text-danger">*</span>
                         </label>
                         <div class="input-group has-validation">
                             <span class="input-group-text">r/</span>
@@ -58,7 +58,7 @@
                         @error('display_name')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
-                        <div class="form-text">Defaults to the subreddit name when left empty.</div>
+                        <div class="form-text">Defaults to the community name when left empty.</div>
                     </div>
 
                     <div>
@@ -103,7 +103,7 @@
                 <div class="card-body">
                     <p class="small text-muted mb-0">
                         <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
-                        New subreddits start as <strong>Active</strong>.
+                        New communities start as <strong>Active</strong>.
                     </p>
                 </div>
             </div>
@@ -113,7 +113,7 @@
     <div class="d-flex flex-wrap gap-2 mt-4">
         <button type="submit" class="btn btn-primary" data-submit-once>
             <i class="bi bi-check2 me-1" aria-hidden="true"></i>
-            {{ $isEdit ? 'Save changes' : 'Add subreddit' }}
+            {{ $isEdit ? 'Save changes' : 'Add community' }}
         </button>
         <a href="{{ $isEdit ? route('admin.subreddits.show', $subreddit) : route('admin.subreddits.index') }}" class="btn btn-light">
             Cancel

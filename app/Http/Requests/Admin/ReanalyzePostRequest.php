@@ -8,7 +8,7 @@ class ReanalyzePostRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->isAdministrator() === true;
+        return $this->user()?->can('posts.analyze') === true;
     }
 
     /**

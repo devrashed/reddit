@@ -13,7 +13,7 @@ class SubredditRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->user()?->isAdministrator() === true;
+        return $this->user()?->can('subreddits.manage') === true;
     }
 
     /**
@@ -72,7 +72,7 @@ class SubredditRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'name' => 'subreddit name',
+            'name' => 'community name',
             'display_name' => 'display name',
         ];
     }

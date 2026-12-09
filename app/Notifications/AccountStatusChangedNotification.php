@@ -23,9 +23,9 @@ class AccountStatusChangedNotification extends Notification
         $contactEmail = (string) (config('admin.email') ?: config('mail.from.address'));
 
         $message = (new MailMessage)
-            ->subject('Your Opportunity Radar account has been '.$status)
+            ->subject('Your Unique Biz Idea account has been '.$status)
             ->greeting('Hello '.($notifiable->name ?? 'there').',')
-            ->line('Your Opportunity Radar account has been '.$status.' by an administrator.');
+            ->line('Your Unique Biz Idea account has been '.$status.' by an administrator.');
 
         if ($this->isActive) {
             $message

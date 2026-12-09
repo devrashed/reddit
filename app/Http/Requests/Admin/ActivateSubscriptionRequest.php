@@ -8,7 +8,7 @@ class ActivateSubscriptionRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->isAdministrator() === true;
+        return $this->user()?->can('subscriptions.approve') === true;
     }
 
     /**

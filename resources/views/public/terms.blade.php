@@ -1,11 +1,11 @@
-<x-layouts.public title="Terms & Conditions" description="Terms and conditions for Opportunity Radar.">
+<x-layouts.public title="Terms & Conditions" description="Terms and conditions for Unique Biz Idea.">
     <section class="legal-page">
         <div class="container">
             <div class="legal-card">
                 <div class="section-label">Legal</div>
                 <h1>Terms &amp; Conditions</h1>
                 <p class="mt-3">
-                    Opportunity Radar is a research tool. AI-generated reports are decision support, not
+                    Unique Biz Idea is a research tool. AI-generated reports are decision support, not
                     guarantees of market demand, revenue, or business success.
                 </p>
 
@@ -17,9 +17,9 @@
 
                 <h2>Subscriptions</h2>
                 <p>
-                    Starter and Lifetime access are activated manually by the administrator. Feature access
-                    follows the active subscription recorded on your account. This version does not process
-                    automatic payments.
+                    Subscription access is activated manually by the administrator. Feature access follows
+                    the active package recorded on your account. This version does not process automatic
+                    payments.
                 </p>
 
                 <h2>AI content</h2>

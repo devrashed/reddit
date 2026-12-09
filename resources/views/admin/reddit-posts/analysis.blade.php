@@ -12,7 +12,7 @@
 <x-layouts.admin :title="'AI Analysis v'.$analysis->version">
     <x-breadcrumb :items="[
         ['label' => 'Overview', 'url' => route('admin.dashboard')],
-        ['label' => 'Reddit Posts', 'url' => route('admin.reddit-posts.index')],
+        ['label' => 'Community Posts', 'url' => route('admin.reddit-posts.index')],
         ['label' => \Illuminate\Support\Str::limit($post->title, 45), 'url' => route('admin.reddit-posts.show', $post)],
         ['label' => 'Analysis v'.$analysis->version],
     ]" />
@@ -24,14 +24,16 @@
         <x-slot:actions>
             <x-ai-analysis-badge :status="$analysis->analysis_status" />
 
-            <button type="button"
-                    class="btn btn-sm btn-outline-secondary"
-                    data-reanalyze-post
-                    data-url="{{ route('admin.reddit-posts.reanalyze', $post) }}"
-                    data-post-title="{{ $post->title }}">
-                <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>
-                Re-analyze
-            </button>
+            @can('posts.analyze')
+                <button type="button"
+                        class="btn btn-sm btn-outline-secondary"
+                        data-reanalyze-post
+                        data-url="{{ route('admin.reddit-posts.reanalyze', $post) }}"
+                        data-post-title="{{ $post->title }}">
+                    <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>
+                    Re-analyze
+                </button>
+            @endcan
 
             <a href="{{ route('admin.reddit-posts.show', $post) }}" class="btn btn-sm btn-light">
                 Back to post
@@ -39,7 +41,7 @@
 
             @if ($redditUrl)
                 <a href="{{ $redditUrl }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary">
-                    <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i> Reddit
+                    <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i> Original post
                 </a>
             @endif
         </x-slot:actions>
@@ -48,7 +50,7 @@
     <div class="alert alert-info admin-alert d-flex gap-2" role="alert">
         <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
         <div>
-            This AI-generated interpretation is based on one Reddit post. It is not
+            This AI-generated interpretation is based on one community post. It is not
             proof of market demand, revenue potential, or willingness to pay. Validate findings with
             independent research.
         </div>
@@ -214,7 +216,7 @@
                 </div>
                 <div class="card-body">
                     <dl class="system-list row mb-0">
-                        <dt class="col-5">Subreddit</dt>
+                        <dt class="col-5">Community</dt>
                         <dd class="col-7 text-end">r/{{ $post->subreddit?->name }}</dd>
 
                         <dt class="col-5">Author</dt>
@@ -223,7 +225,7 @@
                         <dt class="col-5">Score</dt>
                         <dd class="col-7 text-end">{{ number_format($post->score) }}</dd>
 
-                        <dt class="col-5">Reddit comments</dt>
+                        <dt class="col-5">Comments</dt>
                         <dd class="col-7 text-end">{{ number_format($post->num_comments) }}</dd>
 
                         <dt class="col-5">Published</dt>
@@ -231,7 +233,7 @@
                     </dl>
 
                     <a href="{{ route('admin.reddit-posts.show', $post) }}" class="btn btn-outline-secondary w-100 mt-3">
-                        Open Reddit post
+                        Open community post
                     </a>
                 </div>
             </div>

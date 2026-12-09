@@ -510,6 +510,12 @@ html {
 .pricing-name {
     font-size: 1.05rem;
     font-weight: 700;
+    overflow-wrap: break-word;
+}
+
+.pricing-description,
+.pricing-feature-list span {
+    overflow-wrap: break-word;
 }
 
 .pricing-price {

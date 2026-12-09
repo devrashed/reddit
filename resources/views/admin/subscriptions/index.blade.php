@@ -6,12 +6,14 @@
         subtitle="Review manual subscription requests and manage access."
     >
         <x-slot:actions>
-            <form method="POST" action="{{ route('admin.subscriptions.expire') }}">
-                @csrf
-                <button type="submit" class="btn btn-outline-secondary">
-                    <i class="bi bi-hourglass-split me-1" aria-hidden="true"></i> Expire overdue
-                </button>
-            </form>
+            @can('subscriptions.expire')
+                <form method="POST" action="{{ route('admin.subscriptions.expire') }}">
+                    @csrf
+                    <button type="submit" class="btn btn-outline-secondary">
+                        <i class="bi bi-hourglass-split me-1" aria-hidden="true"></i> Expire overdue
+                    </button>
+                </form>
+            @endcan
         </x-slot:actions>
     </x-page-header>
 
@@ -83,11 +85,16 @@
                                     <div class="small text-muted">{{ $subscription->user?->email }}</div>
                                 </td>
                                 <td>
-                                    <div class="fw-semibold">{{ $subscription->package?->name ?? 'Deleted package' }}</div>
-                                    <div class="small text-muted">
-                                        {{ $subscription->package?->formattedPrice() }}
-                                        · {{ $subscription->package?->billingLabel() }}
+                                    <div class="fw-semibold">
+                                        {{ $subscription->historicalPackageName() ?? 'Deleted package' }}
                                     </div>
+                                    <div class="small text-muted">
+                                        {{ $subscription->historicalPriceLabel() ?? '—' }}
+                                        · {{ $subscription->historicalBillingLabel() ?? 'Billing unavailable' }}
+                                    </div>
+                                    @if ($subscription->hasPackageSnapshot())
+                                        <span class="badge rounded-pill badge-soft-info">Snapshot</span>
+                                    @endif
                                 </td>
                                 <td>
                                     <span class="badge rounded-pill {{ $subscription->status->badgeClass() }}">

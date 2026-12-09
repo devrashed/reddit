@@ -110,7 +110,7 @@ class DeepSeekAnalysisTest extends TestCase
                 && ($body['response_format']['type'] ?? null) === 'json_object'
                 && str_contains($messages, $post->title)
                 && str_contains($messages, 'market size')
-                && str_contains($messages, 'single Reddit post');
+                && str_contains($messages, 'single source post');
         });
 
         $analysisUrl = $response->json('analysis_url');

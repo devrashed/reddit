@@ -49,7 +49,7 @@ class RedditJsonImportTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.reddit-import.index'))
             ->assertOk()
-            ->assertSee('Import Reddit JSON')
+            ->assertSee('Import Community JSON')
             ->assertSee('Manual import')
             ->assertSee('r/SaaS')
             ->assertSee('SaaS Founders')
@@ -67,8 +67,8 @@ class RedditJsonImportTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.reddit-import.index'))
             ->assertOk()
-            ->assertSee('No subreddits are available.')
-            ->assertSee('Add a subreddit');
+            ->assertSee('No communities are available.')
+            ->assertSee('Add a community');
     }
 
     public function test_a_valid_listing_imports_posts_qualifies_them_and_records_a_log(): void

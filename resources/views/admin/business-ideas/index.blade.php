@@ -3,7 +3,7 @@
 
     <x-page-header
         title="Business Ideas"
-        subtitle="AI-generated opportunities linked to pain points, Reddit posts, and saved analyses."
+        subtitle="AI-generated opportunities linked to pain points, community posts, and saved analyses."
     />
 
     <div class="card">
@@ -19,8 +19,8 @@
                     <input type="search" name="search" value="{{ $filters['search'] }}" class="form-control" placeholder="Search ideas..." aria-label="Search business ideas">
                 </div>
 
-                <select name="subreddit_id" class="form-select form-select-sm" aria-label="Filter by subreddit">
-                    <option value="">All subreddits</option>
+                <select name="subreddit_id" class="form-select form-select-sm" aria-label="Filter by community">
+                    <option value="">All communities</option>
                     @foreach ($subreddits as $subreddit)
                         <option value="{{ $subreddit->id }}" @selected((string) $filters['subreddit_id'] === (string) $subreddit->id)>
                             r/{{ $subreddit->name }}
@@ -47,7 +47,7 @@
         @if ($businessIdeas->isEmpty())
             <div class="empty-state">
                 <i class="bi bi-lightbulb" aria-hidden="true"></i>
-                No business ideas match the current filters. Analyze a Reddit post to generate structured opportunities.
+                No business ideas match the current filters. Analyze a community post to generate structured opportunities.
             </div>
         @else
             <div class="table-responsive">

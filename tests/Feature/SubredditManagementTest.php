@@ -17,7 +17,7 @@ class SubredditManagementTest extends TestCase
 
     public function test_guests_are_redirected_from_subreddit_management(): void
     {
-        $this->get('/admin/subreddits')->assertRedirect('/login');
+        $this->get('/admin/communities')->assertRedirect('/login');
     }
 
     public function test_non_admin_users_cannot_manage_subreddits(): void
@@ -25,7 +25,7 @@ class SubredditManagementTest extends TestCase
         $user = User::factory()->create();
 
         $this->actingAs($user)
-            ->get('/admin/subreddits')
+            ->get('/admin/communities')
             ->assertForbidden();
 
         $this->actingAs($user)

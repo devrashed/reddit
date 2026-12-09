@@ -12,7 +12,7 @@
             <h2 class="h5">No posts match your search.</h2>
             <p class="mb-0">Try a different keyword or clear the current filters.</p>
         @elseif (! empty($filters['subreddit_id']))
-            <h2 class="h5">No posts exist for the selected subreddit.</h2>
+            <h2 class="h5">No posts exist for the selected community.</h2>
             <p class="mb-0">Choose another community or clear the current filters.</p>
         @elseif (($filters['qualification_status'] ?? '') === \App\Enums\PostQualificationStatus::Qualified->value)
             <h2 class="h5">No qualified posts match the current filters.</h2>
@@ -21,7 +21,7 @@
             <h2 class="h5">No posts match the current filters.</h2>
             <p class="mb-0">Adjust the filters to see more collected posts.</p>
         @else
-            <h2 class="h5">No Reddit posts are stored yet.</h2>
+            <h2 class="h5">No community posts are stored yet.</h2>
             <p class="mb-0">Stored posts will appear here once data is available.</p>
         @endif
 
@@ -41,7 +41,7 @@
                                class="form-check-input"
                                id="selectAllPosts"
                                data-posts-select-all
-                               aria-label="Select all Reddit posts">
+                               aria-label="Select all community posts">
                     </th>
                     <th scope="col">Post</th>
                     <th scope="col">Engagement</th>
@@ -99,21 +99,23 @@
 
                         <td class="text-end">
                             <div class="d-flex justify-content-end align-items-center gap-1 flex-wrap">
-                                <form method="POST"
-                                      action="{{ route('admin.reddit-posts.destroy', $post) }}">
-                                    @csrf
-                                    @method('DELETE')
+                                @can('posts.delete')
+                                    <form method="POST"
+                                          action="{{ route('admin.reddit-posts.destroy', $post) }}">
+                                        @csrf
+                                        @method('DELETE')
 
-                                    <button type="submit"
-                                            class="btn btn-sm btn-outline-danger"
-                                            title="Delete post"
-                                            aria-label="Delete {{ $post->title }}"
-                                            data-confirm="Delete this Reddit post? Its AI analyses, pain points, and business ideas will also be deleted. This action cannot be undone."
-                                            data-confirm-button="Delete post"
-                                            data-confirm-variant="danger">
-                                        <i class="bi bi-trash" aria-hidden="true"></i>
-                                    </button>
-                                </form>
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-danger"
+                                                title="Delete post"
+                                                aria-label="Delete {{ $post->title }}"
+                                                data-confirm="Delete this community post? Its AI analyses, pain points, and business ideas will also be deleted. This action cannot be undone."
+                                                data-confirm-button="Delete post"
+                                                data-confirm-variant="danger">
+                                            <i class="bi bi-trash" aria-hidden="true"></i>
+                                        </button>
+                                    </form>
+                                @endcan
 
                                 <a href="{{ route('admin.reddit-posts.show', $post) }}"
                                    class="btn btn-sm btn-outline-secondary"
@@ -127,17 +129,19 @@
                                        target="_blank"
                                        rel="noopener noreferrer"
                                        class="btn btn-sm btn-outline-secondary"
-                                       title="Open original Reddit discussion"
-                                       aria-label="Open original Reddit discussion for {{ $post->title }}">
+                                       title="Open original community discussion"
+                                       aria-label="Open original community discussion for {{ $post->title }}">
                                         <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
                                     </a>
                                 @endif
 
-                                <x-analyze-button
-                                    :post="$post"
-                                    :status="$post->latest_ai_analysis_status"
-                                    :completed-version="$post->latest_completed_ai_version"
-                                />
+                                @can('posts.analyze')
+                                    <x-analyze-button
+                                        :post="$post"
+                                        :status="$post->latest_ai_analysis_status"
+                                        :completed-version="$post->latest_completed_ai_version"
+                                    />
+                                @endcan
                             </div>
                         </td>
                     </tr>

@@ -23,11 +23,12 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use RuntimeException;
 use Tests\Concerns\FakesFailingMail;
+use Tests\Concerns\InteractsWithAdmins;
 use Tests\TestCase;
 
 class MemberDataExportTest extends TestCase
 {
-    use FakesFailingMail, RefreshDatabase;
+    use FakesFailingMail, InteractsWithAdmins, RefreshDatabase;
 
     protected function setUp(): void
     {
@@ -44,7 +45,7 @@ class MemberDataExportTest extends TestCase
 
     private function admin(): User
     {
-        return User::factory()->create(['usertype' => 'Administrator']);
+        return $this->adminUser();
     }
 
     private function requestExport(User $member, string $password = 'password')

@@ -1,21 +1,23 @@
-<x-layouts.admin title="Import Reddit JSON">
+<x-layouts.admin title="Import Community JSON">
     <x-breadcrumb :items="[
         ['label' => 'Overview', 'url' => route('admin.dashboard')],
         ['label' => 'JSON Import'],
     ]" />
 
     <x-page-header
-        title="Import Reddit JSON"
-        subtitle="Paste a complete Reddit listing JSON response to store posts for an existing subreddit."
+        title="Import Community JSON"
+        subtitle="Paste a complete community listing JSON response to store posts for an existing community."
     />
 
     @if ($subreddits->isEmpty())
         <div class="alert alert-warning admin-alert d-flex gap-2" role="alert">
             <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
             <div>
-                <strong>No subreddits are available.</strong>
-                Add a subreddit before importing Reddit JSON.
-                <a href="{{ route('admin.subreddits.create') }}" class="alert-link">Add a subreddit</a>
+                <strong>No communities are available.</strong>
+                Add a community before importing Community JSON.
+                @can('subreddits.manage')
+                    <a href="{{ route('admin.subreddits.create') }}" class="alert-link">Add a community</a>
+                @endcan
             </div>
         </div>
     @endif
@@ -31,6 +33,7 @@
                 </div>
 
                 <div class="card-body">
+                    @can('imports.run')
                     <form method="POST"
                           action="{{ route('admin.reddit-import.store') }}"
                           id="redditImportForm"
@@ -40,14 +43,14 @@
 
                         <div class="mb-4">
                             <label for="subreddit_id" class="form-label fw-semibold">
-                                Subreddit <span class="text-danger">*</span>
+                                Community <span class="text-danger">*</span>
                             </label>
                             <select id="subreddit_id"
                                     name="subreddit_id"
                                     class="form-select @error('subreddit_id') is-invalid @enderror"
                                     @disabled($subreddits->isEmpty())
                                     required>
-                                <option value="">Select a subreddit</option>
+                                <option value="">Select a community</option>
                                 @foreach ($subreddits as $subreddit)
                                     <option value="{{ $subreddit->id }}" @selected((string) old('subreddit_id') === (string) $subreddit->id)>
                                         r/{{ $subreddit->name }}{{ $subreddit->display_name !== $subreddit->name ? ' — '.$subreddit->display_name : '' }}
@@ -58,13 +61,13 @@
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                             <div class="form-text">
-                                Posts will be stored under the selected subreddit.
+                                Posts will be stored under the selected community.
                             </div>
                         </div>
 
                         <div class="mb-3">
                             <label for="redditJson" class="form-label fw-semibold">
-                                Reddit JSON <span class="text-danger">*</span>
+                                Community JSON <span class="text-danger">*</span>
                             </label>
                             <textarea id="redditJson"
                                       name="json"
@@ -99,6 +102,17 @@
                             </button>
                         </div>
                     </form>
+                    @else
+                        <div class="alert alert-light border mb-0">
+                            <div class="d-flex gap-2">
+                                <i class="bi bi-info-circle" aria-hidden="true"></i>
+                                <div class="small">
+                                    You have view-only access to imports. An administrator with the
+                                    <strong>imports.run</strong> permission can start an import.
+                                </div>
+                            </div>
+                        </div>
+                    @endcan
                 </div>
             </div>
 
@@ -118,11 +132,11 @@
                 </div>
                 <div class="card-body">
                     <ul class="small text-muted mb-0 ps-3">
-                        <li class="mb-2">Use the complete Reddit listing response with a <code>data.children</code> array.</li>
+                        <li class="mb-2">Use the complete community listing response with a <code>data.children</code> array.</li>
                         <li class="mb-2">Only post entries (<code>kind: "t3"</code>) are imported.</li>
-                        <li class="mb-2">Duplicate posts are detected by Reddit post ID, skipped, and never re-inserted.</li>
+                        <li class="mb-2">Duplicate posts are detected by community post ID, skipped, and never re-inserted.</li>
                         <li class="mb-2">Qualification runs automatically after import using the configured score and comment thresholds.</li>
-                        <li>Only Reddit posts are imported from this page.</li>
+                        <li>Only community posts are imported from this page.</li>
                     </ul>
                 </div>
             </div>

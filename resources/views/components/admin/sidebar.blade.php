@@ -1,6 +1,16 @@
 @php
     $user = auth()->user();
     $initials = strtoupper(mb_substr($user?->name ?? 'A', 0, 1));
+    $sections = collect(config('navigation.sidebar'))
+        ->map(function (array $section) use ($user): array {
+            $section['items'] = collect($section['items'])
+                ->filter(fn (array $item): bool => empty($item['permission']) || $user?->can($item['permission']))
+                ->values()
+                ->all();
+
+            return $section;
+        })
+        ->filter(fn (array $section): bool => $section['items'] !== []);
 @endphp
 
 <aside class="admin-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="adminSidebar" aria-labelledby="adminSidebarLabel">
@@ -8,7 +18,7 @@
         <a href="{{ route('admin.dashboard') }}" class="brand-link" id="adminSidebarLabel">
             <span class="brand-mark"><i class="bi bi-radar" aria-hidden="true"></i></span>
             <span class="brand-text">
-                <strong>Reddit Lab</strong>
+                <strong>Unique Biz Idea</strong>
                 <small>Business Intelligence</small>
             </span>
         </a>
@@ -17,7 +27,7 @@
 
     <div class="offcanvas-body">
         <nav class="sidebar-nav" aria-label="Admin navigation">
-            @foreach (config('navigation.sidebar') as $section)
+            @foreach ($sections as $section)
                 @if ($section['label'])
                     <div class="sidebar-heading">{{ $section['label'] }}</div>
                 @endif

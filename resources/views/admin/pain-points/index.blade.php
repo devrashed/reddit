@@ -3,7 +3,7 @@
 
     <x-page-header
         title="Pain Points"
-        subtitle="AI-generated pain points traced to their Reddit source and saved analysis."
+        subtitle="AI-generated pain points traced to their source and saved analysis."
     />
 
     <div class="card">
@@ -19,8 +19,8 @@
                     <input type="search" name="search" value="{{ $filters['search'] }}" class="form-control" placeholder="Search pain points..." aria-label="Search pain points">
                 </div>
 
-                <select name="subreddit_id" class="form-select form-select-sm" aria-label="Filter by subreddit">
-                    <option value="">All subreddits</option>
+                <select name="subreddit_id" class="form-select form-select-sm" aria-label="Filter by community">
+                    <option value="">All communities</option>
                     @foreach ($subreddits as $subreddit)
                         <option value="{{ $subreddit->id }}" @selected((string) $filters['subreddit_id'] === (string) $subreddit->id)>
                             r/{{ $subreddit->name }}
@@ -47,7 +47,7 @@
         @if ($painPoints->isEmpty())
             <div class="empty-state">
                 <i class="bi bi-bandaid" aria-hidden="true"></i>
-                No pain points match the current filters. Analyze a Reddit post to generate structured findings.
+                No pain points match the current filters. Analyze a community post to generate structured findings.
             </div>
         @else
             <div class="table-responsive">
@@ -55,7 +55,7 @@
                     <thead class="table-light">
                         <tr>
                             <th scope="col">Pain Point</th>
-                            <th scope="col">Subreddit</th>
+                            <th scope="col">Community</th>
                             <th scope="col">Severity</th>
                             <th scope="col">Source</th>
                             <th scope="col">Analysis</th>

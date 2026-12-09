@@ -74,9 +74,11 @@ class RedditPostController extends Controller
      */
     public function destroy(Request $request, RedditPost $redditPost): JsonResponse|RedirectResponse
     {
+        abort_unless($request->user()?->can('posts.delete'), 403);
+
         $redditPost->delete();
 
-        $message = 'Reddit post deleted.';
+        $message = 'Community post deleted.';
 
         if ($request->expectsJson()) {
             return response()->json([
@@ -93,6 +95,8 @@ class RedditPostController extends Controller
      */
     public function bulkDestroy(Request $request): JsonResponse|RedirectResponse
     {
+        abort_unless($request->user()?->can('posts.delete'), 403);
+
         $validated = $request->validate([
             'post_ids' => ['required', 'array', 'min:1'],
             'post_ids.*' => ['integer', 'distinct'],
@@ -102,7 +106,7 @@ class RedditPostController extends Controller
             ->whereIn('id', $validated['post_ids'])
             ->delete();
 
-        $message = $count.' Reddit '.($count === 1 ? 'post' : 'posts').' deleted.';
+        $message = $count.' community '.($count === 1 ? 'post' : 'posts').' deleted.';
 
         if ($request->expectsJson()) {
             return response()->json([
@@ -156,9 +160,12 @@ class RedditPostController extends Controller
      * Run an initial on-demand analysis.
      */
     public function analyze(
+        Request $request,
         RedditPost $redditPost,
         RedditPostAnalysisService $service
     ): JsonResponse {
+        abort_unless($request->user()?->can('posts.analyze'), 403);
+
         return $this->runAnalysis($redditPost, false, $service);
     }
 

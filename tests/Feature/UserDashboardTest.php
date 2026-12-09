@@ -15,10 +15,12 @@ use Carbon\CarbonImmutable;
 use Database\Seeders\SubscriptionPackageSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
+use Tests\Concerns\InteractsWithAdmins;
 use Tests\TestCase;
 
 class UserDashboardTest extends TestCase
 {
+    use InteractsWithAdmins;
     use RefreshDatabase;
 
     protected function setUp(): void
@@ -364,6 +366,7 @@ class UserDashboardTest extends TestCase
     public function test_administrator_usertype_keeps_admin_dashboard_access_without_a_subscription(): void
     {
         $admin = User::factory()->create(['usertype' => 'Administrator']);
+        $this->assignSuperAdministratorRole($admin);
 
         $this->assertFalse((bool) $admin->is_admin);
 

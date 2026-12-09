@@ -8,7 +8,7 @@ class UserStatusRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->isAdministrator() === true;
+        return $this->user()?->can('users.status') === true;
     }
 
     /**

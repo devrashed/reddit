@@ -13,7 +13,7 @@
 <div class="row g-3">
     <div class="col-12">
         <div class="evidence-box h-100">
-            <h3 class="h6">Evidence from the Reddit post</h3>
+            <h3 class="h6">Evidence from the community post</h3>
             @if ($postEvidence === [])
                 <p class="small text-muted mb-0">No post evidence was returned.</p>
             @else

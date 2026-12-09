@@ -73,10 +73,36 @@ class SubscriptionPackage extends Model
 
     public function formattedPrice(): string
     {
-        $price = number_format((float) $this->price, 2, '.', ',');
-        $price = rtrim(rtrim($price, '0'), '.');
+        $price = (float) $this->price;
+        $decimals = floor($price) === $price ? 0 : 2;
 
-        return '$'.$price;
+        return '$'.number_format($price, $decimals, '.', ',');
+    }
+
+    /**
+     * Build the immutable package snapshot stored on an activated subscription.
+     *
+     * @return array{
+     *     package_name: string,
+     *     package_slug: string,
+     *     price: string,
+     *     currency: string,
+     *     billing_type: string,
+     *     duration_days: int|null,
+     *     features: list<string>
+     * }
+     */
+    public function toSnapshot(): array
+    {
+        return [
+            'package_name' => $this->name,
+            'package_slug' => $this->slug,
+            'price' => number_format((float) $this->price, 2, '.', ''),
+            'currency' => 'USD',
+            'billing_type' => $this->billing_type->value,
+            'duration_days' => $this->duration_days,
+            'features' => array_values($this->features ?? []),
+        ];
     }
 
     public function billingLabel(): string

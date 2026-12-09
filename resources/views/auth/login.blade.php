@@ -7,7 +7,7 @@
 
         <span class="badge text-bg-dark mb-2">Administrator</span>
         <h1 class="h4 fw-bold mb-1">Administrator sign in</h1>
-        <p class="text-muted small mb-4">Sign in to the Opportunity Radar admin dashboard.</p>
+        <p class="text-muted small mb-4">Sign in to the Unique Biz Idea admin dashboard.</p>
 
         <x-alert :show-errors="false" />
 

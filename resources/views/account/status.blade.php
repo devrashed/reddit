@@ -6,6 +6,11 @@
         'cancelled' => 'text-bg-secondary',
         'rejected' => 'text-bg-danger',
     ];
+
+    $currentName = $access->current?->historicalPackageName() ?? $access->current?->package?->name;
+    $upcomingName = $access->upcoming?->historicalPackageName() ?? $access->upcoming?->package?->name;
+    $pendingName = $access->pending?->historicalPackageName() ?? $access->pending?->package?->name;
+    $displayName = $access->display?->historicalPackageName() ?? $access->display?->package?->name;
 @endphp
 
 <x-layouts.public title="My Account">
@@ -71,20 +76,20 @@
                                         <span class="badge {{ $statusClasses[$access->current->status->value] }}">
                                             {{ $access->current->status->label() }}
                                         </span>
-                                        {{ $access->current->package->name }}
+                                        {{ $currentName }}
                                     @elseif ($access->upcoming)
                                         <span class="badge text-bg-info">Scheduled</span>
-                                        {{ $access->upcoming->package->name }}
+                                        {{ $upcomingName }}
                                     @elseif ($access->pending)
                                         <span class="badge {{ $statusClasses[$access->pending->status->value] }}">
                                             {{ $access->pending->status->label() }}
                                         </span>
-                                        {{ $access->pending->package->name }} request
+                                        {{ $pendingName }} request
                                     @elseif ($access->status && $access->display)
                                         <span class="badge {{ $statusClasses[$access->status->value] ?? 'text-bg-secondary' }}">
                                             {{ $access->statusLabel() }}
                                         </span>
-                                        {{ $access->display->package->name }}
+                                        {{ $displayName }}
                                     @else
                                         <span class="badge text-bg-secondary">No active subscription</span>
                                     @endif
@@ -106,7 +111,7 @@
 
                         @if ($user->isAdministrator())
                             <p class="mb-3">
-                                Your administrator account can manage subreddits, imported posts, AI analysis,
+                                Your administrator account can manage communities, imported posts, AI analysis,
                                 subscriptions, and application settings.
                             </p>
                             <a href="{{ route('admin.dashboard') }}" class="btn btn-primary w-100">
@@ -114,7 +119,7 @@
                             </a>
                         @elseif ($access->current)
                             <p class="mb-2">
-                                Your <strong>{{ $access->current->package->name }}</strong> subscription is
+                                Your <strong>{{ $currentName }}</strong> subscription is
                                 active.
                             </p>
                             <p class="small text-muted mb-3">
@@ -135,7 +140,7 @@
                             @endif
                         @elseif ($access->upcoming)
                             <p class="mb-2">
-                                Your <strong>{{ $access->upcoming->package->name }}</strong> subscription is
+                                Your <strong>{{ $upcomingName }}</strong> subscription is
                                 scheduled.
                             </p>
                             <p class="small text-muted mb-3">
@@ -151,7 +156,7 @@
                         @elseif ($access->pending)
                             <p class="mb-2">
                                 Your request for the
-                                <strong>{{ $access->pending->package->name }}</strong> package is awaiting
+                                <strong>{{ $pendingName }}</strong> package is awaiting
                                 administrator review.
                             </p>
                             <p class="small text-muted mb-3">
@@ -169,7 +174,7 @@
                                 <div class="alert alert-warning small" role="alert">{{ $access->message }}</div>
                             @endif
                             <p class="mb-2">
-                                Your account is ready. Choose Starter or Lifetime below to submit a subscription
+                                Your account is ready. Choose an available package below to submit a subscription
                                 request.
                             </p>
                             <p class="small text-muted mb-0">
@@ -181,7 +186,7 @@
                 </div>
             </div>
 
-            <div class="mt-5">
+            <div class="mt-5" id="plans">
                 <div class="section-label">Plans</div>
                 <h2 class="section-heading">Choose a subscription</h2>
                 <p class="section-copy mb-4">
@@ -196,7 +201,7 @@
                             You already have an active subscription. You can choose another package after it ends
                             or is cancelled.
                         @elseif ($access->upcoming)
-                            Your scheduled {{ $access->upcoming->package->name }} subscription starts on
+                            Your scheduled {{ $upcomingName }} subscription starts on
                             {{ $access->upcoming->starts_at?->format('d M Y, H:i') }}.
                         @elseif ($access->pending)
                             You already have a pending request. You can choose another package after the request
@@ -286,7 +291,7 @@
                                 <tbody>
                                     @foreach ($subscriptionHistory as $history)
                                         <tr>
-                                            <td>{{ $history->package->name }}</td>
+                                            <td>{{ $history->historicalPackageName() ?? $history->package?->name ?? 'Deleted package' }}</td>
                                             <td>
                                                 <span class="badge {{ $statusClasses[$history->status->value] }}">
                                                     {{ $history->status->label() }}

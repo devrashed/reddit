@@ -9,7 +9,7 @@ class ImportRedditJsonRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->isAdministrator() === true;
+        return $this->user()?->can('imports.run') === true;
     }
 
     /**
@@ -32,8 +32,8 @@ class ImportRedditJsonRequest extends FormRequest
     {
         return [
             'subreddit_id.exists' => 'Select an existing subreddit.',
-            'json.required' => 'Paste the Reddit JSON response before importing.',
-            'json.max' => 'The JSON payload is too large. Paste a smaller Reddit listing response.',
+            'json.required' => 'Paste the community JSON response before importing.',
+            'json.max' => 'The JSON payload is too large. Paste a smaller community listing response.',
         ];
     }
 
@@ -44,7 +44,7 @@ class ImportRedditJsonRequest extends FormRequest
     {
         return [
             'subreddit_id' => 'subreddit',
-            'json' => 'Reddit JSON',
+            'json' => 'Community JSON',
         ];
     }
 }

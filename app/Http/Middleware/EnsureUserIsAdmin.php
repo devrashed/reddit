@@ -15,7 +15,13 @@ class EnsureUserIsAdmin
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (! $request->user()?->isAdministrator()) {
+        $user = $request->user();
+
+        if (! $user?->isAdministrator() || ! $user->is_active) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Administrator access is required.'], 403);
+            }
+
             abort(403, 'Administrator access is required.');
         }
 

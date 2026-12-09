@@ -9,6 +9,7 @@ use App\Services\Ai\AiSettings;
 use App\Services\Reddit\PostQualificationSettings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -38,8 +39,10 @@ class SettingController extends Controller
     /**
      * Reveal the saved AI API key only after an explicit admin request.
      */
-    public function revealApiKey(): JsonResponse
+    public function revealApiKey(Request $request): JsonResponse
     {
+        abort_unless($request->user()?->can('settings.reveal_api_key'), 403);
+
         $apiKey = $this->providerSettings->apiKey();
 
         if ($apiKey === '') {

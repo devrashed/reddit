@@ -3,7 +3,7 @@
 
     <x-page-header
         title="Collection Logs"
-        subtitle="Review archived Reddit collection runs and errors."
+        subtitle="Review archived archived collection runs and errors."
     >
         <x-slot:actions>
             <a href="{{ route('admin.settings.index') }}" class="btn btn-outline-secondary">
@@ -53,7 +53,7 @@
                     <thead class="table-light">
                         <tr>
                             <th scope="col">Timing</th>
-                            <th scope="col">Subreddit</th>
+                            <th scope="col">Community</th>
                             <th scope="col">Status</th>
                             <th scope="col">Posts</th>
                             <th scope="col">Qualification</th>
@@ -84,7 +84,7 @@
                                             r/{{ $log->subreddit->name }}
                                         </a>
                                     @else
-                                        <span class="text-muted">Deleted subreddit</span>
+                                        <span class="text-muted">Deleted community</span>
                                     @endif
                                     <div class="mt-1">
                                         <span class="badge text-bg-light border text-capitalize">{{ $log->collection_type }}</span>

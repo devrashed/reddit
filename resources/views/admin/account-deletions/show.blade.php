@@ -67,6 +67,7 @@
 
         <div class="col-lg-5">
             @if ($deletionRequest->status->value === 'pending')
+                @can('account_deletions.approve')
                 <div class="card mb-4">
                     <div class="card-heading"><div><h2>Approve</h2></div></div>
                     <div class="card-body">
@@ -80,7 +81,9 @@
                         </form>
                     </div>
                 </div>
+                @endcan
 
+                @can('account_deletions.reject')
                 <div class="card">
                     <div class="card-heading"><div><h2>Reject</h2></div></div>
                     <div class="card-body">
@@ -96,7 +99,9 @@
                         </form>
                     </div>
                 </div>
+                @endcan
             @elseif ($deletionRequest->status->value === 'approved')
+                @can('account_deletions.execute')
                 <div class="card">
                     <div class="card-heading"><div><h2>Execute deletion</h2></div></div>
                     <div class="card-body">
@@ -116,6 +121,7 @@
                         </form>
                     </div>
                 </div>
+                @endcan
             @else
                 <div class="card"><div class="card-body small text-muted">
                     This request is {{ $deletionRequest->status->value }} and can no longer be approved or rejected.

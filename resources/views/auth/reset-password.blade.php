@@ -6,7 +6,7 @@
         </a>
 
         <h1 class="h4 fw-bold mb-1">Choose a new password</h1>
-        <p class="text-muted small mb-4">Set a new password for your Opportunity Radar account.</p>
+        <p class="text-muted small mb-4">Set a new password for your Unique Biz Idea account.</p>
 
         <x-alert :show-errors="false" />
 
