@@ -41,7 +41,7 @@ class SubscriptionSnapshotTest extends TestCase
             'duration_days' => 30,
             'features' => [
                 'Access to the platform',
-                'Reddit Opportunity Discovery',
+                'Community Opportunity Discovery',
                 'AI Pain Point Analysis',
                 'Business Opportunity Reports',
                 'Standard Dashboard Access',

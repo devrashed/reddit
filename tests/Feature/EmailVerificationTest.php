@@ -21,7 +21,7 @@ class EmailVerificationTest extends TestCase
         config(['auth.email_verification' => true]);
     }
 
-    public function test_unverified_users_are_redirected_to_the_verification_notice_on_login(): void
+    public function test_unverified_members_cannot_sign_in(): void
     {
         $user = User::factory()->unverified()->create([
             'email' => 'member@example.com',
@@ -31,9 +31,54 @@ class EmailVerificationTest extends TestCase
         $this->post(route('member.login.store'), [
             'email' => $user->email,
             'password' => 'Password123',
-        ])->assertRedirect(route('verification.notice'));
+        ])
+            ->assertRedirect(route('register', ['tab' => 'login']))
+            ->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+    }
+
+    public function test_guests_can_verify_with_a_signed_url_and_are_redirected_to_login(): void
+    {
+        $user = User::factory()->unverified()->create(['email' => 'member@example.com']);
+
+        $url = URL::temporarySignedRoute('verification.verify', now()->addMinutes(60), [
+            'id' => $user->getKey(),
+            'hash' => sha1($user->getEmailForVerification()),
+        ]);
+
+        $this->get($url)
+            ->assertRedirect(route('register', ['tab' => 'login']))
+            ->assertSessionHas('success');
+
+        $this->assertTrue($user->fresh()->hasVerifiedEmail());
+        $this->assertGuest();
+
+        $this->post(route('member.login.store'), [
+            'email' => 'member@example.com',
+            'password' => 'password',
+        ])->assertRedirect(route('dashboard'));
 
         $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_guests_can_request_a_new_verification_link_without_account_enumeration(): void
+    {
+        Notification::fake();
+
+        $user = User::factory()->unverified()->create(['email' => 'member@example.com']);
+
+        $this->from(route('register', ['tab' => 'login']))
+            ->post(route('verification.send'), ['email' => 'member@example.com'])
+            ->assertRedirect(route('register', ['tab' => 'login']))
+            ->assertSessionHas('success');
+
+        Notification::assertSentTo($user, VerifyEmail::class);
+
+        $this->post(route('verification.send'), ['email' => 'missing@example.com'])
+            ->assertSessionHas('success');
+
+        Notification::assertCount(1);
     }
 
     public function test_the_verification_notice_shows_the_user_email(): void

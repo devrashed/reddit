@@ -73,11 +73,11 @@ Route::get('verify-email', EmailVerificationPromptController::class)
     ->name('verification.notice');
 
 Route::get('verify-email/{id}/{hash}', VerifyEmailController::class)
-    ->middleware(['auth', 'signed', 'throttle:6,1,verification-verify'])
+    ->middleware(['signed', 'throttle:6,1,verification-verify'])
     ->name('verification.verify');
 
 Route::post('email/verification-notification', [EmailVerificationNotificationController::class, 'store'])
-    ->middleware(['auth', 'throttle:3,1,verification-send'])
+    ->middleware('throttle:3,1,verification-send')
     ->name('verification.send');
 
 Route::get('dashboard', UserDashboardController::class)

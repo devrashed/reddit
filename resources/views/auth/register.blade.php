@@ -214,6 +214,18 @@
                                 <i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i> Sign in
                             </button>
                         </form>
+
+                        @if (config('auth.email_verification') && old('email'))
+                            <div class="mt-3 text-center">
+                                <form method="POST" action="{{ route('verification.send') }}">
+                                    @csrf
+                                    <input type="hidden" name="email" value="{{ old('email') }}">
+                                    <button type="submit" class="btn btn-link btn-sm p-0">
+                                        Resend verification email
+                                    </button>
+                                </form>
+                            </div>
+                        @endif
                     </div>
                 </div>
             </div>
