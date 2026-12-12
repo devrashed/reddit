@@ -22,3 +22,8 @@ Schedule::command('subscriptions:send-expiry-reminders')
 Schedule::command('member-exports:cleanup')
     ->hourlyAt(15)
     ->withoutOverlapping(10);
+
+// Expires stale processing checkouts only. Created checkouts are retained for later payment correlation.
+Schedule::command('paddle:cleanup-checkouts')
+    ->hourlyAt(20)
+    ->withoutOverlapping(10);

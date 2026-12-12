@@ -178,8 +178,13 @@
                                 request.
                             </p>
                             <p class="small text-muted mb-0">
-                                An administrator reviews and activates each request manually. No payment gateway
-                                is connected to this website.
+                                @if ($paddleCheckoutEnabled)
+                                    Complete checkout securely through Paddle. Access is activated after payment
+                                    verification. Manual activation is also available.
+                                @else
+                                    An administrator reviews and activates each request manually. No payment gateway
+                                    is connected to this website.
+                                @endif
                             </p>
                         @endif
                     </div>
@@ -190,8 +195,13 @@
                 <div class="section-label">Plans</div>
                 <h2 class="section-heading">Choose a subscription</h2>
                 <p class="section-copy mb-4">
-                    Select the package that fits your timeline. Your request will be pending until an
-                    administrator activates it.
+                    @if ($paddleCheckoutEnabled)
+                        Choose a package and complete checkout securely. Access is activated after payment
+                        verification. Manual activation remains available.
+                    @else
+                        Select the package that fits your timeline. Your request will be pending until an
+                        administrator activates it.
+                    @endif
                 </p>
 
                 @if (! $access->canRequestNew && ! $user->isAdministrator())
@@ -209,6 +219,8 @@
                         @endif
                     </div>
                 @endif
+
+                <div class="alert alert-danger d-none" data-paddle-checkout-message role="alert"></div>
 
                 <div class="row g-4">
                     @forelse ($packages as $package)
@@ -240,13 +252,29 @@
                                         Administrator account
                                     </button>
                                 @elseif ($access->canRequestNew)
-                                    <form method="POST" action="{{ route('account.subscription.store') }}">
-                                        @csrf
-                                        <input type="hidden" name="package_id" value="{{ $package->id }}">
-                                        <button type="submit" class="btn {{ $package->is_featured ? 'btn-primary' : 'btn-outline-primary' }} w-100" data-submit-once>
-                                            {{ $package->ctaLabel() }}
+                                    @if ($paddleCheckoutEnabled)
+                                        <button type="button"
+                                                class="btn {{ $package->is_featured ? 'btn-primary' : 'btn-outline-primary' }} w-100"
+                                                data-paddle-checkout
+                                                data-package-id="{{ $package->id }}">
+                                            Continue with Paddle
                                         </button>
-                                    </form>
+                                        <form method="POST" action="{{ route('account.subscription.store') }}" class="mt-2">
+                                            @csrf
+                                            <input type="hidden" name="package_id" value="{{ $package->id }}">
+                                            <button type="submit" class="btn btn-link btn-sm text-muted p-0">
+                                                Request manual activation instead
+                                            </button>
+                                        </form>
+                                    @else
+                                        <form method="POST" action="{{ route('account.subscription.store') }}">
+                                            @csrf
+                                            <input type="hidden" name="package_id" value="{{ $package->id }}">
+                                            <button type="submit" class="btn {{ $package->is_featured ? 'btn-primary' : 'btn-outline-primary' }} w-100" data-submit-once>
+                                                {{ $package->ctaLabel() }}
+                                            </button>
+                                        </form>
+                                    @endif
                                 @else
                                     <button type="button" class="btn btn-light w-100" disabled>
                                         Request already open
@@ -265,9 +293,14 @@
 
                 <div class="pricing-note mx-auto mt-4">
                     <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
-                    Subscriptions are activated manually by the administrator. No automatic payment is processed
-                    on this website. Contact
-                    <a href="mailto:{{ $contactEmail }}">{{ $contactEmail }}</a> if you need help.
+                    @if ($paddleCheckoutEnabled)
+                        Payments are processed securely by Paddle. Access is activated only after payment
+                        verification. Manual activation remains available.
+                    @else
+                        Subscriptions are activated manually by the administrator. No automatic payment is processed
+                        on this website.
+                    @endif
+                    Contact <a href="mailto:{{ $contactEmail }}">{{ $contactEmail }}</a> if you need help.
                 </div>
             </div>
 
@@ -321,4 +354,18 @@
                 </div>
             @endif
     </div>
+
+
+    @if ($paddleCheckoutEnabled && $paddleClientToken)
+        @push('scripts')
+            <div id="paddleCheckoutConfig"
+                 data-client-token="{{ $paddleClientToken }}"
+                 data-environment="{{ $paddleEnvironment }}"
+                 data-store-url="{{ route('checkout.store') }}"
+                 data-result-url="{{ route('checkout.result') }}"
+                 hidden></div>
+            <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+            <script src="{{ asset('js/paddle-checkout.js') }}"></script>
+        @endpush
+    @endif
 </x-layouts.public>

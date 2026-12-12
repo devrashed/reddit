@@ -24,7 +24,7 @@
 
                     <div class="hero-note">
                         <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
-                        Manual subscription activation. No payment gateway required.
+                        Secure checkout when configured. Manual activation remains available.
                     </div>
                 </div>
 
@@ -135,9 +135,11 @@
         <div class="container">
             <div class="text-center mx-auto mb-5" style="max-width: 720px;">
                 <div class="section-label">Pricing</div>
-                <h2 class="section-heading mx-auto">Simple access. Manual activation.</h2>
+                <h2 class="section-heading mx-auto">Simple access. Flexible activation.</h2>
                 <p class="section-copy mx-auto">Each package includes the platform features listed on its card. Choose the billing option that fits your timeline.</p>
             </div>
+            <div class="alert alert-danger d-none" data-paddle-checkout-message role="alert"></div>
+
             <div class="row g-4 justify-content-center">
                 @forelse ($packages as $package)
                     <div class="col-md-6 col-lg-5">
@@ -163,10 +165,22 @@
                                 @endforeach
                             </ul>
                             @auth
-                                <a href="{{ route('account.show') }}#plans"
-                                   class="btn {{ $package->is_featured ? 'btn-primary' : 'btn-outline-primary' }} w-100">
-                                    {{ $package->ctaLabel() }}
-                                </a>
+                                @if (! auth()->user()->isAdministrator() && $paddleCheckoutEnabled && $accountAccess?->canRequestNew)
+                                    <button type="button"
+                                            class="btn {{ $package->is_featured ? 'btn-primary' : 'btn-outline-primary' }} w-100"
+                                            data-paddle-checkout
+                                            data-package-id="{{ $package->id }}">
+                                        Continue with Paddle
+                                    </button>
+                                    <a href="{{ route('account.show') }}#plans" class="btn btn-link btn-sm text-muted p-0 mt-2">
+                                        Request manual activation instead
+                                    </a>
+                                @else
+                                    <a href="{{ route('account.show') }}#plans"
+                                       class="btn {{ $package->is_featured ? 'btn-primary' : 'btn-outline-primary' }} w-100">
+                                        {{ $package->ctaLabel() }}
+                                    </a>
+                                @endif
                             @else
                                 <a href="{{ route('register') }}"
                                    class="btn {{ $package->is_featured ? 'btn-primary' : 'btn-outline-primary' }} w-100">
@@ -185,8 +199,8 @@
             </div>
             <div class="pricing-note mx-auto mt-4" style="max-width: 760px;">
                 <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
-                Subscriptions are activated manually by the administrator. No automatic payment is processed
-                on this website. Contact the administrator to arrange activation.
+                Online checkout is available when configured. Subscriptions are activated only after payment
+                verification, and manual activation remains available.
             </div>
         </div>
     </section>
@@ -219,15 +233,31 @@
                         </div>
                         <div class="accordion-item">
                             <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqFive" aria-expanded="false" aria-controls="faqFive">How do I activate my subscription?</button></h3>
-                            <div id="faqFive" class="accordion-collapse collapse" data-bs-parent="#homeFaq"><div class="accordion-body">Create an account, choose an available package from your account page, and the administrator will review and activate the subscription manually.</div></div>
+                            <div id="faqFive" class="accordion-collapse collapse" data-bs-parent="#homeFaq"><div class="accordion-body">Create an account, choose an available package, and complete checkout when online payment is available. Access is activated only after payment verification. Manual activation remains available.</div></div>
                         </div>
                         <div class="accordion-item">
                             <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqSix" aria-expanded="false" aria-controls="faqSix">Is payment processed automatically?</button></h3>
-                            <div id="faqSix" class="accordion-collapse collapse" data-bs-parent="#homeFaq"><div class="accordion-body">No. There is no payment gateway integration in this version. Subscriptions are activated manually by the administrator after an access request.</div></div>
+                            <div id="faqSix" class="accordion-collapse collapse" data-bs-parent="#homeFaq"><div class="accordion-body">Online payments are processed securely by Paddle when available. Access is activated only after payment verification, and manual activation remains available.</div></div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
     </section>
+
+
+    @auth
+        @if ($paddleCheckoutEnabled && $paddleClientToken && $accountAccess?->canRequestNew && ! auth()->user()->isAdministrator())
+            @push('scripts')
+                <div id="paddleCheckoutConfig"
+                     data-client-token="{{ $paddleClientToken }}"
+                     data-environment="{{ $paddleEnvironment }}"
+                     data-store-url="{{ route('checkout.store') }}"
+                     data-result-url="{{ route('checkout.result') }}"
+                     hidden></div>
+                <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+                <script src="{{ asset('js/paddle-checkout.js') }}"></script>
+            @endpush
+        @endif
+    @endauth
 </x-layouts.public>
