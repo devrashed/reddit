@@ -139,4 +139,12 @@ class SubscriptionPackage extends Model
     {
         return $this->hasMany(Subscription::class, 'package_id');
     }
+
+    /**
+     * @return HasMany<SubscriptionPackagePrice, $this>
+     */
+    public function prices(): HasMany
+    {
+        return $this->hasMany(SubscriptionPackagePrice::class);
+    }
 }

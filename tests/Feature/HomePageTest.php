@@ -41,7 +41,7 @@ class HomePageTest extends TestCase
             ->assertSee('Choose Starter')
             ->assertSee('Get Lifetime Access')
             ->assertSee('Is payment processed automatically?')
-            ->assertSee('activated manually by the administrator')
+            ->assertSee('manual activation remains available')
             ->assertSee('Privacy Policy')
             ->assertSee('Terms &amp; Conditions', false)
             ->assertSee('Login')

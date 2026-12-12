@@ -96,28 +96,29 @@ manual activation notes, and subscription history.
 ### Email verification and member profile
 
 Members manage their name and email at **Profile** (`/account/profile`). Email verification is controlled by
-`AUTH_EMAIL_VERIFICATION` in `.env` (default `false`).
+`AUTH_EMAIL_VERIFICATION` in `.env` (default `true`).
 
-**`AUTH_EMAIL_VERIFICATION=true`** — a verification link is emailed at registration. Unverified members who
-open a member feature are redirected to the verification notice (`/verify-email`) with the message "Please
-verify your email address to use this feature." Routes that require a verified email: `/dashboard`,
-opportunity detail pages, `/workspace`, `/billing`, `/account`, `/account/change-password`, and the
-subscription request/cancel endpoints. Unverified members also cannot log straight into these after sign-in;
-login sends them to the notice.
+**`AUTH_EMAIL_VERIFICATION=true`** — registration sends a verification link and does not sign the member in.
+Unverified members cannot sign in; the member login form shows a verification error and a resend action. The
+verification link can be opened while signed out and redirects to the member login page after the address is
+verified. Routes that also require a verified email: `/dashboard`, opportunity detail pages, `/workspace`,
+`/billing`, `/account`, `/account/change-password`, and the subscription request/cancel endpoints.
 
-**`AUTH_EMAIL_VERIFICATION=false`** — nothing is blocked. New members are marked verified at registration.
-The profile page still shows the real status and a resend button for any unverified account.
+**`AUTH_EMAIL_VERIFICATION=false`** — verification is not required. New members are marked verified at
+registration and are signed in automatically. The profile page still shows the real status and a resend button
+for any unverified account.
 
-**Verifying and resending.** The link in the email (valid 60 minutes, `auth.verification.expire`) must be
-opened while signed in as the same member; links for another account, tampered links, expired links, and links
-for an email address that has since changed are rejected. Members resend from the notice page or from the
+**Verifying and resending.** The link in the email (valid 60 minutes, `auth.verification.expire`) is a signed
+URL. Tampered links, expired links, and links for an email address that has since changed are rejected. A
+signed-in member cannot open another account's link. Guests may open their own link directly. Members resend
+from the member login page after a failed sign-in or registration, from the verification notice, or from the
 Profile page (**Resend verification email**, limited to 3 per minute). The email always goes to the member's
 current primary address. If the mail server is down the member sees a retry message and the failure is logged
 without addresses or links.
 
-**Always reachable while unverified:** the verification notice, the verify link, resend, logout, `/account/profile`
-and the email-change routes. A member who mistyped their address must be able to correct it, and confirming a new
-address marks the account verified.
+**Recovery for legacy/authenticated unverified sessions:** the verification notice, verify link, resend, logout,
+`/account/profile` and the email-change routes remain reachable. Newly registered unverified members cannot sign
+in; they use the resend action on the member login page. Confirming a new address marks the account verified.
 
 **Changing email.** A new address is stored as pending and only replaces the sign-in address after the member opens
 the link sent to it (single-use, 60 minutes), even when `AUTH_EMAIL_VERIFICATION=false`. The previous address is
@@ -232,9 +233,9 @@ session is ended on the next request. Reactivating the account restores access. 
 cannot be deactivated.
 
 Members can change their password from the **Change Password** item in the member sidebar or from My
-Account. Password reset is available from the login screen. Email verification is optional and controlled
-by `AUTH_EMAIL_VERIFICATION`; when enabled, registration sends a verification link and unverified users
-are directed to the verification notice.
+Account. Password reset is available from the login screen. Email verification is controlled by
+`AUTH_EMAIL_VERIFICATION` (default `true`). When enabled, registration sends a verification link and
+unverified members cannot sign in until the address is verified.
 
 ## Change Password
 

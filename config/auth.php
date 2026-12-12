@@ -20,7 +20,7 @@ return [
         'passwords' => env('AUTH_PASSWORD_BROKER', 'users'),
     ],
 
-    'email_verification' => env('AUTH_EMAIL_VERIFICATION', false),
+    'email_verification' => env('AUTH_EMAIL_VERIFICATION', true),
 
     'verification' => [
         'expire' => 60,

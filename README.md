@@ -278,14 +278,19 @@ Detailed guides live in [`docs/`](docs/):
   and redirected to `/login`.
 - The legacy `users.is_admin` column is retained for compatibility but is not used for authorization.
 - Email addresses are normalized and must be unique; passwords are hashed with Laravel's hasher.
-- New members are redirected to `/account`, which shows account status, email verification state, and
-  the available subscription plans.
+- With email verification enabled (default), new members are sent to the member login page with a message
+  to verify their email before signing in. After verification they can sign in and reach `/account`, which
+  shows account status and available subscription plans.
 - Login redirects administrators to the admin dashboard and members to `/dashboard`.
 - Members can change their password from **My Account → Change Password** or the member sidebar.
 - Members can update their name and email at **Profile** (`/account/profile`). A new email is stored in `users.pending_email` and the old email stays the sign-in address until the member opens the link sent to the new address (signed-in, single-use, 60 minutes; only a SHA-256 hash of the token is stored). Verification is required even when `AUTH_EMAIL_VERIFICATION=false`. The old address is notified when the change completes.
 - Password reset is available at `/forgot-password` using Laravel's password broker.
-- Email verification is configurable with `AUTH_EMAIL_VERIFICATION` (default `false`). When enabled, When enabled, unverified members are redirected to the verification notice from member features (dashboard, billing, account, workspace, subscriptions); the profile page, email-change routes, resend and logout stay reachable, and administrators are unaffected. The profile page always shows the verification status with a resend button.
-  verification links are sent on registration and unverified users are directed to a verification notice.
+- Email verification is configurable with `AUTH_EMAIL_VERIFICATION` (default `true`). When enabled,
+  registration sends a verification link without signing the member in; unverified members cannot sign in
+  and are shown a resend action on the member login page. The link can be opened while signed out and
+  redirects to login after verification. Member features additionally require a verified email; the profile,
+  email-change, resend and logout routes stay reachable for already-authenticated accounts. Administrators
+  are unaffected. The profile page always shows verification status with a resend button.
 - CSRF protection, login throttling, registration throttling, and password-reset throttling are enabled.
 - Admin routes require authentication and administrator access, plus a verified email when email
   verification is enabled.

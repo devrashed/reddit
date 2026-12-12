@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Subscription extends Model
 {
@@ -44,6 +45,13 @@ class Subscription extends Model
             'expires_at' => 'datetime',
             'activated_at' => 'datetime',
             'package_snapshot' => 'array',
+            'cancel_at_period_end' => 'boolean',
+            'current_period_start' => 'datetime',
+            'current_period_end' => 'datetime',
+            'next_billed_at' => 'datetime',
+            'scheduled_change_at' => 'datetime',
+            'last_provider_event_at' => 'datetime',
+            'last_synced_at' => 'datetime',
         ];
     }
 
@@ -69,6 +77,22 @@ class Subscription extends Model
     public function activatedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'activated_by');
+    }
+
+    /**
+     * @return HasMany<SubscriptionPayment, $this>
+     */
+    public function payments(): HasMany
+    {
+        return $this->hasMany(SubscriptionPayment::class);
+    }
+
+    /**
+     * @return HasMany<SubscriptionCheckout, $this>
+     */
+    public function checkouts(): HasMany
+    {
+        return $this->hasMany(SubscriptionCheckout::class);
     }
 
     /**

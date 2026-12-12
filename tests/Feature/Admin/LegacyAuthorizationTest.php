@@ -51,7 +51,7 @@ class LegacyAuthorizationTest extends TestCase
             'password_confirmation' => 'Password123',
             'usertype' => 'Administrator',
             'is_admin' => 1,
-        ])->assertRedirect(route('account.show'));
+        ])->assertRedirect(route('register', ['tab' => 'login']));
 
         $user = User::query()->where('email', 'crafted-registrant@example.com')->firstOrFail();
 

@@ -31,12 +31,16 @@ class MemberVerificationLinkSecurityTest extends TestCase
         ])->save();
     }
 
-    public function test_guests_are_sent_to_login_not_verified(): void
+    public function test_guests_can_verify_with_a_valid_signed_link(): void
     {
         $user = User::factory()->unverified()->create();
 
-        $this->get($this->link($user))->assertRedirect(route('login'));
-        $this->assertFalse($user->fresh()->hasVerifiedEmail());
+        $this->get($this->link($user))
+            ->assertRedirect(route('register', ['tab' => 'login']))
+            ->assertSessionHas('success');
+
+        $this->assertTrue($user->fresh()->hasVerifiedEmail());
+        $this->assertGuest();
     }
 
     public function test_expired_links_are_rejected(): void
@@ -187,7 +191,7 @@ class MemberVerificationLinkSecurityTest extends TestCase
         $this->assertSame($hash, $user->fresh()->pending_email_token);
     }
 
-    public function test_registration_with_enforcement_lands_on_the_notice_via_account(): void
+    public function test_registration_with_enforcement_lands_on_the_member_login(): void
     {
         config(['auth.email_verification' => true]);
         Notification::fake();
@@ -195,10 +199,12 @@ class MemberVerificationLinkSecurityTest extends TestCase
         $this->post(route('register'), [
             'name' => 'New Member', 'email' => 'new-member@example.com',
             'password' => 'password123', 'password_confirmation' => 'password123',
-        ])->assertRedirect(route('account.show'));
+        ])->assertRedirect(route('register', ['tab' => 'login']));
 
         $member = User::where('email', 'new-member@example.com')->firstOrFail();
-        $this->actingAs($member)->get(route('account.show'))->assertRedirect(route('verification.notice'));
+
+        $this->assertGuest();
+        $this->assertFalse($member->hasVerifiedEmail());
         Notification::assertSentTo($member, VerifyEmail::class);
     }
 }

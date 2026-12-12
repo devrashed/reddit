@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Account\PaddleCheckoutController;
 use App\Http\Controllers\AccountDeletionController;
 use App\Http\Controllers\AccountExportController;
 use App\Http\Controllers\AccountPasswordController;
@@ -73,11 +74,11 @@ Route::get('verify-email', EmailVerificationPromptController::class)
     ->name('verification.notice');
 
 Route::get('verify-email/{id}/{hash}', VerifyEmailController::class)
-    ->middleware(['auth', 'signed', 'throttle:6,1,verification-verify'])
+    ->middleware(['signed', 'throttle:6,1,verification-verify'])
     ->name('verification.verify');
 
 Route::post('email/verification-notification', [EmailVerificationNotificationController::class, 'store'])
-    ->middleware(['auth', 'throttle:3,1,verification-send'])
+    ->middleware('throttle:3,1,verification-send')
     ->name('verification.send');
 
 Route::get('dashboard', UserDashboardController::class)
@@ -152,6 +153,14 @@ Route::get('account/export/{export}/download', [AccountExportController::class, 
 Route::post('account/subscription', [AccountSubscriptionController::class, 'store'])
     ->middleware(['auth', 'member.verified', 'throttle:10,1'])
     ->name('account.subscription.store');
+
+Route::post('account/checkout', [PaddleCheckoutController::class, 'store'])
+    ->middleware(['auth', 'member.verified', 'throttle:6,1,paddle-checkout'])
+    ->name('checkout.store');
+
+Route::get('account/checkout/result', [PaddleCheckoutController::class, 'result'])
+    ->middleware(['auth', 'member.verified'])
+    ->name('checkout.result');
 
 Route::post('account/subscription/{subscription}/cancel', [AccountSubscriptionController::class, 'cancel'])
     ->middleware(['auth', 'member.verified'])

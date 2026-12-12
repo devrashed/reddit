@@ -19,6 +19,8 @@ class RegisteredUserController extends Controller
 
     public function store(RegisterRequest $request): RedirectResponse
     {
+        $verificationRequired = (bool) config('auth.email_verification');
+
         $user = new User;
         $user->forceFill([
             'name' => $request->validated('name'),
@@ -27,11 +29,18 @@ class RegisteredUserController extends Controller
             'usertype' => 'User',
         ])->save();
 
-        if (! config('auth.email_verification')) {
+        if (! $verificationRequired) {
             $user->markEmailAsVerified();
         }
 
         event(new Registered($user));
+
+        if ($verificationRequired) {
+            return redirect()
+                ->route('register', ['tab' => 'login'])
+                ->withInput(['email' => $user->email])
+                ->with('success', __('Your account has been created. Check your email and click the verification link before signing in.'));
+        }
 
         Auth::login($user);
         $request->session()->regenerate();

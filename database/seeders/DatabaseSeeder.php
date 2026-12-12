@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             AdminUserSeeder::class,
             RbacSeeder::class,
             SubscriptionPackageSeeder::class,
+            PaddlePackagePriceSeeder::class,
         ]);
     }
 }

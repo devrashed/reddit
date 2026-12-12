@@ -159,6 +159,14 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * @return HasMany<BillingCustomer, $this>
+     */
+    public function billingCustomers(): HasMany
+    {
+        return $this->hasMany(BillingCustomer::class);
+    }
+
+    /**
      * @param  Builder<User>  $query
      * @return Builder<User>
      */
