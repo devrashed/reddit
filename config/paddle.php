@@ -17,6 +17,10 @@ return [
 
     'webhook_tolerance_seconds' => 5,
 
+    // Run the event processor right after the webhook response. The scheduled `paddle:process-webhooks`
+    // command is the retry safety net either way.
+    'process_webhooks_after_response' => env('PADDLE_PROCESS_AFTER_RESPONSE', true),
+
     'environments' => [
 
         'sandbox' => [

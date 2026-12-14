@@ -132,12 +132,14 @@ class UserDashboardTest extends TestCase
             ->assertDontSee('href="'.route('register').'" class="btn btn-primary site-cta-sm"', false);
     }
 
-    public function test_guest_header_shows_login_and_get_started_without_dashboard_or_logout(): void
+    public function test_guest_header_shows_login_without_signup_links_dashboard_or_logout(): void
     {
         $this->get(route('home'))
             ->assertOk()
             ->assertSee('href="'.route('register', ['tab' => 'login']).'" class="btn btn-link site-login-link">Login</a>', false)
-            ->assertSee('href="'.route('register').'" class="btn btn-primary site-cta-sm"', false)
+            ->assertDontSee('Get Started')
+            ->assertDontSee('Create account')
+            ->assertDontSee('href="'.route('register').'" class="btn btn-primary site-cta-sm"', false)
             ->assertDontSee('site-dashboard-btn', false)
             ->assertDontSee('Logout');
     }
@@ -327,7 +329,8 @@ class UserDashboardTest extends TestCase
             ->assertSee('Active')
             ->assertSee('Activation date')
             ->assertSee('Expiration date')
-            ->assertSee('Manual activation')
+            ->assertDontSee('no payment gateway is connected')
+            ->assertSee('Activated by an administrator')
             ->assertSee('Transaction history')
             ->assertSee('Billing information')
             ->assertSee('Billing email')

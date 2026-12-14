@@ -20,6 +20,8 @@
             </button>
         </form>
 
+        <p class="small mb-3"><a href="{{ route('billing') }}" class="fw-semibold">Go to Billing &amp; checkout status</a></p>
+
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
             @if (config('auth.email_verification'))
                 <a href="{{ route('account.profile.edit') }}" class="small fw-semibold">Update your email address</a>

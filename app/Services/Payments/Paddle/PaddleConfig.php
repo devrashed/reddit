@@ -73,6 +73,35 @@ class PaddleConfig
     }
 
     /**
+     * Webhook secret of the active environment. Phase 4A accepts sandbox notifications only; a live
+     * environment (or any unknown one) fails closed so a live secret is never used by accident.
+     */
+    public function webhookSecret(): string
+    {
+        $this->assertSandbox();
+
+        $secret = $this->settings($this->environment())['webhook_secret'] ?? null;
+
+        if (! is_string($secret) || trim($secret) === '') {
+            throw new PaddleConfigurationException('Paddle webhook secret is not configured.');
+        }
+
+        return $secret;
+    }
+
+    public function webhookToleranceSeconds(): int
+    {
+        $tolerance = (int) $this->config->get('paddle.webhook_tolerance_seconds', 5);
+
+        // The SDK Verifier treats 0 as "no timestamp check"; never allow that.
+        if ($tolerance < 1) {
+            throw new PaddleConfigurationException('Paddle webhook tolerance must be at least one second.');
+        }
+
+        return $tolerance;
+    }
+
+    /**
      * @return array{api_key: string, client_token: string, webhook_secret: string, products: array<string, string>, prices: array<string, string>}
      */
     public function credentials(?string $environment = null): array

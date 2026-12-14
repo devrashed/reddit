@@ -39,12 +39,10 @@ class PaddleCheckoutService
         $checkout = DB::transaction(function () use ($user, $package, $environment, &$mapping, &$lockedUser): SubscriptionCheckout {
             $lockedUser = User::query()->lockForUpdate()->findOrFail($user->getKey());
 
-            if (
-                ! $lockedUser->is_active
-                || (config('auth.email_verification') && ! $lockedUser->hasVerifiedEmail())
-            ) {
+            // Email verification is NOT required to pay; it is required to activate.
+            if (! $lockedUser->is_active) {
                 throw ValidationException::withMessages([
-                    'package_id' => 'Your account must be active and verified before checkout.',
+                    'package_id' => 'Your account must be active before checkout.',
                 ]);
             }
 
@@ -59,6 +57,21 @@ class PaddleCheckoutService
             if (! $access->canRequestNew) {
                 throw ValidationException::withMessages([
                     'package_id' => 'You already have a pending or active subscription.',
+                ]);
+            }
+
+            $settled = SubscriptionCheckout::query()
+                ->where('user_id', $lockedUser->getKey())
+                ->where('provider', 'paddle')
+                ->whereIn('status', ['paid', 'needs_review'])
+                ->latest('id')
+                ->first();
+
+            if ($settled !== null) {
+                throw ValidationException::withMessages([
+                    'package_id' => $settled->status === 'paid'
+                        ? 'Your payment was received. Please verify your email address to finish activation.'
+                        : 'Your payment is being reviewed. We will contact you shortly.',
                 ]);
             }
 

@@ -9,7 +9,7 @@
                     <h1 class="h3 mb-2">Payment submitted</h1>
                     <p class="text-muted mb-4">
                         Your checkout has been submitted. We are waiting for Paddle to confirm the payment.
-                        Access will be activated only after the payment is verified.
+                        Paid access starts only after the payment is verified and your email address is confirmed.
                     </p>
                 @elseif ($status === 'cancelled')
                     <div class="mb-3">
@@ -17,8 +17,8 @@
                     </div>
                     <h1 class="h3 mb-2">Checkout closed</h1>
                     <p class="text-muted mb-4">
-                        The checkout was closed before a payment was confirmed. You can try again or request
-                        manual activation from your account page.
+                        The checkout was closed before a payment was confirmed. Your account and plan are saved;
+                        you can resume the payment from the Billing page.
                     </p>
                 @elseif ($status === 'error')
                     <div class="mb-3">
@@ -26,7 +26,7 @@
                     </div>
                     <h1 class="h3 mb-2">Checkout not completed</h1>
                     <p class="text-muted mb-4">
-                        We could not confirm this checkout. Please try again or request manual activation.
+                        We could not confirm this checkout. Please try again from the Billing page.
                     </p>
                 @else
                     <div class="mb-3">
@@ -39,8 +39,8 @@
                 @endif
 
                 <div class="d-flex flex-wrap justify-content-center gap-2">
-                    <a href="{{ route('account.show') }}#plans" class="btn btn-primary">
-                        Back to my account
+                    <a href="{{ route('billing') }}" class="btn btn-primary">
+                        Go to Billing
                     </a>
                     <a href="{{ route('dashboard') }}" class="btn btn-light">
                         Go to dashboard

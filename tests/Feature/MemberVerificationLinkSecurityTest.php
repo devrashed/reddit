@@ -191,7 +191,7 @@ class MemberVerificationLinkSecurityTest extends TestCase
         $this->assertSame($hash, $user->fresh()->pending_email_token);
     }
 
-    public function test_registration_with_enforcement_lands_on_the_member_login(): void
+    public function test_registration_with_enforcement_signs_in_and_keeps_the_email_unverified(): void
     {
         config(['auth.email_verification' => true]);
         Notification::fake();
@@ -199,11 +199,11 @@ class MemberVerificationLinkSecurityTest extends TestCase
         $this->post(route('register'), [
             'name' => 'New Member', 'email' => 'new-member@example.com',
             'password' => 'password123', 'password_confirmation' => 'password123',
-        ])->assertRedirect(route('register', ['tab' => 'login']));
+        ])->assertRedirect(route('billing'));
 
         $member = User::where('email', 'new-member@example.com')->firstOrFail();
 
-        $this->assertGuest();
+        $this->assertAuthenticatedAs($member);
         $this->assertFalse($member->hasVerifiedEmail());
         Notification::assertSentTo($member, VerifyEmail::class);
     }

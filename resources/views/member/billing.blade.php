@@ -30,6 +30,53 @@
 
         <x-alert />
 
+        @unless ($user->hasVerifiedEmail())
+            <div class="alert alert-warning" role="alert" data-email-unverified>
+                <strong>Your email address is not verified.</strong>
+                Paid access starts only after your payment is verified <em>and</em> your email address is confirmed.
+                <form method="POST" action="{{ route('verification.send') }}" class="mt-2">
+                    @csrf
+                    <button type="submit" class="btn btn-sm btn-outline-dark" data-submit-once>
+                        Resend verification email
+                    </button>
+                </form>
+            </div>
+        @endunless
+
+        @if ($checkoutPanel)
+            @php
+                $panelPackage = $checkoutPanel['package'];
+                $resumeUrl = $panelPackage
+                    ? route('checkout.continue', ['plan' => $panelPackage->slug])
+                    : route('home').'#pricing';
+            @endphp
+            <section class="billing-current-card" data-checkout-state="{{ $checkoutPanel['state'] }}">
+                @if ($checkoutPanel['state'] === 'pending')
+                    <h2 class="h5">Checkout in progress</h2>
+                    <p>Your checkout{{ $panelPackage ? ' for '.$panelPackage->name : '' }} has not been completed yet.</p>
+                    <a href="{{ $resumeUrl }}" class="btn btn-primary btn-sm">Resume checkout</a>
+                @elseif ($checkoutPanel['state'] === 'retry')
+                    <h2 class="h5">Payment not completed</h2>
+                    <p>Your last checkout was not completed and no payment was confirmed. Your account is saved, so you can try again.</p>
+                    <a href="{{ $resumeUrl }}" class="btn btn-primary btn-sm">
+                        {{ $panelPackage ? 'Try checkout again' : 'Choose a plan' }}
+                    </a>
+                @elseif ($checkoutPanel['state'] === 'verify')
+                    <h2 class="h5">Payment received &mdash; verify your email</h2>
+                    <p>
+                        We received your payment. Your subscription will start automatically as soon as you
+                        verify your email address. Use the link in your inbox or resend it above.
+                    </p>
+                @elseif ($checkoutPanel['state'] === 'finalising')
+                    <h2 class="h5">Payment received</h2>
+                    <p>Your payment and email are confirmed. We are finalising your subscription.</p>
+                @else
+                    <h2 class="h5">Payment under review</h2>
+                    <p>Your payment needs a manual check by our team. We will contact you shortly.</p>
+                @endif
+            </section>
+        @endif
+
         <section class="billing-current-card">
             @if ($access->display && $access->package)
                 <div class="billing-current-head">
@@ -90,8 +137,12 @@
 
                 <p class="billing-current-note">
                     <i class="bi bi-shield-check me-1" aria-hidden="true"></i>
-                    Manual activation — no payment gateway is connected. An administrator verifies payment
-                    outside the application before enabling access.
+                    @if ($displaySubscription->payment_provider === 'paddle')
+                        Paid online with Paddle. Access starts only after the payment is verified and your email
+                        address is confirmed.
+                    @else
+                        Activated by an administrator after payment was verified outside the application.
+                    @endif
                     @if ($access->display->admin_note)
                         <span class="d-block mt-1">Admin note: {{ $access->display->admin_note }}</span>
                     @endif
@@ -100,9 +151,9 @@
                 <div class="member-empty-state member-empty-state-compact">
                     <i class="bi bi-credit-card" aria-hidden="true"></i>
                     <h3>No plan selected</h3>
-                    <p>Choose an available subscription package from your account page to request access.</p>
-                    <a href="{{ route('account.show') }}" class="btn btn-primary btn-sm">
-                        Choose a subscription
+                    <p>Choose a subscription package from the pricing page to get started.</p>
+                    <a href="{{ route('home') }}#pricing" class="btn btn-primary btn-sm">
+                        View pricing
                     </a>
                 </div>
             @endif

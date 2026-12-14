@@ -66,9 +66,6 @@
                         </form>
                     @else
                         <a href="{{ route('register', ['tab' => 'login']) }}" class="btn btn-link site-login-link">Login</a>
-                        <a href="{{ route('register') }}" class="btn btn-primary site-cta-sm">
-                            Get Started <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
-                        </a>
                     @endauth
                 </div>
             </div>
@@ -130,7 +127,6 @@
                         @endif
                     @else
                         <a href="{{ route('register', ['tab' => 'login']) }}">Member login</a>
-                        <a href="{{ route('register') }}">Create account</a>
                     @endauth
                 </div>
             </div>

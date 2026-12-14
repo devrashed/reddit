@@ -124,7 +124,7 @@ class PublicPricingIntegrationTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('Choose Starter')
-            ->assertSee('href="'.route('register').'"', false);
+            ->assertSee('href="'.route('register', ['plan' => 'starter']).'"', false);
     }
 
     public function test_authenticated_member_package_buttons_link_to_account_plans(): void

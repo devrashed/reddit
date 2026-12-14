@@ -88,6 +88,9 @@ class SubscriptionNotifier
 
         Subscription::query()
             ->currentlyActive()
+            // Paddle subscriptions renew themselves; their expires_at is the provider period plus grace, so an
+            // "expires soon" reminder would only confuse a paying customer.
+            ->where('payment_provider', 'manual')
             ->whereNotNull('expires_at')
             ->where('expires_at', '<=', $horizon)
             ->with('user', 'package')

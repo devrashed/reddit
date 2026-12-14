@@ -25,6 +25,7 @@ class SubscriptionAccess
         public readonly ?int $startsInDays,
         public readonly ?string $message,
         public readonly bool $canRequestNew,
+        public readonly bool $emailVerified = true,
     ) {}
 
     public function isActive(): bool

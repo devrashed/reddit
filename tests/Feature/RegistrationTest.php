@@ -55,7 +55,7 @@ class RegistrationTest extends TestCase
             ->assertSee('Welcome back');
     }
 
-    public function test_new_users_must_verify_their_email_before_they_can_sign_in(): void
+    public function test_new_users_are_signed_in_with_an_unverified_email(): void
     {
         Notification::fake();
 
@@ -67,13 +67,12 @@ class RegistrationTest extends TestCase
         ]);
 
         $response
-            ->assertRedirect(route('register', ['tab' => 'login']))
+            ->assertRedirect(route('billing'))
             ->assertSessionHas('success');
-
-        $this->assertGuest();
 
         $user = User::query()->where('email', 'jane@example.com')->firstOrFail();
 
+        $this->assertAuthenticatedAs($user);
         $this->assertSame('Jane Doe', $user->name);
         $this->assertSame('User', $user->usertype);
         $this->assertFalse($user->is_admin);
@@ -83,7 +82,7 @@ class RegistrationTest extends TestCase
         Notification::assertSentTo($user, VerifyEmail::class);
     }
 
-    public function test_registration_auto_signs_in_when_email_verification_is_disabled(): void
+    public function test_registration_never_auto_verifies_even_when_email_verification_is_disabled(): void
     {
         config(['auth.email_verification' => false]);
         Notification::fake();
@@ -93,14 +92,14 @@ class RegistrationTest extends TestCase
             'email' => 'jane@example.com',
             'password' => 'Password123',
             'password_confirmation' => 'Password123',
-        ])->assertRedirect(route('account.show'));
+        ])->assertRedirect(route('billing'));
 
         $this->assertAuthenticated();
 
         $user = User::query()->where('email', 'jane@example.com')->firstOrFail();
 
-        $this->assertTrue($user->hasVerifiedEmail());
-        Notification::assertNothingSent();
+        $this->assertFalse($user->hasVerifiedEmail());
+        Notification::assertSentTo($user, VerifyEmail::class);
     }
 
     public function test_registration_requires_a_full_name(): void
@@ -201,12 +200,11 @@ class RegistrationTest extends TestCase
             'email' => 'jane@example.com',
             'password' => 'Password123',
             'password_confirmation' => 'Password123',
-        ])->assertRedirect(route('register', ['tab' => 'login']));
-
-        $this->assertGuest();
+        ])->assertRedirect(route('billing'));
 
         $user = User::query()->where('email', 'jane@example.com')->firstOrFail();
 
+        $this->assertAuthenticatedAs($user);
         $this->assertFalse($user->hasVerifiedEmail());
         Notification::assertSentTo($user, VerifyEmail::class);
     }

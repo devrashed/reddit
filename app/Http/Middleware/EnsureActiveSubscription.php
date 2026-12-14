@@ -31,6 +31,12 @@ class EnsureActiveSubscription
                 abort(403, 'An active subscription is required.');
             }
 
+            if (! $access->emailVerified) {
+                return redirect()
+                    ->route('billing')
+                    ->with('warning', 'Verify your email address to unlock paid features.');
+            }
+
             return redirect()
                 ->route('account.show')
                 ->with('warning', 'An active subscription is required to access the member workspace.');

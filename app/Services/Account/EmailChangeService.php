@@ -5,6 +5,7 @@ namespace App\Services\Account;
 use App\Models\User;
 use App\Notifications\EmailChangeCompletedNotification;
 use App\Notifications\EmailChangeVerificationNotification;
+use Illuminate\Auth\Events\Verified;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -86,6 +87,7 @@ class EmailChangeService
                 }
 
                 $oldEmail = $locked->email;
+                $wasUnverified = ! $locked->hasVerifiedEmail();
 
                 $locked->forceFill(['email' => $newEmail, 'email_verified_at' => now()] + $this->clearedPending())->save();
 
@@ -93,6 +95,12 @@ class EmailChangeService
                 $user->setRawAttributes($locked->getAttributes(), true);
 
                 DB::afterCommit(fn () => $this->notifyOldAddress($oldEmail, $newEmail, $locked->name));
+
+                if ($wasUnverified) {
+                    // Confirming the new address verifies the account like the emailed link does, so the same
+                    // listeners (e.g. activating an already-paid checkout) must run.
+                    DB::afterCommit(fn () => event(new Verified($locked)));
+                }
             });
         } catch (QueryException $exception) {
             // The unique index on users.email lost a race against another account.

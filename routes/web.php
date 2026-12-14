@@ -89,8 +89,9 @@ Route::get('dashboard/opportunities/{redditPost}', MemberOpportunityController::
     ->middleware(['auth', 'member.verified', 'subscription.active'])
     ->name('member.opportunities.show');
 
+// Billing, checkout and verification stay reachable while the email is unverified.
 Route::get('billing', MemberBillingController::class)
-    ->middleware(['auth', 'member.verified'])
+    ->middleware('auth')
     ->name('billing');
 
 Route::get('account', AccountStatusController::class)
@@ -154,12 +155,16 @@ Route::post('account/subscription', [AccountSubscriptionController::class, 'stor
     ->middleware(['auth', 'member.verified', 'throttle:10,1'])
     ->name('account.subscription.store');
 
+Route::get('account/checkout/continue', [PaddleCheckoutController::class, 'continue'])
+    ->middleware(['auth', 'throttle:20,1,paddle-checkout-continue'])
+    ->name('checkout.continue');
+
 Route::post('account/checkout', [PaddleCheckoutController::class, 'store'])
-    ->middleware(['auth', 'member.verified', 'throttle:6,1,paddle-checkout'])
+    ->middleware(['auth', 'throttle:6,1,paddle-checkout'])
     ->name('checkout.store');
 
 Route::get('account/checkout/result', [PaddleCheckoutController::class, 'result'])
-    ->middleware(['auth', 'member.verified'])
+    ->middleware('auth')
     ->name('checkout.result');
 
 Route::post('account/subscription/{subscription}/cancel', [AccountSubscriptionController::class, 'cancel'])

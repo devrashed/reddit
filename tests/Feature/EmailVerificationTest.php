@@ -21,7 +21,7 @@ class EmailVerificationTest extends TestCase
         config(['auth.email_verification' => true]);
     }
 
-    public function test_unverified_members_cannot_sign_in(): void
+    public function test_unverified_members_can_sign_in_but_land_on_billing(): void
     {
         $user = User::factory()->unverified()->create([
             'email' => 'member@example.com',
@@ -32,10 +32,10 @@ class EmailVerificationTest extends TestCase
             'email' => $user->email,
             'password' => 'Password123',
         ])
-            ->assertRedirect(route('register', ['tab' => 'login']))
-            ->assertSessionHasErrors('email');
+            ->assertRedirect(route('billing'))
+            ->assertSessionHas('warning');
 
-        $this->assertGuest();
+        $this->assertAuthenticatedAs($user);
     }
 
     public function test_guests_can_verify_with_a_signed_url_and_are_redirected_to_login(): void

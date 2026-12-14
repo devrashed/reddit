@@ -229,15 +229,30 @@ class PaddleCheckoutServiceTest extends TestCase
         }
     }
 
-    public function test_unverified_user_is_rejected_by_the_service(): void
+    public function test_unverified_user_can_start_a_checkout_but_gets_no_access(): void
     {
-        $unverified = User::factory()->unverified()->create();
+        $unverified = $this->user;
+        $unverified->forceFill(['email_verified_at' => null])->save();
 
         [$service, $payment, $catalog] = $this->serviceWithMocks();
+        $catalog->shouldReceive('verify')->once();
+
+        $result = $service->start($unverified, $this->starter);
+
+        $this->assertSame('txn_sandbox_checkout', $result['transaction_id']);
+        $this->assertSame(0, Subscription::query()->count());
+        $this->assertFalse(app(SubscriptionAccessService::class)->for($unverified)->hasAccess);
+    }
+
+    public function test_inactive_user_is_rejected_by_the_service(): void
+    {
+        $inactive = User::factory()->create(['is_active' => false]);
+
+        [$service] = $this->serviceWithMocks();
 
         $this->expectException(ValidationException::class);
 
-        $service->start($unverified, $this->starter);
+        $service->start($inactive, $this->starter);
     }
 
     /**

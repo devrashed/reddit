@@ -45,7 +45,9 @@ class HomePageTest extends TestCase
             ->assertSee('Privacy Policy')
             ->assertSee('Terms &amp; Conditions', false)
             ->assertSee('Login')
-            ->assertSee('Get Started');
+            ->assertSee('View Pricing')
+            ->assertDontSee('Get Started')
+            ->assertDontSee('Create account');
     }
 
     public function test_public_navigation_and_footer_links_are_valid(): void
@@ -54,7 +56,8 @@ class HomePageTest extends TestCase
             ->assertOk()
             ->assertSee('href="'.route('register', ['tab' => 'login']).'" class="btn btn-link site-login-link">Login</a>', false)
             ->assertDontSee('href="'.route('login').'" class="btn btn-link site-login-link">Login</a>', false)
-            ->assertSee('href="'.route('register').'"', false)
+            ->assertSee('href="'.route('register', ['plan' => 'starter']).'"', false)
+            ->assertDontSee('href="'.route('register').'"', false)
             ->assertDontSee('href="'.route('login').'"', false)
             ->assertDontSee('Admin login')
             ->assertSee('href="'.route('privacy-policy').'"', false)

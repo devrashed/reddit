@@ -16,6 +16,7 @@ trait InteractsWithPaddle
         $config = [
             'environment' => 'sandbox',
             'webhook_tolerance_seconds' => 5,
+            'process_webhooks_after_response' => false,
             'environments' => [
                 'sandbox' => [
                     'api_key' => 'sandbox-api-key',
