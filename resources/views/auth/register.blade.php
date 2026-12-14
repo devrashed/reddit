@@ -52,9 +52,29 @@
                         <h2 class="h5 fw-bold mb-1">Create your account</h2>
                         <p class="text-muted small mb-4">Register to request access to Unique Biz Idea.</p>
 
+                        @if (! empty($package))
+                            <div class="alert alert-light border small" data-selected-plan>
+                                <strong>Selected plan:</strong> {{ $package->name }}
+                                &middot; {{ $package->formattedPrice() }} {{ $package->billing_type->priceSuffix() }}
+                                <div class="text-muted mt-1">
+                                    After you create your account you will go straight to secure checkout.
+                                    <a href="{{ route('home') }}#pricing">Change plan</a>
+                                </div>
+                            </div>
+                        @endif
+
+                        @error('plan')
+                            <div class="alert alert-danger small" role="alert">
+                                {{ $message }} <a href="{{ route('home') }}#pricing">View packages</a>
+                            </div>
+                        @enderror
+
                         <form method="POST" action="{{ route('register.store') }}" novalidate>
                             @csrf
                             <input type="hidden" name="auth_form" value="signup">
+                            @if (! empty($package))
+                                <input type="hidden" name="plan" value="{{ $package->slug }}">
+                            @endif
 
                             <div class="mb-3">
                                 <label for="signup_name" class="form-label fw-semibold small">Full name</label>

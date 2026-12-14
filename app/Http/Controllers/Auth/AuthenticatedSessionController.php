@@ -72,16 +72,10 @@ class AuthenticatedSessionController extends Controller
 
         if (config('auth.email_verification') && ! $user->hasVerifiedEmail()) {
             if (! $isAdmin) {
-                Auth::guard('web')->logout();
-                $request->session()->invalidate();
-                $request->session()->regenerateToken();
-
+                // Members may sign in to finish checkout and verify; paid features stay locked.
                 return redirect()
-                    ->route('register', ['tab' => 'login'])
-                    ->withInput($request->only('email'))
-                    ->withErrors([
-                        'email' => __('Please verify your email address before signing in. Check your inbox for the verification link.'),
-                    ]);
+                    ->route('billing')
+                    ->with('warning', __('Please verify your email address to unlock paid features. Check your inbox for the verification link.'));
             }
 
             return redirect()->route('verification.notice');

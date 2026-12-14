@@ -12,6 +12,9 @@ class SubscriptionAccessService
 
     /**
      * Build the single source of truth for a user's subscription access.
+     *
+     * Paid access needs ALL of: an active account, a verified email address and
+     * a currently active subscription. This is independent of AUTH_EMAIL_VERIFICATION.
      */
     public function for(User $user): SubscriptionAccess
     {
@@ -38,6 +41,9 @@ class SubscriptionAccessService
         $package = $display?->package;
         $features = $package?->features ?? [];
 
+        $emailVerified = $user->hasVerifiedEmail();
+        $hasAccess = $current !== null && $emailVerified && (bool) $user->is_active;
+
         $remainingDays = null;
 
         if ($current?->expires_at !== null) {
@@ -63,13 +69,16 @@ class SubscriptionAccessService
             latest: $latest,
             display: $display,
             status: $status,
-            hasAccess: $current !== null,
+            hasAccess: $hasAccess,
             package: $package,
             features: $features,
             remainingDays: $remainingDays,
             startsInDays: $startsInDays,
-            message: $this->message($current, $upcoming, $pending, $latest),
+            message: $current !== null && ! $emailVerified
+                ? 'Verify your email address to unlock your subscription.'
+                : $this->message($current, $upcoming, $pending, $latest),
             canRequestNew: $current === null && $upcoming === null && $pending === null,
+            emailVerified: $emailVerified,
         );
     }
 

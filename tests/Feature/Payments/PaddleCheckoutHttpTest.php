@@ -45,13 +45,27 @@ class PaddleCheckoutHttpTest extends TestCase
         $this->assertSame(0, SubscriptionCheckout::query()->count());
     }
 
-    public function test_unverified_member_cannot_initiate_checkout(): void
+    public function test_unverified_member_can_initiate_checkout_but_gets_no_access(): void
     {
         $user = User::factory()->unverified()->create();
+        $this->bindPaddleMocks($user);
 
         $this->actingAs($user)
-            ->post(route('checkout.store'), ['package_id' => $this->starter->getKey()])
-            ->assertRedirect(route('verification.notice'));
+            ->postJson(route('checkout.store'), ['package_id' => $this->starter->getKey()])
+            ->assertOk()
+            ->assertJson(['transaction_id' => 'txn_sandbox_checkout']);
+
+        $this->assertSame(1, SubscriptionCheckout::query()->count());
+        $this->assertSame(0, Subscription::query()->count());
+    }
+
+    public function test_inactive_member_cannot_initiate_checkout(): void
+    {
+        $user = User::factory()->create(['is_active' => false]);
+
+        $this->actingAs($user)
+            ->postJson(route('checkout.store'), ['package_id' => $this->starter->getKey()])
+            ->assertStatus(403);
 
         $this->assertSame(0, SubscriptionCheckout::query()->count());
     }
@@ -182,8 +196,7 @@ class PaddleCheckoutHttpTest extends TestCase
             ->get(route('home'))
             ->assertOk()
             ->assertSee('Continue with Paddle')
-            ->assertSee('data-paddle-checkout', false)
-            ->assertSee('paddle-checkout.js', false);
+            ->assertSee('href="'.route('checkout.continue', ['plan' => 'starter']).'"', false);
     }
 
     public function test_result_page_never_activates_access_or_records_a_payment(): void

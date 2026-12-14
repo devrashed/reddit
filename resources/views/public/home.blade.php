@@ -17,7 +17,7 @@
 
                     <div class="hero-actions">
                         <a href="#pricing" class="btn btn-primary">
-                            Get Started <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                            View Pricing <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
                         </a>
                         <a href="#features" class="btn btn-outline-secondary">Explore Features</a>
                     </div>
@@ -138,7 +138,6 @@
                 <h2 class="section-heading mx-auto">Simple access. Flexible activation.</h2>
                 <p class="section-copy mx-auto">Each package includes the platform features listed on its card. Choose the billing option that fits your timeline.</p>
             </div>
-            <div class="alert alert-danger d-none" data-paddle-checkout-message role="alert"></div>
 
             <div class="row g-4 justify-content-center">
                 @forelse ($packages as $package)
@@ -166,12 +165,10 @@
                             </ul>
                             @auth
                                 @if (! auth()->user()->isAdministrator() && $paddleCheckoutEnabled && $accountAccess?->canRequestNew)
-                                    <button type="button"
-                                            class="btn {{ $package->is_featured ? 'btn-primary' : 'btn-outline-primary' }} w-100"
-                                            data-paddle-checkout
-                                            data-package-id="{{ $package->id }}">
+                                    <a href="{{ route('checkout.continue', ['plan' => $package->slug]) }}"
+                                       class="btn {{ $package->is_featured ? 'btn-primary' : 'btn-outline-primary' }} w-100">
                                         Continue with Paddle
-                                    </button>
+                                    </a>
                                     <a href="{{ route('account.show') }}#plans" class="btn btn-link btn-sm text-muted p-0 mt-2">
                                         Request manual activation instead
                                     </a>
@@ -182,7 +179,7 @@
                                     </a>
                                 @endif
                             @else
-                                <a href="{{ route('register') }}"
+                                <a href="{{ route('register', ['plan' => $package->slug]) }}"
                                    class="btn {{ $package->is_featured ? 'btn-primary' : 'btn-outline-primary' }} w-100">
                                     {{ $package->ctaLabel() }}
                                 </a>
@@ -199,8 +196,8 @@
             </div>
             <div class="pricing-note mx-auto mt-4" style="max-width: 760px;">
                 <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
-                Online checkout is available when configured. Subscriptions are activated only after payment
-                verification, and manual activation remains available.
+                Choose a plan, create your account and pay securely with Paddle. Paid access starts only after the
+                payment is verified and your email address is confirmed. Manual activation remains available.
             </div>
         </div>
     </section>
@@ -245,19 +242,4 @@
         </div>
     </section>
 
-
-    @auth
-        @if ($paddleCheckoutEnabled && $paddleClientToken && $accountAccess?->canRequestNew && ! auth()->user()->isAdministrator())
-            @push('scripts')
-                <div id="paddleCheckoutConfig"
-                     data-client-token="{{ $paddleClientToken }}"
-                     data-environment="{{ $paddleEnvironment }}"
-                     data-store-url="{{ route('checkout.store') }}"
-                     data-result-url="{{ route('checkout.result') }}"
-                     hidden></div>
-                <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
-                <script src="{{ asset('js/paddle-checkout.js') }}"></script>
-            @endpush
-        @endif
-    @endauth
 </x-layouts.public>

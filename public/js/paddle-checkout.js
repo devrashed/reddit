@@ -53,7 +53,7 @@
     }
 
     buttons.forEach(function (button) {
-        button.addEventListener('click', function () {
+        function start() {
             var packageId = button.dataset.packageId;
 
             if (!packageId) {
@@ -139,6 +139,12 @@
                     setButtonsDisabled(false);
                     showMessage(error.message || 'We could not start the checkout. Please try again.');
                 });
-        });
+        }
+
+        button.addEventListener('click', start);
+
+        if (button.dataset.autoStart === '1') {
+            start();
+        }
     });
 })();

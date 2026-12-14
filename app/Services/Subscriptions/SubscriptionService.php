@@ -4,6 +4,7 @@ namespace App\Services\Subscriptions;
 
 use App\Enums\SubscriptionStatus;
 use App\Models\Subscription;
+use App\Models\SubscriptionCheckout;
 use App\Models\SubscriptionPackage;
 use App\Models\User;
 use App\Notifications\SubscriptionStatusNotification;
@@ -36,6 +37,17 @@ class SubscriptionService
             if ($hasOpenSubscription) {
                 throw ValidationException::withMessages([
                     'package_id' => 'You already have a pending or active subscription.',
+                ]);
+            }
+
+            $hasCardCheckout = SubscriptionCheckout::query()
+                ->where('user_id', $lockedUser->id)
+                ->blockingNewRequests()
+                ->exists();
+
+            if ($hasCardCheckout) {
+                throw ValidationException::withMessages([
+                    'package_id' => 'You have an online payment in progress. Please finish it from the Billing page first.',
                 ]);
             }
 

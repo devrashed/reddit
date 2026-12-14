@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -28,6 +29,7 @@ class SubscriptionCheckout extends Model
         'expires_at',
         'subscription_id',
         'completed_at',
+        'payment_details',
     ];
 
     /**
@@ -37,10 +39,28 @@ class SubscriptionCheckout extends Model
     {
         return [
             'package_snapshot' => 'array',
+            'payment_details' => 'array',
             'amount' => 'decimal:2',
             'expires_at' => 'datetime',
             'completed_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Checkouts that must stop a second purchase: a live one, or a verified
+     * payment that has not been turned into a subscription yet.
+     *
+     * @param  Builder<SubscriptionCheckout>  $query
+     */
+    public function scopeBlockingNewRequests(Builder $query): void
+    {
+        $query->where(function (Builder $query): void {
+            $query->whereIn('status', ['paid', 'needs_review'])
+                ->orWhere(function (Builder $query): void {
+                    $query->whereIn('status', ['processing', 'created'])
+                        ->where('expires_at', '>', now());
+                });
+        });
     }
 
     /**

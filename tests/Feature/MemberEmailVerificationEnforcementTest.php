@@ -29,7 +29,13 @@ class MemberEmailVerificationEnforcementTest extends TestCase
     /** @return list<array{0: string}> */
     public static function protectedRoutes(): array
     {
-        return [['dashboard'], ['billing'], ['account.show'], ['account.password.edit'], ['member.workspace']];
+        return [['dashboard'], ['account.show'], ['account.password.edit'], ['member.workspace']];
+    }
+
+    /** @return list<array{0: string}> */
+    public static function nonPaidRoutes(): array
+    {
+        return [['dashboard'], ['billing'], ['account.show'], ['account.password.edit']];
     }
 
     #[DataProvider('protectedRoutes')]
@@ -43,8 +49,16 @@ class MemberEmailVerificationEnforcementTest extends TestCase
             ->assertSessionHas('warning');
     }
 
-    #[DataProvider('protectedRoutes')]
-    public function test_unverified_members_keep_access_when_not_enforced(string $route): void
+    public function test_billing_stays_reachable_for_unverified_members_when_enforced(): void
+    {
+        config(['auth.email_verification' => true]);
+        $user = User::factory()->unverified()->create();
+
+        $this->actingAs($user)->get(route('billing'))->assertOk();
+    }
+
+    #[DataProvider('nonPaidRoutes')]
+    public function test_unverified_members_keep_non_paid_pages_when_not_enforced(string $route): void
     {
         config(['auth.email_verification' => false]);
         $user = User::factory()->unverified()->create();
@@ -54,6 +68,20 @@ class MemberEmailVerificationEnforcementTest extends TestCase
         ]);
 
         $this->actingAs($user)->get(route($route))->assertOk();
+    }
+
+    public function test_paid_workspace_stays_locked_for_unverified_members_even_when_not_enforced(): void
+    {
+        config(['auth.email_verification' => false]);
+        $user = User::factory()->unverified()->create();
+        Subscription::factory()->for($user)->create([
+            'package_id' => SubscriptionPackage::query()->firstOrFail()->id,
+            'status' => 'active', 'starts_at' => now()->subDay(), 'expires_at' => now()->addMonth(),
+        ]);
+
+        $this->actingAs($user)->get(route('member.workspace'))
+            ->assertRedirect(route('billing'))
+            ->assertSessionHas('warning');
     }
 
     public function test_subscription_request_and_cancel_are_blocked_for_unverified_members(): void

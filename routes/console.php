@@ -23,6 +23,12 @@ Schedule::command('member-exports:cleanup')
     ->hourlyAt(15)
     ->withoutOverlapping(10);
 
+// Processes stored Paddle webhook events (retries with backoff) and activates paid checkouts whose email is
+// now verified. Safe to run repeatedly: events are claimed atomically and activation is idempotent.
+Schedule::command('paddle:process-webhooks')
+    ->everyMinute()
+    ->withoutOverlapping(10);
+
 // Expires stale processing checkouts only. Created checkouts are retained for later payment correlation.
 Schedule::command('paddle:cleanup-checkouts')
     ->hourlyAt(20)
